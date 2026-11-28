@@ -12,7 +12,7 @@ import CampaignAudienceModal from "../../components/CampaignAudienceModal";
 import Pagination from "../../components/Pagination";
 import usePageSize from "../../hooks/usePageSize";
 import CampaignService from "../../services/campaign.service";
-import { CAMPAIGN_STATUS, audienceLabel, campaignStatusKey } from "../../utils/campaignAudience";
+import { CAMPAIGN_STATUS, campaignAudienceLabel, campaignStatus } from "../../utils/campaignAudience";
 import { formatRate } from "../../utils/metrics";
 
 const STATUS_FILTERS = [
@@ -29,7 +29,7 @@ const KIND_FILTERS = [
 ];
 
 function StatusBadge({ campaign }) {
-  const { label, style } = CAMPAIGN_STATUS[campaignStatusKey(campaign)];
+  const { label, style } = CAMPAIGN_STATUS[campaignStatus(campaign)];
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${style}`}>
       {label}
@@ -288,7 +288,7 @@ export default function Campaigns() {
                       >
                         <Users size={14} className="shrink-0 mt-0.5" />
                         <span>
-                          {audienceLabel(c.audience)}
+                          {campaignAudienceLabel(c)}
                           <span className="block text-xs text-gray-500 dark:text-gray-300">{audienceSizeLabel(c)}</span>
                         </span>
                       </button>

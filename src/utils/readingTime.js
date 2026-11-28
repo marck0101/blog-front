@@ -6,6 +6,10 @@ export function readingMinutes(html) {
   return Math.max(1, Math.round(words / 200));
 }
 
+// Post que veio da API: usa o `readingMinutes` calculado pelo backend e só conta aqui
+// se o campo faltar (post antigo no cache ou prerender de antes do deploy).
+export const postReadingMinutes = (post) => post.readingMinutes || readingMinutes(post.content);
+
 // "~25 min" para totais; "1 h 10 min" acima de uma hora
 export function formatMinutes(min) {
   if (!min) return "";

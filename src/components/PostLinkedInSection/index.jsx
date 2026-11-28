@@ -4,7 +4,8 @@ import LinkedInService from "../../services/linkedin.service";
 import PostsService from "../../services/posts.service";
 import UploadService from "../../services/upload.service";
 import { normalizeImageUrl } from "../../utils/imageUrl";
-import { DEFAULT_COMMENT, LINK_TOKEN, linkedinArticleUrl, slugFromTitle } from "../../utils/linkedin";
+import { DEFAULT_COMMENT, LINK_TOKEN, articleUrlFor } from "../../utils/linkedin";
+import { slugFromTitle } from "../../utils/slug";
 import { errorText } from "../../utils/apiError";
 import { useToast } from "../../hooks/useToast";
 import ConfirmDialog from "../ConfirmDialog";
@@ -232,7 +233,7 @@ export default function PostLinkedInSection({ value, onChange, result, onResult,
   // Link pronto: domínio + slug (o digitado ou o que será gerado do título) + UTM.
   // O campo mostra o link real; por baixo fica {link}, então mudar o slug atualiza sozinho.
   const slug = post.slug?.trim() || slugFromTitle(post.title);
-  const articleUrl = slug ? linkedinArticleUrl(slug) : "";
+  const articleUrl = articleUrlFor(slug, post.savedArticleUrl);
   const commentTemplate = value.comment.trim() ? value.comment : DEFAULT_COMMENT;
   const commentShown = articleUrl ? commentTemplate.replaceAll(LINK_TOKEN, articleUrl) : commentTemplate;
   const setComment = (text) =>

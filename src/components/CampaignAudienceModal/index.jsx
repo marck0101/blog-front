@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Crown, X } from "lucide-react";
 import RecipientsTable from "../RecipientsTable";
 import CampaignService from "../../services/campaign.service";
-import { audienceLabel, audienceToApi } from "../../utils/campaignAudience";
+import { campaignAudienceLabel, audienceToApi } from "../../utils/campaignAudience";
 import { Loading, Skeleton } from "../Skeleton";
 
 // Rascunho ainda não tem destinatários fixados: mostra quem receberia hoje
@@ -77,7 +77,7 @@ export default function CampaignAudienceModal({ campaignId, onClose }) {
             {!campaign && !error && <Skeleton className="h-4 w-48 mt-2" />}
             {campaign && (
               <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
-                {audienceLabel(campaign.audience)}
+                {campaignAudienceLabel(campaign)}
                 {campaign.status !== "draft" &&
                   ` · ${campaign.stats.sent} entregue(s), ${campaign.stats.failed} falha(s)`}
               </p>
