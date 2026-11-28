@@ -1,6 +1,10 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 28/11/2026 · P-16 · /pre-diagnostico: título "O que isto é"
+
+- O título da seção antes de "Peça o seu" deixa de ser "O que isto não é" (o "não" junto dos ✓ "Sem custo." dava a leitura contrária). A troca vale para a página e para o HTML pré-renderizado (`api/prerender.js`). Os itens não mudam. O texto não aparece em FAQ, JSON-LD, metadados nem testes; catálogo, LP e posts não têm a frase.
+
 ## 28/11/2026 · DUP-05 · Regras repetidas: o front exibe o que a API calcula
 
 - Situação do envio, rótulo do público, tempo de leitura do post e link do LinkedIn passam a vir da API (`statusKey`, `audienceLabel`, `readingMinutes`, `linkedinArticleUrl`). A conta local fica só como reserva se o campo faltar (deploy, cache) e, no editor, para o slug ainda não salvo (prévia do slug e do link).

@@ -540,7 +540,7 @@ export function preDiagnosticoPage() {
       <ul>${PRE_CHECKS.map((c) => `<li><strong>${esc(c.title)}:</strong> ${esc(c.text)}</li>`).join("")}</ul>
       <h2>Como funciona</h2>
       <ol>${PRE_STEPS.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-      <h2>O que isto não é</h2>
+      <h2>O que isto é</h2>
       <ul>${PRE_NOT.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <p>${esc(PRE_NOT_NOTE)}</p>
       ${faqHtml(PRE_FAQ)}

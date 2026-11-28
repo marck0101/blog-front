@@ -115,7 +115,7 @@ export default function PreDiagnostico() {
         </section>
 
         <section className="mt-14" aria-labelledby="pre-not">
-          <h2 id="pre-not" className={H2}>O que isto não é</h2>
+          <h2 id="pre-not" className={H2}>O que isto é</h2>
           <ul className="mt-4 space-y-2">
             {PRE_NOT.map((item) => (
               <li key={item} className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
