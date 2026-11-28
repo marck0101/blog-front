@@ -1,6 +1,12 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 28/11/2026 · DUP-05 · Regras repetidas: o front exibe o que a API calcula
+
+- Situação do envio, rótulo do público, tempo de leitura do post e link do LinkedIn passam a vir da API (`statusKey`, `audienceLabel`, `readingMinutes`, `linkedinArticleUrl`). A conta local fica só como reserva se o campo faltar (deploy, cache) e, no editor, para o slug ainda não salvo (prévia do slug e do link).
+- `slugFromTitle` sai de `utils/linkedin.js` e do `PostEditor` para `utils/slug.js` (uma só função no front).
+- Teste de contrato: `src/utils/contracts/slug-cases.json` e `regras-cases.json` são os mesmos do backend (mesmo hash); cada lado testa a própria função contra eles. **Depende do backend (DUP-05): publicar o backend primeiro.**
+
 ## 28/11/2026 · MAP-02 · Sugestão de link interno no editor
 
 - Novo painel "Links internos sugeridos" abaixo do editor de texto: até 5 posts publicados com tags em comum que o texto ainda não linka. Um clique insere o link (trecho selecionado vira a âncora; sem seleção entra "Leia também: <título>" no fim). Usa as tags e o texto da tela, salvos ou não. **Depende do backend (`POST /api/content-map/suggestions`): publicar o backend primeiro.**

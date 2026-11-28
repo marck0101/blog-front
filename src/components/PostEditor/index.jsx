@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useBlocker, useNavigate } from "react-router-dom";
-import slugify from "slugify";
 import { ArrowLeft, Eye, History } from "lucide-react";
 import Header from "../Header";
 import { SkeletonForm } from "../Skeleton";
@@ -23,6 +22,7 @@ import PostsService from "../../services/posts.service";
 import UploadService from "../../services/upload.service";
 import SubscriberService from "../../services/subscriber.service";
 import { emptyLinkedIn } from "../../utils/linkedin";
+import { slugFromTitle } from "../../utils/slug";
 import { audienceToApi, emptyAudience } from "../../utils/campaignAudience";
 import { SITE_URL, TITLE_MAX, DESCRIPTION_MAX, postTitle, postDescription, postFaq } from "../../seo/site";
 import { errorText } from "../../utils/apiError";
@@ -108,8 +108,6 @@ function formFromPost(post) {
   };
 }
 
-// Mesma regra do backend (slugify strict, minúsculas)
-const slugPreview = (title) => slugify(title || "", { lower: true, strict: true });
 
 function readDraft(postId) {
   try {
@@ -161,6 +159,8 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
   const [wasPublished, setWasPublished] = useState(false);
   // Resultado no LinkedIn (status, postUrn, erro), gravado pelo servidor
   const [linkedinResult, setLinkedinResult] = useState(null);
+  // Link do LinkedIn que a API calculou para o slug salvo ({ slug, url })
+  const [savedArticleUrl, setSavedArticleUrl] = useState(null);
   const [recipients, setRecipients] = useState(null);
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -194,6 +194,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
     setForm(loaded);
     setWasPublished(loaded.status === "published");
     setLinkedinResult(post.linkedin || null);
+    setSavedArticleUrl(post.linkedinArticleUrl ? { slug: post.slug, url: post.linkedinArticleUrl } : null);
     setGallery(post.gallery || []);
     setCoverImage(post.coverImage || "");
     setCoverFile(null);
@@ -319,6 +320,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
       setSavedSnapshot(JSON.stringify({ form: nextForm, coverImage: finalCoverUrl || "", gallery }));
       if (form.status === "published") setWasPublished(true);
       if (saved?.linkedin) setLinkedinResult(saved.linkedin);
+      setSavedArticleUrl(saved?.linkedinArticleUrl ? { slug: saved.slug, url: saved.linkedinArticleUrl } : null);
       clearDraft(postId);
       setLocalSavedAt(null);
 
@@ -363,7 +365,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const categoryLabel = categories.find((c) => c.slug === form.category)?.label;
-  const urlSlug = form.slug || slugPreview(form.title);
+  const urlSlug = form.slug || slugFromTitle(form.title);
 
   const saveLabel = saving ? "Salvando..." :
     form.status === "published" ? (wasPublished ? "Salvar alterações" : "Publicar") :
@@ -431,7 +433,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
               <input id="slug" name="slug"
                 aria-label="Slug"
                 className="input mt-2 font-mono text-sm"
-                placeholder={slugPreview(form.title) || "gerado a partir do título"}
+                placeholder={slugFromTitle(form.title) || "gerado a partir do título"}
                 value={form.slug}
                 onChange={(e) => set({ slug: e.target.value })}
               />
@@ -548,7 +550,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
               onChange={(linkedin) => set({ linkedin })}
               result={linkedinResult}
               onResult={setLinkedinResult}
-              post={{ _id: postId, title: form.title, slug: form.slug, coverPreview }}
+              post={{ _id: postId, title: form.title, slug: form.slug, coverPreview, savedArticleUrl }}
               alreadyPublished={wasPublished}
             />
           </div>

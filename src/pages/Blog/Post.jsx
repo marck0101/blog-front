@@ -21,7 +21,7 @@ import {
   postDescription,
   postImage,
 } from "../../seo/site";
-import { readingMinutes } from "../../utils/readingTime";
+import { postReadingMinutes } from "../../utils/readingTime";
 import { markEpisodeRead } from "../../utils/seasonProgress";
 import { recordShareVisit } from "../../utils/share";
 import { recordPostView } from "../../utils/postViews";
@@ -342,7 +342,7 @@ export default function Post() {
 
   const categoryLabel = categories.find((c) => c.slug === post.category)?.label || post.category;
   const season = post.season ? seasons.find((s) => s.slug === post.season) : null;
-  const minutes = readingMinutes(post.content);
+  const minutes = postReadingMinutes(post);
 
   return (
     <BlogLayout activeNav={post.season ? "seasons" : post.category}>

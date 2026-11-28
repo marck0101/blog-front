@@ -47,7 +47,9 @@ export function audienceToApi(value, postCategory) {
   };
 }
 
-// Rótulo completo do público, incluindo o "exceto membros"
+// Rótulo completo do público, incluindo o "exceto membros".
+// Reserva: a API já devolve `audienceLabel` pronto (use campaignAudienceLabel);
+// o contrato com o backend está em contracts/regras-cases.json (DUP-05).
 export function audienceLabel(audience = {}) {
   const label = AUDIENCE_LABELS[audience.type] ?? "";
   const excludes = audience.excludeMembers && ["all", "categories", "lists"].includes(audience.type);
@@ -68,6 +70,7 @@ export const CAMPAIGN_STATUS = {
   failed: { label: "Falhou", style: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" },
 };
 
+// Reserva da `statusKey` da API (ver campaignStatus abaixo)
 export function campaignStatusKey(campaign) {
   if (campaign.status !== "sent") return campaign.status;
   const { sent = 0, failed = 0 } = campaign.stats || {};
@@ -75,3 +78,8 @@ export function campaignStatusKey(campaign) {
   if (failed > 0) return "partial";
   return "sent";
 }
+
+// DUP-05: o backend calcula e devolve; estas duas só leem o campo da API e caem na
+// conta local se ele faltar (deploy do back vai antes, mas o cache pode servir resposta velha).
+export const campaignStatus = (campaign) => campaign.statusKey ?? campaignStatusKey(campaign);
+export const campaignAudienceLabel = (campaign) => campaign.audienceLabel ?? audienceLabel(campaign.audience);

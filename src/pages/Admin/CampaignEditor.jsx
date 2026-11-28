@@ -17,8 +17,8 @@ import AudiencePicker from "../../components/AudiencePicker";
 import { safeHtml } from "../../utils/safeHtml";
 import {
   CAMPAIGN_STATUS,
-  audienceLabel,
-  campaignStatusKey,
+  campaignAudienceLabel,
+  campaignStatus,
   audienceToApi,
   emptyAudience,
 } from "../../utils/campaignAudience";
@@ -471,16 +471,16 @@ export default function CampaignEditor() {
             {isDraft ? (campaign ? "Editar envio" : "Novo envio") : campaign.subject}
             {!isDraft && (
               <span
-                className={`ml-3 align-middle inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${CAMPAIGN_STATUS[campaignStatusKey(campaign)].style}`}
+                className={`ml-3 align-middle inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${CAMPAIGN_STATUS[campaignStatus(campaign)].style}`}
               >
-                {CAMPAIGN_STATUS[campaignStatusKey(campaign)].label}
+                {CAMPAIGN_STATUS[campaignStatus(campaign)].label}
               </span>
             )}
           </h1>
           {!isDraft && (
             <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
               {campaign.kind === "post-notification" && "Aviso automático de post novo · "}
-              {audienceLabel(campaign.audience)}
+              {campaignAudienceLabel(campaign)}
               {campaign.sentAt && ` · enviado em ${new Date(campaign.sentAt).toLocaleString("pt-BR")}`}
             </p>
           )}

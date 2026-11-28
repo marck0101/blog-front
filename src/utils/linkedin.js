@@ -1,4 +1,3 @@
-import slugify from "slugify";
 import { SITE_URL } from "../seo/site";
 
 // Campos do post do LinkedIn editáveis no painel
@@ -9,10 +8,9 @@ export const emptyLinkedIn = () => ({ enabled: false, text: "", imageUrl: "", co
 export const LINK_TOKEN = "{link}";
 export const DEFAULT_COMMENT = `Artigo completo no blog: ${LINK_TOKEN}`;
 
-// Mesmo slug que o servidor gera a partir do título (slugify, lower, strict)
-export const slugFromTitle = (title) => slugify(title || "", { lower: true, strict: true });
-
-// Mesma URL que o servidor comenta (app/services/linkedin.service.js).
+// Link do artigo com UTM, calculado aqui só para o slug que ainda não foi salvo
+// (o servidor devolve o do slug salvo em `linkedinArticleUrl`; ver articleUrlFor).
+// Mesma conta de app/utils/slug.js do backend, conferida por contrato (DUP-05).
 // O canonical do artigo é sem UTM, então não cria URL duplicada no Google.
 export function linkedinArticleUrl(slug) {
   const u = new URL(`${SITE_URL}/blog/${slug}`);
@@ -21,4 +19,13 @@ export function linkedinArticleUrl(slug) {
   u.searchParams.set("utm_campaign", `post-${slug}`.slice(0, 80));
   u.searchParams.set("utm_content", "comentario");
   return u.toString();
+}
+
+/**
+ * Link do LinkedIn para o slug do formulário: usa o que a API calculou quando o slug
+ * ainda é o salvo ({ slug, url }); slug novo (prévia) ou campo ausente: conta local.
+ */
+export function articleUrlFor(slug, saved) {
+  if (!slug) return "";
+  return saved?.url && saved.slug === slug ? saved.url : linkedinArticleUrl(slug);
 }
