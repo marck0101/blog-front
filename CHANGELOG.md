@@ -1,6 +1,13 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 28/11/2026 · Slug em português na prévia do editor
+
+- `&` vira "e", `R# Changelog
+
+Formato livre, mais recente primeiro.
+ vira "reais" e `%` vira "por cento", igual ao backend (contrato `slug-cases.json`, mesmo hash). Só afeta slugs novos.
+
 ## 28/11/2026 · DUP-05 · Regras repetidas: o front exibe o que a API calcula
 
 - Situação do envio, rótulo do público, tempo de leitura do post e link do LinkedIn passam a vir da API (`statusKey`, `audienceLabel`, `readingMinutes`, `linkedinArticleUrl`). A conta local fica só como reserva se o campo faltar (deploy, cache) e, no editor, para o slug ainda não salvo (prévia do slug e do link).
