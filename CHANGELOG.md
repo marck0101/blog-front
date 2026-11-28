@@ -1,12 +1,13 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 28/11/2026 · P-16 · /pre-diagnostico: título "O que isto é"
+
+- O título da seção antes de "Peça o seu" deixa de ser "O que isto não é" (o "não" junto dos ✓ "Sem custo." dava a leitura contrária). A troca vale para a página e para o HTML pré-renderizado (`api/prerender.js`). Os itens não mudam. O texto não aparece em FAQ, JSON-LD, metadados nem testes; catálogo, LP e posts não têm a frase.
+
 ## 28/11/2026 · Slug em português na prévia do editor
 
-- `&` vira "e", `R# Changelog
-
-Formato livre, mais recente primeiro.
- vira "reais" e `%` vira "por cento", igual ao backend (contrato `slug-cases.json`, mesmo hash). Só afeta slugs novos.
+- `&` vira "e", `R$` vira "reais" e `%` vira "por cento", igual ao backend (contrato `slug-cases.json`, mesmo hash). Só afeta slugs novos.
 
 ## 28/11/2026 · DUP-05 · Regras repetidas: o front exibe o que a API calcula
 
