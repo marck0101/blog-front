@@ -99,6 +99,17 @@ export function resolveSiteFaq(raw) {
 
 // Mesmo @id usado no portfólio — o Google consolida as duas páginas na mesma entidade.
 export const PERSON_ID = `${PORTFOLIO_URL}#person`;
+export const SERVICES_SITE_URL = "https://servicos.marck0101.com.br/";
+// Negócio de serviços (catálogo). Mesmo @id e @type do catálogo; aqui só referência
+// com nome e url, sem endereço nem telefone (P-18).
+export const NEGOCIO_ID = `${SERVICES_SITE_URL}#negocio`;
+export const NEGOCIO = {
+  "@type": "ProfessionalService",
+  "@id": NEGOCIO_ID,
+  name: "marck0101",
+  url: SERVICES_SITE_URL,
+  founder: { "@id": PERSON_ID },
+};
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const PERSON = {
@@ -132,9 +143,11 @@ export const PERSON = {
   sameAs: [
     "https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/",
     "https://github.com/marck0101",
-    "https://marck0101.com.br",
-    "https://servicos.marck0101.com.br",
+    "https://marck0101.com.br/",
+    "https://servicos.marck0101.com.br/",
+    "https://blog.marck0101.com.br/",
   ],
+  worksFor: { "@id": NEGOCIO_ID },
 };
 
 export function stripHtml(html = "") {
@@ -204,6 +217,7 @@ export function blogHomeSchema(posts = [], faq = BLOG_FAQ) {
         })),
       },
       PERSON,
+      NEGOCIO,
       faqPageSchema(faq, `${SITE_URL}/blog#faq`),
     ],
   };
@@ -246,6 +260,7 @@ export function seasonsIndexSchema(seasons = [], faq = SEASONS_FAQ) {
         ],
       },
       PERSON,
+      NEGOCIO,
       faqPageSchema(faq, `${url}#faq`),
     ],
   };
@@ -284,6 +299,7 @@ export function seasonSchema(season, posts = []) {
       ],
     },
     PERSON,
+    NEGOCIO,
   ];
   const faq = faqPageSchema(cleanFaq(season.faq), `${url}#faq`);
   if (faq) graph.push(faq);
@@ -336,6 +352,7 @@ export function clusterSchema(cluster, pillar, posts = []) {
         ],
       },
       PERSON,
+      NEGOCIO,
     ],
   };
 }
@@ -411,6 +428,7 @@ export function postSchema(post) {
       ],
     },
     PERSON,
+    NEGOCIO,
   ];
 
   const faq = faqPageSchema(post.faq, `${url}#faq`);

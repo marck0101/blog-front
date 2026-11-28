@@ -47,9 +47,28 @@ describe("Person schema", () => {
     expect(PERSON.sameAs).toEqual([
       "https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/",
       "https://github.com/marck0101",
-      "https://marck0101.com.br",
-      "https://servicos.marck0101.com.br",
+      "https://marck0101.com.br/",
+      "https://servicos.marck0101.com.br/",
+      "https://blog.marck0101.com.br/",
     ]);
+    expect(PERSON.worksFor).toEqual({ "@id": "https://servicos.marck0101.com.br/#negocio" });
+  });
+  it("Negócio: mesmo @id e @type do catálogo, fundador é o Person do portfólio, sem endereço", async () => {
+    const { NEGOCIO } = await import("./site");
+    expect(NEGOCIO).toEqual({
+      "@type": "ProfessionalService",
+      "@id": "https://servicos.marck0101.com.br/#negocio",
+      name: "marck0101",
+      url: "https://servicos.marck0101.com.br/",
+      founder: { "@id": "https://marck0101.com.br/#person" },
+    });
+  });
+  it("os grafos de home e sobre incluem o Negócio", async () => {
+    const { blogHomeSchema } = await import("./site");
+    const { aboutSchema } = await import("./about");
+    for (const g of [blogHomeSchema([]), aboutSchema()]) {
+      expect(g["@graph"].some((n) => n["@id"] === "https://servicos.marck0101.com.br/#negocio")).toBe(true);
+    }
   });
 });
 

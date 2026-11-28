@@ -1,6 +1,14 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 28/11/2026 · P-18 · Links entre blog, portfólio e catálogo
+
+- Menu (desktop e celular) e rodapé ganham "Serviços" → `https://servicos.marck0101.com.br`. O prerender só renderiza o logo no cabeçalho e não tem rodapé, então nada a mudar lá.
+- `/sobre` (React e prerender, mesmo `ABOUT_HTML`) linka `marck0101.com.br/portfolio`, `marck0101.com.br/about` e o catálogo.
+- Fim do post: bloco "Quer isso no seu negócio?" com todos os serviços do tema do post (`post.cluster`, mapa de `utils/clusterServices.js`, o mesmo do React e do prerender). Tema sem serviços (`seguranca-na-diretoria`) ou post sem tema: sem bloco. Substitui o link único "Serviço relacionado". Cliques seguem no evento `service_click`.
+- JSON-LD: `Person.sameAs` com portfólio, catálogo e blog (com barra final); `Person.worksFor` e novo nó `ProfessionalService` `https://servicos.marck0101.com.br/#negocio` (name, url, founder → `#person`) nos grafos do blog.
+- Sem UTM nos links internos. GA4 do blog: sem linker/cross-domain no código (fica no painel do GA4).
+
 ## 28/11/2026 · P-16 · /pre-diagnostico: título "O que isto é"
 
 - O título da seção antes de "Peça o seu" deixa de ser "O que isto não é" (o "não" junto dos ✓ "Sem custo." dava a leitura contrária). A troca vale para a página e para o HTML pré-renderizado (`api/prerender.js`). Os itens não mudam. O texto não aparece em FAQ, JSON-LD, metadados nem testes; catálogo, LP e posts não têm a frase.

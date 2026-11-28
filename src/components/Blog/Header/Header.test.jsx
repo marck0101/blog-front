@@ -59,3 +59,11 @@ describe("Sugira um tema", () => {
     expect(screen.queryByRole("link", { name: /Sugira um tema/ })).toBeNull();
   });
 });
+
+describe("Serviços", () => {
+  it("o menu aponta para o catálogo, sem UTM", () => {
+    renderAt("/blog");
+    const link = screen.getByRole("link", { name: "Serviços" });
+    expect(link.getAttribute("href")).toBe("https://servicos.marck0101.com.br");
+  });
+});

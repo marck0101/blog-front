@@ -10,6 +10,8 @@ import ThemeToggle from "../../ThemeToggle";
 import SkinToggle from "../../SkinToggle";
 import { prerendered } from "../../../utils/prerendered";
 import { SuggestTopicChip } from "../../SuggestTopicCard";
+import { trackEvent } from "../../../utils/analytics";
+import { SERVICES_URL } from "../../../utils/clusterServices";
 
 const VISIBLE_CATEGORIES_COUNT = 3;
 
@@ -90,6 +92,9 @@ export default function BlogHeader({ activeNav }) {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
+  // Catálogo de serviços (outro domínio, sem UTM)
+  const trackServices = (location) => () => trackEvent("service_click", { item_id: "catalogo", link_location: location });
+
   const navLinkClass = (slug) => {
     const isActive = slug === current;
     return `px-3 py-1.5 text-sm rounded-md transition whitespace-nowrap ${
@@ -141,6 +146,10 @@ export default function BlogHeader({ activeNav }) {
                 {cat.label}
               </Link>
             ))}
+
+            <a href={SERVICES_URL} onClick={trackServices("header")} className={navLinkClass("__servicos")}>
+              Serviços
+            </a>
           </div>
         </nav>
 
@@ -283,6 +292,17 @@ export default function BlogHeader({ activeNav }) {
               {cat.label}
             </Link>
           ))}
+
+          <a
+            href={SERVICES_URL}
+            onClick={() => {
+              trackServices("mobile_menu")();
+              setMenuOpen(false);
+            }}
+            className="text-sm py-2.5 px-2 rounded-md transition text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            Serviços
+          </a>
 
           <div className="border-t border-gray-100 dark:border-gray-800 mt-2 pt-2 flex flex-col gap-2">
             <SuggestTopicChip location="mobile_menu" className="justify-center py-2" onClick={() => setMenuOpen(false)} />

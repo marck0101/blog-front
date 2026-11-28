@@ -26,6 +26,10 @@ export const CLUSTER_SERVICES = {
 export const SERVICES_TITLE = "Quer que eu faça isso por você?";
 export const SERVICES_INTRO = "Se preferir, eu cuido disso para o seu negócio. Veja como funciona cada serviço para negócios locais:";
 
+// Bloco no fim do post: mesmos serviços do tema, texto próprio (P-18)
+export const POST_SERVICES_TITLE = "Quer isso no seu negócio?";
+export const POST_SERVICES_INTRO = "Estes são os serviços que colocam em prática o que você leu aqui:";
+
 export const serviceUrl = (slug) => `${SERVICES_URL}/servicos/${slug}`;
 
 // [{ slug, name, url }] — vazio se o tema não tem serviços mapeados
