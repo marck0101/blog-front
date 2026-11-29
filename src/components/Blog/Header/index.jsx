@@ -146,15 +146,12 @@ export default function BlogHeader({ activeNav }) {
                 {cat.label}
               </Link>
             ))}
-
-            <a href={SERVICES_URL} onClick={trackServices("header")} className={navLinkClass("__servicos")}>
-              Serviços
-            </a>
           </div>
         </nav>
 
         {/* Dropdown "Mais" — fora do <nav> com overflow-x-auto para o menu não ser cortado */}
-        {moreCategories.length > 0 && (
+        {/* "Mais" sempre existe: leva "Serviços" (e as categorias que não cabem no menu) */}
+        {(
           <div className="hidden md:block relative shrink-0" ref={moreRef}>
             <button
               type="button"
@@ -178,6 +175,17 @@ export default function BlogHeader({ activeNav }) {
                   : "opacity-0 -translate-y-1 invisible pointer-events-none"
               }`}
             >
+              <a
+                href={SERVICES_URL}
+                data-testid="servicos-link"
+                onClick={() => {
+                  trackServices("header")();
+                  setMoreOpen(false);
+                }}
+                className="block px-3 py-1.5 text-sm transition whitespace-nowrap text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                Serviços
+              </a>
               {moreCategories.map((cat) => (
                 <Link
                   key={cat.slug}
