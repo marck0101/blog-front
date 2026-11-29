@@ -152,11 +152,39 @@ describe("post com tema no prerender", () => {
   it("post sem tema não muda", () => {
     const { root } = postPage({ ...post, cluster: null }, { cluster: null });
     expect(root).not.toContain("/temas/");
+    expect(root).not.toContain("Quer isso no seu negócio?");
+  });
+
+  it("bloco 'Quer isso no seu negócio?' com o serviço do tema, sem UTM", () => {
+    const { root } = postPage(post, { cluster });
+    expect(root).toContain("Quer isso no seu negócio?");
+    expect(root).toContain('<a href="https://servicos.marck0101.com.br/servicos/dashboard"');
+    expect(root).not.toContain("utm_");
+  });
+
+  it("tema com vários serviços lista todos", () => {
+    const { root } = postPage({ ...post, cluster: "site-rapido-e-encontravel" }, { cluster: null });
+    for (const s of ["performance", "seo-geo", "gmb"]) expect(root).toContain(`https://servicos.marck0101.com.br/servicos/${s}"`);
+  });
+
+  it("tema sem serviços (seguranca-na-diretoria) não tem o bloco", () => {
+    const { root } = postPage({ ...post, cluster: "seguranca-na-diretoria" }, { cluster: null });
+    expect(root).not.toContain("Quer isso no seu negócio?");
+    expect(root).not.toContain("servicos.marck0101.com.br");
   });
 });
 
 describe("página sobre no prerender", () => {
   const { head, body } = aboutPage();
+
+  it("linka o portfólio, o sobre do portfólio e o catálogo, sem UTM", () => {
+    expect(body).toContain('href="https://marck0101.com.br/portfolio"');
+    expect(body).toContain('href="https://marck0101.com.br/about"');
+    expect(body).toContain('href="https://servicos.marck0101.com.br/"');
+    expect(body).not.toContain("utm_");
+    const schema = JSON.parse(head.match(/<script data-prerender type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    expect(schema["@graph"].find((n) => n["@id"] === "https://servicos.marck0101.com.br/#negocio")).toMatchObject({ name: "marck0101", url: "https://servicos.marck0101.com.br/" });
+  });
 
   it("indexável, com ProfilePage e o Person com área atendida", () => {
     expect(head).toContain('name="robots" content="index, follow');
@@ -243,10 +271,11 @@ describe("serviços no prerender (R8.2)", () => {
     expect(clusterPage({ cluster, pillar: null, posts: [] }).body).not.toContain("Quer que eu faça isso");
   });
 
-  it("post do tema mostra um link de serviço relacionado", () => {
+  it("post do tema mostra o bloco de serviços", () => {
     const post = { _id: "a".repeat(24), slug: "p", title: "P", category: "x", publishedAt: "2026-11-13T12:00:00Z", content: "<p>Oi</p>", cluster: "dashboards-e-bi" };
     const { root } = postPage(post, {});
-    expect(root).toContain('Serviço relacionado: <a href="https://servicos.marck0101.com.br/servicos/dashboard">');
+    expect(root).toContain("Quer isso no seu negócio?");
+    expect(root).toContain('<a href="https://servicos.marck0101.com.br/servicos/dashboard"');
   });
 
   it("200 do bot é cacheável no CDN por 1 h", async () => {

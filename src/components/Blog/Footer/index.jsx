@@ -5,6 +5,7 @@ import { Linkedin, Github, MessageCircle } from "lucide-react";
 import authorPhoto from "../../../assets/author-96.webp?no-inline";
 import { contactMethod, openCookiePreferences, trackEvent } from "../../../utils/analytics";
 import { useFeatures } from "../../../utils/features";
+import { SERVICES_URL } from "../../../utils/clusterServices";
 
 // WhatsApp/email = contato (conversão; vai também para o Pixel); demais = rede social
 function trackFooterLink(label, href) {
@@ -104,6 +105,15 @@ export default function BlogFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href={SERVICES_URL}
+                onClick={() => trackEvent("service_click", { item_id: "catalogo", link_location: "footer" })}
+                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+              >
+                Serviços
+              </a>
+            </li>
             <li>
               <a
                 href="#assinar"

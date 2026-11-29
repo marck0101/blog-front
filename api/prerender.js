@@ -42,7 +42,7 @@ import { PRIVACY_DESCRIPTION, PRIVACY_HTML, PRIVACY_TITLE, PRIVACY_UPDATED } fro
 import { coverSrcSet, GRID_SIZES } from "../src/utils/coverSrcSet.js";
 import { authorNumbered, tocItems, withHeadingIds } from "../src/utils/headings.js";
 import { clusterLinks } from "../src/utils/clusterLinks.js";
-import { SERVICES_INTRO, SERVICES_TITLE, servicesForCluster } from "../src/utils/clusterServices.js";
+import { POST_SERVICES_INTRO, POST_SERVICES_TITLE, SERVICES_INTRO, SERVICES_TITLE, servicesForCluster } from "../src/utils/clusterServices.js";
 
 // Alturas (px) do header do blog e da linha favoritar/compartilhar do post, que o
 // HTML estático reserva para o texto não pular quando o React assumir. No celular
@@ -275,7 +275,7 @@ function postArticleHtml(post, { related, episodes, categoryLabel, seasonTitle, 
   const minutes = post.readingMinutes || readingMinutes(post.content);
   // Tema do post (mesma regra do React: utils/clusterLinks.js)
   const links = clusterLinks(post, cluster);
-  const postService = servicesForCluster(post.cluster)[0];
+  const postServices = servicesForCluster(post.cluster);
   const trail = post.season && seasonTitle
     ? `<span class="mx-2">/</span><a href="/seasons" class="hover:underline dark:hover:text-gray-100">Seasons</a>
           <span class="mx-2">/</span><a href="/seasons/${esc(post.season)}" class="hover:underline dark:hover:text-gray-100">${esc(seasonTitle)}</a>`
@@ -335,7 +335,13 @@ function postArticleHtml(post, { related, episodes, categoryLabel, seasonTitle, 
           </article>
           ${otherEpisodes ? linkListHtml(`Season: ${episodes.season.title}`, otherEpisodes) : ""}
           ${links ? linkListHtml(`${links.isPillar ? "Neste tema" : "Mais deste tema"}: ${links.cluster.title}`, [links.pillar, ...links.items].filter(Boolean)) : ""}
-          ${postService ? `<p>Serviço relacionado: <a href="${esc(postService.url)}">${esc(postService.name)}</a></p>` : ""}
+          ${postServices.length ? `<section aria-labelledby="post-servicos" class="mt-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-5">
+            <h2 id="post-servicos" class="text-xl font-bold text-gray-900 dark:text-gray-100">${esc(POST_SERVICES_TITLE)}</h2>
+            <p class="mt-2 text-gray-700 dark:text-gray-300">${esc(POST_SERVICES_INTRO)}</p>
+            <ul class="mt-3 space-y-2">
+              ${postServices.map((s) => `<li><a href="${esc(s.url)}" class="font-medium text-blue-600 dark:text-blue-400 hover:underline">${esc(s.name)}</a></li>`).join("")}
+            </ul>
+          </section>` : ""}
           ${linkListHtml("Continue lendo", related)}
         </main>
       </div>

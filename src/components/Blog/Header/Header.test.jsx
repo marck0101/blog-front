@@ -59,3 +59,18 @@ describe("Sugira um tema", () => {
     expect(screen.queryByRole("link", { name: /Sugira um tema/ })).toBeNull();
   });
 });
+
+describe("Serviços", () => {
+  it("o menu aponta para o catálogo, sem UTM", () => {
+    renderAt("/blog");
+    const link = screen.getByTestId("servicos-link");
+    expect(link.getAttribute("href")).toBe("https://servicos.marck0101.com.br");
+  });
+  it("fica fora do <nav> com rolagem horizontal, que o cortava", () => {
+    renderAt("/blog");
+    const link = screen.getByTestId("servicos-link");
+    expect(link.closest("nav")).toBeNull();
+    // mora no dropdown "Mais", que fica fora da faixa que rola e nunca some
+    expect(link.parentElement.parentElement.querySelector("button[aria-haspopup]").textContent).toContain("Mais");
+  });
+});

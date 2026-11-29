@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { ClusterServices, PostServiceLink } from "./ClusterServices";
+import { ClusterServices, PostServicesBlock } from "./ClusterServices";
 
 afterEach(cleanup);
 const trackEvent = vi.fn();
@@ -28,15 +28,25 @@ describe("ClusterServices", () => {
   });
 });
 
-describe("PostServiceLink", () => {
-  it("mostra só o primeiro serviço", () => {
-    wrap(<PostServiceLink clusterSlug="trafego-pago-medido" />);
-    expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(screen.getByText(/Serviço relacionado:/)).toBeTruthy();
-    expect(screen.getByRole("link").getAttribute("href")).toBe("https://servicos.marck0101.com.br/servicos/trafego");
+describe("PostServicesBlock", () => {
+  beforeEach(() => trackEvent.mockClear());
+
+  it("tema com serviços: título do bloco e todos os links, sem UTM", () => {
+    wrap(<PostServicesBlock clusterSlug="trafego-pago-medido" />);
+    expect(screen.getByRole("heading", { name: "Quer isso no seu negócio?" })).toBeTruthy();
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "https://servicos.marck0101.com.br/servicos/trafego",
+      "https://servicos.marck0101.com.br/servicos/tagueamento",
+    ]);
+    expect(links.every((a) => !a.getAttribute("href").includes("utm_"))).toBe(true);
+    fireEvent.click(links[1]);
+    expect(trackEvent).toHaveBeenCalledWith("service_click", { item_id: "tagueamento", origin_path: "/temas/x" });
   });
-  it("some sem tema ou sem serviços", () => {
-    expect(wrap(<PostServiceLink clusterSlug="seguranca-na-diretoria" />).container.innerHTML).toBe("");
-    expect(wrap(<PostServiceLink clusterSlug={undefined} />).container.innerHTML).toBe("");
+  it("tema sem serviços: não renderiza", () => {
+    expect(wrap(<PostServicesBlock clusterSlug="seguranca-na-diretoria" />).container.innerHTML).toBe("");
+  });
+  it("post sem tema: não renderiza", () => {
+    expect(wrap(<PostServicesBlock clusterSlug={undefined} />).container.innerHTML).toBe("");
   });
 });
