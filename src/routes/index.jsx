@@ -36,6 +36,7 @@ const Security = lazyPage(() => import("../pages/Admin/Security"));
 const Audit = lazyPage(() => import("../pages/Admin/Audit"));
 const Features = lazyPage(() => import("../pages/Admin/Features"));
 const AdminSuggestions = lazyPage(() => import("../pages/Admin/Suggestions"));
+const AdminPolls = lazyPage(() => import("../pages/Admin/Polls"));
 const StartHere = lazyPage(() => import("../pages/Admin/StartHere"));
 const Cockpit = lazyPage(() => import("../pages/Admin/Cockpit"));
 const CockpitExperiments = lazyPage(() => import("../pages/Admin/CockpitExperiments"));
@@ -258,6 +259,15 @@ const router = createBrowserRouter(
           element={
             <PrivateRoute>
               <AdminSuggestions />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/admin/enquetes"
+          element={
+            <PrivateRoute>
+              <AdminPolls />
             </PrivateRoute>
           }
         />

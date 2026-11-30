@@ -148,6 +148,27 @@ function History({ on }) {
   );
 }
 
+// Pergunta com 3 opções no meio do texto
+function Polls({ on }) {
+  return (
+    <MiniPage>
+      <Lines n={2} />
+      {on ? (
+        <div className="rounded border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
+          <div className="h-1.5 w-2/3 rounded-full bg-gray-400 dark:bg-gray-500" />
+          <div className="flex gap-1">
+            <span className="h-3 w-8 rounded border border-blue-500" />
+            <span className="h-3 w-8 rounded border border-blue-500" />
+            <span className="h-3 w-8 rounded border border-blue-500" />
+          </div>
+        </div>
+      ) : (
+        <Lines n={2} />
+      )}
+    </MiniPage>
+  );
+}
+
 // Rodapé com o link "Sugira um tema" e a caixinha aberta
 function Suggestions({ on }) {
   return (
@@ -173,7 +194,7 @@ function Suggestions({ on }) {
   );
 }
 
-const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions };
+const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions, polls: Polls };
 
 export default function FeaturePreview({ name, on, className = "h-32" }) {
   const Preview = PREVIEWS[name];
