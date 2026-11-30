@@ -1,6 +1,12 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- Painel Métricas: as chamadas de visão geral e de engajamento têm limite de 20 s (só elas; o resto do app e os uploads seguem como antes). Se falhar ou demorar, aparece o erro em português com o botão "Tentar de novo" em vez de "Carregando métricas…" para sempre.
+- Engajamento que falha deixa de sumir em silêncio: aparece o aviso "Não foi possível carregar o engajamento dos leitores." com o mesmo botão, e a visão geral continua na tela.
+- Testes: `src/pages/Admin/Metrics.test.jsx` (erro, timeout, nova tentativa, falha só do engajamento) e `src/services/metrics.service.test.js` (timeout só nas duas chamadas). Par do backend (cache de 60 s e consultas sem carregar destinatários). **Backend antes do front.**
+
 ## 28/11/2026 · P-18 · Links entre blog, portfólio e catálogo
 
 - Menu (desktop e celular) e rodapé ganham "Serviços" → `https://servicos.marck0101.com.br`. No desktop o link fica no dropdown "Mais" (que agora sempre existe), fora do `<nav>` de categorias, que rola e cortava o link em telas largas; teste garante que não volta a ficar dentro dele. O prerender só renderiza o logo no cabeçalho e não tem rodapé, então nada a mudar lá.
