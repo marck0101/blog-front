@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ScrollText } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import Pagination from "../../components/Pagination";
 import DateRangePicker from "../../components/DateRangePicker";
@@ -88,7 +89,7 @@ export default function Audit() {
       <Header />
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ScrollText size={22} /> Auditoria</h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><ScrollText size={22} /> Auditoria <PageHelp page="audit" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
             Quem fez o quê no painel e quando. O registro guarda a ação, nunca o conteúdo, e some sozinho depois de 365 dias.
           </p>

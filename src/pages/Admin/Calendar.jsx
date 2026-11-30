@@ -15,6 +15,7 @@ import {
 import { ptBR } from "date-fns/locale";
 import DateRangePicker from "../../components/DateRangePicker";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import PostsService from "../../services/posts.service";
@@ -447,6 +448,7 @@ export default function Calendar() {
             <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 min-w-[180px] text-center">
               {rangeTitle(view, start, end)}
             </h1>
+            <PageHelp page="calendar" />
             <button onClick={() => shift(1)} aria-label="Próximo" className="p-1.5 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800 transition">
               <ChevronRight size={18} />
             </button>

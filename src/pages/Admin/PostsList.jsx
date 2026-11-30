@@ -4,6 +4,7 @@ import PostsService from "../../services/posts.service";
 import SubscriberService from "../../services/subscriber.service";
 import PublishToggle from "../../components/PublishToggle";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import PostSkeleton from "../../components/PostSkeleton";
 import EmptyState from "../../components/EmptyState";
@@ -290,7 +291,12 @@ export default function PostsList() {
 
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Posts</h1>
+          <div>
+            <h1 className="text-2xl font-bold">Posts <PageHelp page="posts" /></h1>
+            <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
+              Rascunhos, agendados e publicados. Abra um post para editar, revisar e agendar.
+            </p>
+          </div>
           {loading ? (
             <Skeleton as="span" className="inline-block h-4 w-16" />
           ) : (

@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro.
 
+## 29/11/2026 · P-27 A · Admin organizado: 4 grupos, ajuda e Comece aqui
+
+- Menu do admin em 4 grupos: Conteúdo (Posts, Calendário, Séries, Mapa de links, Destaques da home, Lixeira), Audiência (Assinantes, Listas de envio, E-mails, Comentários, Sugestões), Resultados (Hoje, Visão do blog, Métricas) e Operação (Liga/desliga, Segurança, Auditoria). Cada item ganha uma linha de descrição (também no `title`). Rotas inalteradas.
+- Rótulos novos: "Séries (Seasons)", "Mapa de links", "Destaques da home", "Listas de envio", "E-mails", "Hoje (Cockpit)", "Visão do blog", "Liga/desliga do blog".
+- Botão "?" ao lado do título das telas (`components/Admin/PageHelp`): "Para que serve" e "Quando usar", acessível (`aria-expanded`/`aria-controls`). Textos do menu, da ajuda e do "Comece aqui" em `config/adminPages.js`, fonte única.
+- Nova tela `/admin/comece-aqui` (privada, noindex), primeiro item do menu: mapa do painel e o caminho de um post, do rascunho ao acompanhamento.
+- Posts, Lixeira e Assinantes ganham uma linha de apoio sob o título.
+- Pendente: o "?" em Hoje (`Cockpit.jsx`) e em Métricas (`Metrics.jsx`), que estavam em outras branches.
+
+
 ## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
 
 - Rotina que nunca mandou sinal (`neverRan`) deixa de aparecer como "Atrasada" em Hoje e "Nunca rodou" em Automações: as duas telas usam o mesmo rótulo (`jobLabel`, `utils/cockpit.js`), "Não conectada", em tom neutro, com a nota "Ainda não mandou nenhum sinal. Ligar esta rotina é o item C1.". "Atrasada" fica só para quem já deu sinal e parou; "Falhou", "Rodando" e "OK" não mudam.

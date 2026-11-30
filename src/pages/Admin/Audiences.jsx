@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, FileUp, Pencil, Plus, Trash2, Upload, Users, X } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { SkeletonCards } from "../../components/Skeleton";
 import useSortPreference from "../../hooks/useSortPreference";
 import SortSelect from "../../components/SortSelect";
@@ -406,7 +407,7 @@ export default function Audiences() {
       <main className="admin-content max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Públicos</h1>
+            <h1 className="text-2xl font-bold">Públicos <PageHelp page="audiences" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300">
               Listas de pessoas para mirar envios: importe nomes e emails ou agrupe assinantes.
             </p>
