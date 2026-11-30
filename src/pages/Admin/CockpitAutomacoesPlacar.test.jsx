@@ -40,8 +40,21 @@ describe("Cockpit: Automações", () => {
     expect(a.getAllByText("1,5 s").length).toBeGreaterThan(0);
     expect(within(screen.getByLabelText("Rotina B")).getByText("Falhou", { selector: "span" })).toBeTruthy();
     expect(within(screen.getByLabelText("Rotina C")).getByText("Atrasada")).toBeTruthy();
-    expect(within(screen.getByLabelText("Rotina D")).getByText("Nunca rodou")).toBeTruthy();
-    expect(within(screen.getByLabelText("Rotina D")).getByText(/Ainda não deu sinal/)).toBeTruthy();
+    const d = within(screen.getByLabelText("Rotina D"));
+    expect(d.getByText("Não conectada")).toBeTruthy();
+    expect(d.queryByText("Atrasada")).toBeNull();
+    expect(d.getByText(/Ligar esta rotina é o item C1/)).toBeTruthy();
+    expect(d.getByText(/Último sinal: nunca/)).toBeTruthy();
+    expect(a.getByText(/Esperado a cada 24 h/)).toBeTruthy();
+  });
+
+  it("?job= destaca e foca a rotina do link 'ver histórico'", async () => {
+    CockpitService.getAutomacoes.mockResolvedValue({ jobs: [job({ job: "a", label: "Rotina A" }), job({ job: "b", label: "Rotina B" })] });
+    render(<MemoryRouter initialEntries={["/admin/cockpit/automacoes?job=b"]}><CockpitAutomacoes /></MemoryRouter>);
+    const b = await screen.findByLabelText("Rotina B");
+    expect(b.getAttribute("data-focused")).toBe("true");
+    expect(document.activeElement).toBe(b);
+    expect(screen.getByLabelText("Rotina A").getAttribute("data-focused")).toBeNull();
   });
 
   it("não usa cores de semáforo", async () => {
