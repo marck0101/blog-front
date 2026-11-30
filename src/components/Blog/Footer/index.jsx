@@ -6,6 +6,7 @@ import authorPhoto from "../../../assets/author-96.webp?no-inline";
 import { contactMethod, openCookiePreferences, trackEvent } from "../../../utils/analytics";
 import { useFeatures } from "../../../utils/features";
 import { SERVICES_URL } from "../../../utils/clusterServices";
+import { WHATSAPP_URL } from "../../../config/contato";
 
 // WhatsApp/email = contato (conversão; vai também para o Pixel); demais = rede social
 function trackFooterLink(label, href) {
@@ -32,7 +33,7 @@ const SOCIAL_LINKS = [
   },
   {
     label: "WhatsApp",
-    url: "https://wa.me/5555963370494",
+    url: WHATSAPP_URL,
     icon: MessageCircle,
     hoverColor: "hover:text-[#25D366]",
   },

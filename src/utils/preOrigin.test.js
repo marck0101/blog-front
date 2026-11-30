@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanRef, originPath, originRef, preDiagnosticoLink, refLine } from "./preOrigin";
+import { originNote, originPath, originRef, preDiagnosticoLink } from "./preOrigin";
 
 describe("preOrigin", () => {
   it("aceita só /blog e /blog/<slug>, sem query nem hash", () => {
@@ -21,16 +21,12 @@ describe("preOrigin", () => {
     expect(originRef("/sobre")).toBe("");
   });
 
-  it("cleanRef limpa o que a pessoa digita e limita a 70 caracteres", () => {
-    expect(cleanRef("Meu Post!! joao@x.com")).toBe("meu-post-joao-x-com");
-    expect(cleanRef("a".repeat(200))).toHaveLength(70);
-    expect(cleanRef(null)).toBe("");
-  });
-
-  it("refLine: última linha da mensagem; vazia sem referência", () => {
-    expect(refLine("blog-x")).toBe("[ref: blog-x]");
-    expect(refLine("--")).toBe("");
-    expect(refLine("")).toBe("");
+  it("originNote: última linha da mensagem em texto simples; vazia sem origem válida", () => {
+    expect(originNote("/blog/como-aparecer-no-google")).toBe("(vim pelo blog: como aparecer no google)");
+    expect(originNote("/blog")).toBe("(vim pelo blog)");
+    expect(originNote("/admin")).toBe("");
+    expect(originNote("https://evil.com/x")).toBe("");
+    expect(originNote(null)).toBe("");
   });
 
   it("preDiagnosticoLink leva a origem só quando válida", () => {

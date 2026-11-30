@@ -47,7 +47,7 @@ describe("PreDiagnostico", () => {
     renderPage();
     const link = screen.getAllByRole("link", { name: /WhatsApp/ })[0];
     const href = link.getAttribute("href");
-    expect(href.startsWith("https://wa.me/5555963370494?text=")).toBe(true);
+    expect(href.startsWith("https://wa.me/5555996337049?text=")).toBe(true);
     expect(href).toContain(encodeURIComponent(PRE_MESSAGE));
   });
 
@@ -91,38 +91,41 @@ describe("PreDiagnostico com origem (R4)", () => {
   };
   const text = (href) => decodeURIComponent(href.split("text=")[1]);
 
-  it("WhatsApp termina com [ref: blog-<slug>] e o evento leva origin_path", () => {
+  it("WhatsApp termina com a origem em texto simples e o evento leva origin_path", () => {
     renderFrom("/blog/meu-post");
     const link = screen.getAllByRole("link", { name: /WhatsApp/ })[0];
     expect(text(link.getAttribute("href"))).toBe(`${PRE_MESSAGE}
-[ref: blog-meu-post]`);
+(vim pelo blog: meu post)`);
     fireEvent.click(link);
     expect(trackEvent).toHaveBeenCalledWith("pre_diagnostico_cta", expect.objectContaining({ origin_path: "/blog/meu-post" }));
   });
 
-  it("a pessoa edita a referência e ela vai na mensagem; apagada, some", () => {
+  it("P-32: nenhum campo de referência na tela e nada técnico à vista", () => {
     renderFrom("/blog/meu-post");
-    const field = screen.getByLabelText(/Referência/);
-    expect(field.value).toBe("blog-meu-post");
-    fireEvent.change(field, { target: { value: "Indicação do João" } });
-    expect(text(screen.getAllByRole("link", { name: /WhatsApp/ })[1].getAttribute("href"))).toContain("[ref: indica-o-do-jo-o]");
-    fireEvent.change(field, { target: { value: "" } });
-    expect(text(screen.getAllByRole("link", { name: /WhatsApp/ })[1].getAttribute("href"))).toBe(PRE_MESSAGE);
+    expect(screen.queryByLabelText(/Referência/)).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/\[ref|blog-meu-post|vim pelo blog/);
   });
 
-  it("origem inválida (query, admin, site externo) é ignorada: sem campo, sem ref, sem origin_path", () => {
+  it("vindo da home do blog, a mensagem termina com (vim pelo blog)", () => {
+    renderFrom("/blog");
+    const link = screen.getAllByRole("link", { name: /WhatsApp/ })[1];
+    expect(text(link.getAttribute("href"))).toBe(`${PRE_MESSAGE}
+(vim pelo blog)`);
+  });
+
+  it("origem inválida (query, admin, site externo) é ignorada: sem linha de origem e sem origin_path", () => {
     renderFrom("https://evil.com/x");
-    expect(screen.queryByLabelText(/Referência/)).toBeNull();
     const link = screen.getAllByRole("link", { name: /WhatsApp/ })[0];
     expect(text(link.getAttribute("href"))).toBe(PRE_MESSAGE);
     fireEvent.click(link);
     expect(trackEvent.mock.calls.find((c) => c[0] === "pre_diagnostico_cta")[1]).not.toHaveProperty("origin_path");
   });
 
-  it("e-mail também leva a linha de referência", () => {
+  it("e-mail também leva a linha de origem", () => {
     renderFrom("/blog/meu-post");
     const mail = screen.getAllByRole("link", { name: /e-mail/ })[0].getAttribute("href");
-    expect(decodeURIComponent(mail)).toMatch(/Cidade: \n\[ref: blog-meu-post\]$/);
+    expect(decodeURIComponent(mail)).toMatch(/Cidade: \n\(vim pelo blog: meu post\)$/);
   });
 });
 
