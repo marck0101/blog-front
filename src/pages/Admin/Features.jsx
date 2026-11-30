@@ -5,6 +5,7 @@ import {
   BookMarked,
   CheckCircle2,
   CircleOff,
+  BarChart3,
   Lightbulb,
   ListOrdered,
   Loader2,
@@ -80,6 +81,14 @@ const FEATURES = [
     subtitle: "Posts com escolhas",
     on: "Nos posts com bloco de escolha, o leitor escolhe uma hipótese e vê um caminho por vez, com \"Mostrar todos os caminhos\" no fim.",
     off: "Os posts com caminhos aparecem como texto normal: todos os trechos, na ordem.",
+  },
+  {
+    name: "polls",
+    icon: BarChart3,
+    title: "Enquetes",
+    subtitle: "Pergunta de 1 clique no post",
+    on: "Posts com uma enquete mostram a pergunta e o leitor vota com 1 clique. Voto anônimo: só a contagem fica guardada.",
+    off: "As enquetes somem dos posts e a votação fecha. As contagens já guardadas continuam em Enquetes, no painel.",
   },
 ];
 

@@ -46,6 +46,7 @@ import { safeHtml } from "../../utils/safeHtml";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import lazyPage from "../../utils/lazyPage";
 import SuggestTopicCard from "../../components/SuggestTopicCard";
+import PostPolls from "../../components/Poll/PostPolls";
 
 // Comentários ficam no fim do post: chunk próprio, fora do JS inicial do leitor
 const Comments = lazyPage(() => import("../../components/Comments"));
@@ -452,6 +453,7 @@ export default function Post() {
           className="post-content prose prose-lg max-w-none mt-8 dark:prose-invert"
           dangerouslySetInnerHTML={{ __html: body.html }}
         />
+        <PostPolls contentRef={contentRef} html={body.html} enabled={features.polls} />
 
         <PostFaq post={post} />
 

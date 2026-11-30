@@ -13,6 +13,7 @@ export const FEATURE_DEFAULTS = {
   readingHistory: true,
   suggestions: true,
   paths: true,
+  polls: true,
 };
 
 const KEY = "site-features";

@@ -5,6 +5,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useEffect, useState, useCallback } from "react";
 import { HeadingId, PathChoice, PathSection } from "./pathExtensions";
+import PollBlock, { POLL_KEY_RE } from "./pollBlock";
 import {
   Bold,
   Italic,
@@ -23,6 +24,7 @@ import {
   Image as ImageIcon,
   Quote,
   Code,
+  BarChart3,
   Undo,
   Redo,
 } from "lucide-react";
@@ -121,6 +123,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
       PathSection,
       PathChoice,
       HeadingId,
+      PollBlock,
       Placeholder.configure({ placeholder: "Comece a escrever o conteúdo do post..." }),
     ],
     content: value || "",
@@ -196,6 +199,17 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
     editor.chain().focus().setLink({ href: url }).run();
   };
 
+  // Enquete: o texto do post guarda <div data-poll="chave"></div> (cadastro em Enquetes)
+  const handlePoll = () => {
+    const key = (window.prompt("Chave da enquete (veja em Enquetes, no painel):") || "").trim();
+    if (!key) return;
+    if (!POLL_KEY_RE.test(key)) {
+      window.alert("Chave inválida: use de 3 a 60 letras minúsculas, números e hífen.");
+      return;
+    }
+    editor.chain().focus().insertPoll(key).run();
+  };
+
   if (!editor) return null;
 
   return (
@@ -245,6 +259,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
         {/* Blocos */}
         <Btn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title="Citação"><Quote size={14} /></Btn>
         <Btn onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")} title="Bloco de código"><Code size={14} /></Btn>
+        <Btn onClick={handlePoll} active={editor.isActive("pollBlock")} title="Inserir enquete"><BarChart3 size={14} /></Btn>
 
         <Sep />
 
