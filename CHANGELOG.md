@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
+
+- **WhatsApp corrigido:** o número estava com dígitos trocados (`5555963370494`); o certo é `5555996337049`, ou (55) 99633-7049. Agora vem de uma fonte única, `src/config/contato.js`, usada pelo pré-diagnóstico (React e prerender) e pelo rodapé. O teste `src/config/contato.test.js` trava o número e falha se o errado voltar em `src/`, `api/`, `public/` ou `index.html`.
+- **Pré-diagnóstico:** sai da tela o campo "Referência que vai no fim da mensagem". A origem continua indo sozinha, na última linha do WhatsApp e do e-mail, em texto simples: "(vim pelo blog)" ou "(vim pelo blog: como aparecer no google)". O evento `pre_diagnostico_cta` no GA4 continua com `origin_path`. Saem `cleanRef` e `refLine`, e entra `originNote`.
+- O Placar do Cockpit passa a descrever o formato novo da linha.
+
 ## 29/11/2026 · P-27 A · Admin organizado: 4 grupos, ajuda e Comece aqui
 
 - Menu do admin em 4 grupos: Conteúdo (Posts, Calendário, Séries, Mapa de links, Destaques da home, Lixeira), Audiência (Assinantes, Listas de envio, E-mails, Comentários, Sugestões), Resultados (Hoje, Visão do blog, Métricas) e Operação (Liga/desliga, Segurança, Auditoria). Cada item ganha uma linha de descrição (também no `title`). Rotas inalteradas.

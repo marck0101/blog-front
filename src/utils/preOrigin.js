@@ -1,7 +1,6 @@
 // Origem do pedido de pré-diagnóstico (R4): de qual página do blog a pessoa veio.
 // Só caminho de página (slug), nunca query string, e-mail, nome ou qualquer dado de pessoa.
 const SLUG_MAX = 60;
-const REF_MAX = 70;
 
 /** "/blog/meu-post?utm=x#a" -> "/blog/meu-post"; "/blog" -> "/blog"; qualquer outra coisa -> "" */
 export function originPath(raw) {
@@ -18,19 +17,17 @@ export function originRef(raw) {
   return path === "/blog" ? "blog-home" : `blog-${path.slice("/blog/".length)}`;
 }
 
-/** Limpa o que a pessoa digita no campo da referência: minúsculas, letras, números e hífen, até 70 caracteres */
-export function cleanRef(text) {
-  return String(text ?? "")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/-{2,}/g, "-")
-    .slice(0, REF_MAX);
-}
-
-/** Linha final da mensagem ("[ref: blog-meu-post]"); vazio quando não há referência */
-export function refLine(ref) {
-  const clean = cleanRef(ref).replace(/^-+|-+$/g, "");
-  return clean ? `[ref: ${clean}]` : "";
+/**
+ * Última linha da mensagem, discreta e sem código técnico (P-20261129-32): diz ao Marcos
+ * de onde a pessoa veio. "/blog" -> "(vim pelo blog)";
+ * "/blog/como-aparecer-no-google" -> "(vim pelo blog: como aparecer no google)"; inválido -> "".
+ * Não aparece na tela: só no texto que abre no WhatsApp ou no e-mail.
+ */
+export function originNote(raw) {
+  const path = originPath(raw);
+  if (!path) return "";
+  if (path === "/blog") return "(vim pelo blog)";
+  return `(vim pelo blog: ${path.slice("/blog/".length).replace(/-+/g, " ").trim()})`;
 }
 
 /** Link para o pré-diagnóstico levando a origem (só quando for uma página válida do blog) */

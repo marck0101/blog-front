@@ -2,6 +2,7 @@
 // e para o api/prerender.js. Texto direto, sem número que não seja real (regra 4 do BRAND.md).
 
 import { AUTHOR_NAME, SITE_URL, WEBSITE_ID, cleanFaq, faqPageSchema } from "./site.js";
+import { WHATSAPP_NUMBER } from "../config/contato.js";
 
 export const PRE_PATH = "/pre-diagnostico";
 export const PRE_URL = `${SITE_URL}${PRE_PATH}`;
@@ -10,7 +11,7 @@ export const PRE_DESCRIPTION =
   "Analiso seu site, seu Google Meu Negócio e seu rastreamento, comparo com concorrentes e envio um relatório curto em PDF. Sem custo e sem compromisso.";
 export const PRE_H1 = "Seu site e seu Google estão trazendo cliente ou só existindo?";
 
-export const PRE_WHATSAPP_NUMBER = "5555963370494";
+export const PRE_WHATSAPP_NUMBER = WHATSAPP_NUMBER;
 export const PRE_EMAIL = "marck.mhc@gmail.com";
 export const PRE_MESSAGE = "Olá, Marcos! Quero o pré-diagnóstico gratuito. Site: ___ Cidade: ___";
 export const PRE_WHATSAPP_URL = `https://wa.me/${PRE_WHATSAPP_NUMBER}?text=${encodeURIComponent(PRE_MESSAGE)}`;

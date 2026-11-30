@@ -1,5 +1,4 @@
 import { Helmet } from "react-helmet-async";
-import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Mail, MessageCircle, Check, ShieldCheck } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
@@ -22,13 +21,13 @@ import {
   preDiagnosticoSchema,
 } from "../../seo/preDiagnostico";
 import { trackPreDiagnosticoCta } from "../../utils/preDiagnostico";
-import { cleanRef, originPath, originRef, refLine } from "../../utils/preOrigin";
+import { originNote, originPath } from "../../utils/preOrigin";
 
 const H2 = "text-2xl font-bold text-gray-900 dark:text-gray-100";
 
-function CtaButtons({ location, refText, origin }) {
-  // R4: a referência (editável pela pessoa) vira a última linha da mensagem
-  const line = refLine(refText);
+function CtaButtons({ location, origin }) {
+  // R4 + P-32: a origem vira a última linha da mensagem, em texto simples; nada disso aparece na tela
+  const line = originNote(origin);
   const whatsapp = `https://wa.me/${PRE_WHATSAPP_NUMBER}?text=${encodeURIComponent(line ? `${PRE_MESSAGE}\n${line}` : PRE_MESSAGE)}`;
   const email = `mailto:${PRE_EMAIL}?subject=${encodeURIComponent("Pré-diagnóstico gratuito")}&body=${encodeURIComponent(line ? `${PRE_EMAIL_BODY}\n${line}` : PRE_EMAIL_BODY)}`;
   return (
@@ -57,10 +56,9 @@ function CtaButtons({ location, refText, origin }) {
 
 // /pre-diagnostico — landing do pré-diagnóstico gratuito (o mesmo texto do prerender)
 export default function PreDiagnostico() {
-  // R4: ?de=/blog/<slug> (vindo do cartão do post) vira a referência da mensagem; a pessoa pode editar ou apagar
+  // R4: ?de=/blog/<slug> (vindo do cartão do post) vai no fim da mensagem e no evento do GA4 (origin_path)
   const [params] = useSearchParams();
   const origin = originPath(params.get("de"));
-  const [ref, setRef] = useState(() => originRef(origin));
   return (
     <BlogLayout>
       <SEO title={PRE_TITLE} description={PRE_DESCRIPTION} url={PRE_PATH} />
@@ -78,7 +76,7 @@ export default function PreDiagnostico() {
             cidade e te mando um relatório curto com o que está travando.
           </p>
           <div className="mt-6">
-            <CtaButtons location="hero" refText={ref} origin={origin} />
+            <CtaButtons location="hero" origin={origin} />
           </div>
         </header>
 
@@ -135,24 +133,7 @@ export default function PreDiagnostico() {
           <p className="mt-2 mb-4 text-gray-700 dark:text-gray-300">
             Me mande o endereço do site e a cidade onde você atende. O texto já vem pronto no WhatsApp.
           </p>
-          {origin && (
-            <div className="mb-4">
-              <label htmlFor="pre-ref" className="block text-sm font-medium text-gray-800 dark:text-gray-100">
-                Referência que vai no fim da mensagem
-              </label>
-              <input
-                id="pre-ref"
-                value={ref}
-                maxLength={70}
-                onChange={(e) => setRef(cleanRef(e.target.value))}
-                className="mt-1 w-full sm:w-80 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3 py-2 text-sm"
-              />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
-                Só diz de qual texto você veio, para eu saber o que ajudou. Pode apagar se preferir.
-              </p>
-            </div>
-          )}
-          <CtaButtons location="bottom" refText={ref} origin={origin} />
+          <CtaButtons location="bottom" origin={origin} />
         </section>
 
         <PostFaq items={PRE_FAQ} className="mt-14" />

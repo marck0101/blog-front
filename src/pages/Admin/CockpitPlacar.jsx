@@ -135,7 +135,7 @@ export default function CockpitPlacar() {
               </p>
               <p className={`text-sm mt-1 ${NOTE}`}>
                 Pedidos de pré-diagnóstico por texto: o pedido sai pelo WhatsApp ou e-mail e não é guardado aqui. A origem aparece no GA4
-                (evento pre_diagnostico_cta, parâmetro origin_path) e na mensagem recebida, na linha [ref: blog-...].
+                (evento pre_diagnostico_cta, parâmetro origin_path) e na mensagem recebida, na última linha, em texto simples: "(vim pelo blog: título do texto)".
               </p>
             </section>
 
