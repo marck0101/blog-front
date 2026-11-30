@@ -4,6 +4,7 @@ import { RefreshCw, Users, AlertCircle, Crown, Send, UserPlus, Pencil, Download 
 import RowMenu from "../../components/RowMenu";
 import Header from "../../components/Header";
 import PageHelp from "../../components/Admin/PageHelp";
+import { useAdminTutorial } from "../../utils/features";
 import { Skeleton, SkeletonRows } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import FilterChips from "../../components/FilterChips";
@@ -162,6 +163,7 @@ const SORT_OPTIONS = [
 ].map((value) => ({ value }));
 
 export default function Subscribers() {
+  const tutorial = useAdminTutorial();
   const navigate = useNavigate();
   const showToast = useToast();
   // ?list=<id>: chega filtrado vindo de Públicos
@@ -338,9 +340,11 @@ export default function Subscribers() {
                 <>{data.total} assinante{data.total !== 1 ? "s" : ""}</>
               )}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-300">
-              Quem recebe os e-mails do blog, com a origem de cada cadastro.
-            </p>
+            {tutorial && (
+              <p className="text-sm text-gray-500 dark:text-gray-300">
+                Quem recebe os e-mails do blog, com a origem de cada cadastro.
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button

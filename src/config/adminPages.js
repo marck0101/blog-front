@@ -158,6 +158,44 @@ export const ADMIN_GROUPS_CONFIG = [
   { label: "Operação", keys: ["features", "security", "audit"] },
 ];
 
+// Menu clássico (modo tutorial DESLIGADO, o padrão): como era antes do P-27 A.
+// Mesmas rotas; só rótulos e agrupamento antigos, sem descrições. "key" liga ao ícone.
+export const ADMIN_MENU_CLASSICO = [
+  {
+    label: "Conteúdo",
+    links: [
+      { key: "cockpit", to: "/admin/cockpit", label: "Cockpit", match: "prefix" },
+      { key: "dashboard", to: "/admin", label: "Dashboard", match: "exact" },
+      { key: "posts", to: "/admin/posts", label: "Posts", match: "prefix" },
+      { key: "calendar", to: "/admin/calendar", label: "Calendário", match: "exact" },
+      { key: "seasons", to: "/admin/seasons", label: "Seasons", match: "exact" },
+      { key: "map", to: "/admin/mapa", label: "Mapa", match: "exact" },
+      { key: "showcase", to: "/admin/showcase", label: "Vitrine", match: "exact" },
+      { key: "features", to: "/admin/recursos", label: "Recursos", match: "exact" },
+      { key: "trash", to: "/admin/trash", label: "Lixeira", match: "exact" },
+    ],
+  },
+  {
+    label: "Audiência",
+    links: [
+      { key: "subscribers", to: "/admin/subscribers", label: "Assinantes", match: "exact" },
+      { key: "audiences", to: "/admin/audiences", label: "Públicos", match: "exact" },
+      { key: "campaigns", to: "/admin/campaigns", label: "Envios", match: "prefix" },
+      { key: "comments", to: "/admin/comments", label: "Comentários", match: "exact", badge: "pendingComments" },
+      { key: "suggestions", to: "/admin/sugestoes", label: "Sugestões", match: "exact", badge: "newSuggestions" },
+      { key: "polls", to: "/admin/enquetes", label: "Enquetes", match: "exact" },
+      { key: "metrics", to: "/admin/metrics", label: "Métricas", match: "exact" },
+    ],
+  },
+  {
+    label: "Conta",
+    links: [
+      { key: "security", to: "/admin/security", label: "Segurança", match: "exact" },
+      { key: "audit", to: "/admin/auditoria", label: "Auditoria", match: "exact" },
+    ],
+  },
+];
+
 export const START_HERE = {
   to: "/admin/comece-aqui",
   match: "exact",

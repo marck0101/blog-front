@@ -3,7 +3,8 @@ import { useContext, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../../context/authContext";
 import { resolveTheme, setThemePref, watchSystemTheme } from "../../utils/theme";
-import { ADMIN_PAGES, ADMIN_GROUPS_CONFIG, START_HERE } from "../../config/adminPages";
+import { ADMIN_PAGES, ADMIN_GROUPS_CONFIG, ADMIN_MENU_CLASSICO, START_HERE } from "../../config/adminPages";
+import { loadFeatures, useAdminTutorial } from "../../utils/features";
 import { usePendingComments } from "../../utils/pendingComments";
 import { useNewSuggestions } from "../../utils/newSuggestions";
 import {
@@ -46,8 +47,16 @@ const ADMIN_GROUPS = ADMIN_GROUPS_CONFIG.map((group) => ({
   label: group.label,
   links: group.keys.map((key) => ({ ...ADMIN_PAGES[key], key, icon: ICONS[key] })),
 }));
+const CLASSIC_GROUPS = ADMIN_MENU_CLASSICO.map((group) => ({
+  label: group.label,
+  links: group.links.map((link) => ({ ...link, icon: ICONS[link.key] })),
+}));
 const START_LINK = { ...START_HERE, icon: Compass };
-const ADMIN_LINKS = [START_LINK, ...ADMIN_GROUPS.flatMap((g) => g.links)];
+// Título da aba: rótulo do menu em uso (modo tutorial liga/desliga os nomes novos)
+const titleFor = (tutorial, pathname) =>
+  [...(tutorial ? [START_LINK] : []), ...(tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS).flatMap((g) => g.links)].find(
+    (l) => l.to === pathname,
+  )?.label;
 
 // Título da aba por tela ("Posts · Admin"): ajuda com várias abas abertas
 const PAGE_TITLES = [
@@ -56,10 +65,10 @@ const PAGE_TITLES = [
   ["/admin/campaigns/new", "Novo envio"],
   ["/admin/campaigns/:id", "Envio"],
 ];
-function pageTitle(pathname) {
+function pageTitle(pathname, tutorial) {
   const special = PAGE_TITLES.find(([pattern]) => matchPath(pattern, pathname));
   if (special) return special[1];
-  return ADMIN_LINKS.find((l) => l.to === pathname)?.label || "Admin";
+  return titleFor(tutorial, pathname) || (pathname === START_LINK.to ? START_LINK.label : "Admin");
 }
 
 // Onde o botão flutuante "+ novo post" faz sentido (nas outras telas há o "+ Novo …" de cada uma)
@@ -77,6 +86,11 @@ export default function Header() {
   const pendingComments = usePendingComments();
   const newSuggestions = useNewSuggestions();
   const badges = { pendingComments, newSuggestions };
+  // Modo tutorial (recurso "adminTutorial"): desligado = menu clássico, sem descrições
+  const tutorial = useAdminTutorial();
+  useEffect(() => {
+    loadFeatures();
+  }, []);
 
   const [theme, setTheme] = useState(() => resolveTheme());
   // Guarda a rota em que o menu mobile foi aberto: ao navegar ele fecha sozinho
@@ -117,15 +131,19 @@ export default function Header() {
     <Link
       key={link.to}
       to={link.to}
-      title={link.description}
+      title={tutorial ? link.description : undefined}
       aria-current={isActive(link) ? "page" : undefined}
       className={itemClass(isActive(link))}
     >
       <link.icon size={18} className="shrink-0" />
-      <span className="min-w-0 flex flex-col leading-tight">
-        <span>{link.label}</span>
-        <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{link.description}</span>
-      </span>
+      {tutorial ? (
+        <span className="min-w-0 flex flex-col leading-tight">
+          <span>{link.label}</span>
+          <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{link.description}</span>
+        </span>
+      ) : (
+        link.label
+      )}
       {link.badge && badges[link.badge] > 0 && (
         <span
           className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold leading-5 text-center tabular-nums"
@@ -137,11 +155,17 @@ export default function Header() {
     </Link>
   );
 
+  const groups = tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS;
   const navLinks = (
     <>
-      <div className="space-y-0.5 pt-2">{renderLink(START_LINK)}</div>
-      {ADMIN_GROUPS.map((group) => (
-        <div key={group.label} role="group" aria-label={group.label} className="space-y-0.5">
+      {tutorial && <div className="space-y-0.5 pt-2">{renderLink(START_LINK)}</div>}
+      {groups.map((group) => (
+        <div
+          key={group.label}
+          role={tutorial ? "group" : undefined}
+          aria-label={tutorial ? group.label : undefined}
+          className="space-y-0.5"
+        >
           <p className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
             {group.label}
           </p>
@@ -179,7 +203,7 @@ export default function Header() {
   return (
     <>
       <Helmet>
-        <title>{`${pageTitle(location.pathname)} · Admin`}</title>
+        <title>{`${pageTitle(location.pathname, tutorial)} · Admin`}</title>
       </Helmet>
 
       {/* SIDEBAR (≥1024px) */}

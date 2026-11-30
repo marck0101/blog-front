@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 29/11/2026 · P-30 · Modo tutorial do painel (opcional)
+
+- A visão nova do admin (P-27 A) virou o **Modo tutorial do painel**, recurso em Recursos do blog (`/admin/recursos`), global e **desligado por padrão**. Desligado, o painel fica como antes: menu em 3 grupos com os nomes antigos (`ADMIN_MENU_CLASSICO` em `config/adminPages.js`), sem descrições, sem o botão "?", sem o link "Comece aqui" e sem os textos de apoio em Posts, Lixeira e Assinantes. Ligado, vale a visão nova.
+- Um só ponto de leitura: `useAdminTutorial()` em `utils/features.js` (só `true` explícito liga). O `Header` busca o estado ao montar; ao confirmar na tela Recursos o menu muda na hora, sem esperar o cache de 1 minuto da API.
+- Rotas inalteradas; `/admin/comece-aqui` abre pelo endereço nos dois modos.
+- **Deploy: backend antes do front** (a chave `adminTutorial` precisa existir no backend para o `PATCH` ser aceito).
+- Testes: menu nos dois estados, `PageHelp`, textos de apoio (`ModoTutorial.test.jsx`), toggle em Recursos e padrão desligado.
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
 
 - Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.

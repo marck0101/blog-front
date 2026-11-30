@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { HelpCircle } from "lucide-react";
 import { ADMIN_PAGES, START_HERE } from "../../config/adminPages";
+import { useAdminTutorial } from "../../utils/features";
 
 /**
  * Botão "?" ao lado do H1 das telas do admin. Abre "Para que serve" e "Quando usar",
@@ -10,8 +11,9 @@ import { ADMIN_PAGES, START_HERE } from "../../config/adminPages";
 export default function PageHelp({ page }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const tutorial = useAdminTutorial();
   const info = page === "startHere" ? START_HERE : ADMIN_PAGES[page];
-  if (!info) return null;
+  if (!tutorial || !info) return null; // modo tutorial desligado: sem o "?"
 
   return (
     <span className="relative inline-block align-middle ml-2 text-base font-normal">
