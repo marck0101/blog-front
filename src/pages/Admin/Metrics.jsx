@@ -232,25 +232,39 @@ function Engagement({ data }) {
   );
 }
 
+// Timeout do axios vem como ECONNABORTED/ETIMEDOUT, sem resposta do servidor
+const failureMessage = (err) =>
+  err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT"
+    ? "As métricas demoraram demais para responder."
+    : "Não foi possível carregar as métricas.";
+
 export default function Metrics() {
   const [days, setDays] = useState("30");
   const [data, setData] = useState(null);
   const [engagement, setEngagement] = useState(null);
   const [error, setError] = useState(null);
+  const [engagementError, setEngagementError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [campaignSort, setCampaignSort] = useSortPreference("admin-metrics-campaigns-sort", CAMPAIGN_SORTS, "recent");
 
   useEffect(() => {
     let active = true;
     MetricsService.overview(Number(days))
       .then((d) => active && (setData(d), setError(null)))
-      .catch(() => active && setError("Erro ao carregar métricas."));
+      .catch((err) => active && setError(failureMessage(err)));
     MetricsService.engagement(Number(days))
-      .then((d) => active && setEngagement(d))
-      .catch(() => active && setEngagement(null));
+      .then((d) => active && (setEngagement(d), setEngagementError(false)))
+      .catch(() => active && (setEngagement(null), setEngagementError(true)));
     return () => {
       active = false;
     };
-  }, [days]);
+  }, [days, attempt]);
+
+  const retry = () => {
+    setError(null);
+    setEngagementError(false);
+    setAttempt((n) => n + 1);
+  };
 
   const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
@@ -268,8 +282,11 @@ export default function Metrics() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
-            <AlertCircle size={16} className="shrink-0" /> {error}
+          <div role="alert" className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+            <AlertCircle size={16} className="shrink-0" /> <span className="flex-1">{error}</span>
+            <button type="button" onClick={retry} className="shrink-0 px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-700 font-medium hover:bg-red-100 dark:hover:bg-red-900/40">
+              Tentar de novo
+            </button>
           </div>
         )}
 
@@ -415,6 +432,14 @@ export default function Metrics() {
             <ContentPerformance />
 
             {engagement && <Engagement data={engagement} />}
+            {!engagement && engagementError && (
+              <div role="alert" className="flex items-center gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-sm">
+                <AlertCircle size={16} className="shrink-0" /> <span className="flex-1">Não foi possível carregar o engajamento dos leitores.</span>
+                <button type="button" onClick={retry} className="shrink-0 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/40">
+                  Tentar de novo
+                </button>
+              </div>
+            )}
 
             <p className="text-xs text-gray-500 dark:text-gray-300">
               Abertura depende de imagens carregadas (Apple Mail pode marcar sozinho; quem bloqueia imagens só conta
