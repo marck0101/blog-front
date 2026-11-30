@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro.
 
+## 29/11/2026 · P-28 · Leitura em caminhos (piloto do laboratório)
+
+- Posts com bloco de escolha (`[data-path-choice]`) mostram um caminho por vez: `src/utils/pathReading.js`, import dinâmico só nesses posts (cerca de 1 KB gzip). Esconde os trechos com `hidden`, move o foco para o título do trecho, usa a âncora do endereço (o botão voltar funciona) e traz "Mostrar todos os caminhos". Sem JS, no prerender e com o recurso desligado, o post é um texto normal.
+- Eventos `path_choice` (`path_id`, `choice`, `step`) e `path_end` (`path_id`, `ending`, `steps`).
+- Recurso "Leitura em caminhos" (`paths`) em Recursos, ligado por padrão. **O backend (`feat/lab-caminhos`) vai antes.**
+- Editor: `RichTextEditor/pathExtensions.js` mantém `<section>`, `<div data-path-choice>`, `data-path-*` e `id` de títulos ao salvar no painel.
+- `headings.js`: título com o mesmo texto de um id de seção ganha `-2`, para não repetir id.
+- Marcação documentada em `docs/laboratorio/02-leitura-em-caminhos.md`. Testes: `pathReading.test.jsx` (11), `pathExtensions.test.js` (4), prerender (1).
+
 ## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
 
 - **WhatsApp corrigido:** o número estava com dígitos trocados (`5555963370494`); o certo é `5555996337049`, ou (55) 99633-7049. Agora vem de uma fonte única, `src/config/contato.js`, usada pelo pré-diagnóstico (React e prerender) e pelo rodapé. O teste `src/config/contato.test.js` trava o número e falha se o errado voltar em `src/`, `api/`, `public/` ou `index.html`.

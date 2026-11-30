@@ -44,6 +44,9 @@ export function withHeadingIds(html) {
   const headings = [];
   if (!html) return { html: html || "", headings };
   const used = new Set(RESERVED_IDS);
+  // Ids de seções e blocos que o autor escreveu (leitura em caminhos: #caminho-a):
+  // um intertítulo "Caminho A" não pode ganhar o mesmo id
+  for (const m of html.matchAll(/<(?:section|div)\s[^>]*?\bid=(["'])([^"']*)/gi)) used.add(m[2]);
 
   const out = html.replace(HEADING, (match, level, attrs = "", inner) => {
     const text = headingText(inner);

@@ -8,6 +8,7 @@ import {
   Lightbulb,
   ListOrdered,
   Loader2,
+  Route,
   Newspaper,
   SquareTerminal,
   ToggleRight,
@@ -71,6 +72,14 @@ const FEATURES = [
     subtitle: "/sugestoes e rodapé",
     on: "Leitor sugere tema ou pede para participar de um conteúdo. Chega em Sugestões, no painel, e fica privado.",
     off: "A página mostra a caixinha fechada e o link some do rodapé. As sugestões já recebidas continuam no painel.",
+  },
+  {
+    name: "paths",
+    icon: Route,
+    title: "Leitura em caminhos",
+    subtitle: "Posts com escolhas",
+    on: "Nos posts com bloco de escolha, o leitor escolhe uma hipótese e vê um caminho por vez, com \"Mostrar todos os caminhos\" no fim.",
+    off: "Os posts com caminhos aparecem como texto normal: todos os trechos, na ordem.",
   },
 ];
 

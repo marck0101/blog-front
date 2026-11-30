@@ -4,6 +4,7 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useEffect, useState, useCallback } from "react";
+import { HeadingId, PathChoice, PathSection } from "./pathExtensions";
 import {
   Bold,
   Italic,
@@ -117,6 +118,9 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       ResizableImage.configure({ inline: false, allowBase64: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      PathSection,
+      PathChoice,
+      HeadingId,
       Placeholder.configure({ placeholder: "Comece a escrever o conteúdo do post..." }),
     ],
     content: value || "",

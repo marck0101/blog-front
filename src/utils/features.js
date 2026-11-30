@@ -12,6 +12,7 @@ export const FEATURE_DEFAULTS = {
   readingProgress: true,
   readingHistory: true,
   suggestions: true,
+  paths: true,
 };
 
 const KEY = "site-features";
