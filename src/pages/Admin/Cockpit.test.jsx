@@ -25,8 +25,8 @@ const hoje = (over = {}) => ({
     atrasada: 1,
     falhou: 1,
     jobs: [
-      { job: "blog-cron-daily", label: "Rotina diária do blog", status: "ok", lastRunAt: ago(3_600_000), neverRan: false },
-      { job: "prospect-worker", label: "Prospecção (worker)", status: "atrasada", lastRunAt: null, neverRan: true },
+      { job: "blog-cron-daily", label: "Rotina diária do blog", status: "ok", expectedEverySec: 86400, lastRunAt: ago(3_600_000), neverRan: false },
+      { job: "prospect-worker", label: "Prospecção (worker)", status: "atrasada", expectedEverySec: 900, lastRunAt: null, neverRan: true },
       { job: "reports-bot", label: "Relatórios (bot)", status: "falhou", lastRunAt: ago(60_000), neverRan: false },
     ],
   },
@@ -65,10 +65,36 @@ describe("Cockpit: página Hoje", () => {
     expect(receita.textContent).toContain("▲");
     expect(within(receita).getByText("Atenção")).toBeTruthy();
     const auto = within(screen.getByLabelText("Automações"));
-    expect(auto.getByText("Atrasada")).toBeTruthy();
+    expect(auto.getByText("Não conectada")).toBeTruthy();
+    expect(auto.queryByText("Atrasada")).toBeNull();
     expect(auto.getByText("Falhou")).toBeTruthy();
     expect(auto.getByText("OK")).toBeTruthy();
-    expect(auto.getByText("sem sinal ainda")).toBeTruthy();
+    expect(auto.getByText(/Ligar esta rotina é o item C1/)).toBeTruthy();
+  });
+
+  it("rotina que já deu sinal e parou continua Atrasada; nunca rodou não é atraso", async () => {
+    const data = hoje();
+    data.automacoes.jobs.push({ job: "x", label: "Rotina X", status: "atrasada", expectedEverySec: 3600, lastRunAt: ago(5 * 3_600_000), neverRan: false });
+    await renderPage(data);
+    const auto = within(screen.getByLabelText("Automações"));
+    expect(auto.getAllByText("Atrasada")).toHaveLength(1);
+    expect(auto.getAllByText("Não conectada")).toHaveLength(1);
+  });
+
+  it("resumo não conta 'Não conectada' como problema", async () => {
+    await renderPage(hoje());
+    expect(within(screen.getByLabelText("Automações")).getByText("2 de 3 conectadas · 1 com problema")).toBeTruthy();
+  });
+
+  it("mostra último sinal, esperado a cada e link 'ver histórico' para a aba focada na rotina", async () => {
+    await renderPage(hoje());
+    const auto = within(screen.getByLabelText("Automações"));
+    expect(auto.getByText("último sinal: nunca")).toBeTruthy();
+    expect(auto.getByText("último sinal: há 1 h")).toBeTruthy();
+    expect(auto.getByText("esperado a cada: 15 min")).toBeTruthy();
+    expect(auto.getByText("esperado a cada: 24 h")).toBeTruthy();
+    const link = auto.getByRole("link", { name: "ver histórico de Prospecção (worker)" });
+    expect(link.getAttribute("href")).toBe("/admin/cockpit/automacoes?job=prospect-worker");
   });
 
   it("cada tile diz a fonte e há quanto tempo atualizou", async () => {

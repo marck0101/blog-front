@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Activity } from "lucide-react";
 import Header from "../../components/Header";
 import SEO from "../../components/SEO";
@@ -6,21 +7,26 @@ import CockpitNav from "../../components/CockpitNav";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import CockpitService from "../../services/cockpit.service";
 import { errorText } from "../../utils/apiError";
-import { AUTOMACAO_STATUS, BRICK, NOTE, duration, num, timeAgo } from "../../utils/cockpit";
+import { BRICK, NOTE, duration, everyLabel, jobLabel, num, timeAgo } from "../../utils/cockpit";
 
 const RUN_STATUS = { ok: "OK", fail: "Falhou", start: "Iniciada" };
 const fmtDate = (d) => (d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
-function every(sec) {
-  if (sec % 86400 === 0) return `${sec / 86400} d`;
-  if (sec % 3600 === 0) return `${sec / 3600} h`;
-  return `${Math.round(sec / 60)} min`;
-}
-
-function Rotina({ job }) {
-  const s = AUTOMACAO_STATUS[job.status] || AUTOMACAO_STATUS.nunca_rodou;
+function Rotina({ job, focused }) {
+  const s = jobLabel(job);
   return (
-    <article aria-label={job.label} className="rounded-xl border bg-white dark:bg-gray-900 p-5 space-y-3">
+    <article
+      aria-label={job.label}
+      id={`job-${job.job}`}
+      tabIndex={-1}
+      data-focused={focused ? "true" : undefined}
+      ref={(el) => {
+        if (el && focused) {
+          el.focus({ preventScroll: true });
+          if (el.scrollIntoView) el.scrollIntoView({ block: "start" });
+        }
+      }}
+      className={`rounded-xl border bg-white dark:bg-gray-900 p-5 space-y-3 ${focused ? "ring-2 ring-blue-600 dark:ring-blue-400" : ""}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{job.label} <span className={`font-mono text-xs font-normal ${NOTE}`}>{job.job}</span></h2>
         <span className={`inline-flex items-center gap-1 font-semibold ${s.tone}`}>
@@ -28,9 +34,10 @@ function Rotina({ job }) {
         </span>
       </header>
       <p className={`text-sm ${NOTE}`}>
-        Esperado a cada {every(job.expectedEverySec)} (folga de {every(job.graceSec || 60)}).{" "}
-        {job.neverRan ? "Ainda não deu sinal de vida." : `Último sinal ${timeAgo(job.lastRunAt)}.`}
+        Esperado a cada {everyLabel(job.expectedEverySec)} (folga de {everyLabel(job.graceSec || 60)}).{" "}
+        Último sinal: {job.neverRan ? "nunca" : timeAgo(job.lastRunAt)}.
       </p>
+      {s.hint && <p className={`text-sm ${NOTE}`}>{s.hint}</p>}
       {job.lastError && <p className={`text-sm font-medium ${BRICK}`}>Erro: {job.lastError}</p>}
       {job.runs.length > 0 && (
         <div className="overflow-x-auto">
@@ -68,6 +75,7 @@ function Rotina({ job }) {
 export default function CockpitAutomacoes() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const focusJob = useSearchParams()[0].get("job");
 
   useEffect(() => {
     CockpitService.getAutomacoes()
@@ -96,7 +104,7 @@ export default function CockpitAutomacoes() {
           </Loading>
         )}
 
-        {data && <div className="grid gap-5 md:grid-cols-2">{data.jobs.map((j) => <Rotina key={j.job} job={j} />)}</div>}
+        {data && <div className="grid gap-5 md:grid-cols-2">{data.jobs.map((j) => <Rotina key={j.job} job={j} focused={j.job === focusJob} />)}</div>}
       </main>
     </>
   );

@@ -1,6 +1,14 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- Rotina que nunca mandou sinal (`neverRan`) deixa de aparecer como "Atrasada" em Hoje e "Nunca rodou" em Automações: as duas telas usam o mesmo rótulo (`jobLabel`, `utils/cockpit.js`), "Não conectada", em tom neutro, com a nota "Ainda não mandou nenhum sinal. Ligar esta rotina é o item C1.". "Atrasada" fica só para quem já deu sinal e parou; "Falhou", "Rodando" e "OK" não mudam.
+- Cada rotina mostra "último sinal: há X" (ou "nunca"), "esperado a cada: 15 min / 1 h / 24 h" (`expectedEverySec`, que a API já devolve em Hoje e em Automações) e o link "ver histórico", que abre `/admin/cockpit/automacoes?job=<rotina>`; a aba destaca e foca a rotina do link.
+- O resumo do tile conta só o que está ligado: "1 de 4 conectadas · 0 com problema". Rotina não conectada não entra em "com problema".
+- Sem mudança no backend. Testes novos em `utils/cockpit.test.js`, `Cockpit.test.jsx` e `CockpitAutomacoesPlacar.test.jsx`.
+
 ## 29/11/2026 · P-27 M1 · Métricas que carregam
 
 - Painel Métricas: as chamadas de visão geral e de engajamento têm limite de 20 s (só elas; o resto do app e os uploads seguem como antes). Se falhar ou demorar, aparece o erro em português com o botão "Tentar de novo" em vez de "Carregando métricas…" para sempre.

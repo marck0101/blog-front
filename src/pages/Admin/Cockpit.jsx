@@ -7,7 +7,7 @@ import CockpitNav from "../../components/CockpitNav";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import CockpitService from "../../services/cockpit.service";
 import { errorText } from "../../utils/apiError";
-import { JOB_STATUS, PACING_STATUS, brl, isStale, num, sourceLine, timeAgo } from "../../utils/cockpit";
+import { JOB_STATUS, PACING_STATUS, brl, everyLabel, historyLink, isStale, jobLabel, jobsSummary, num, sourceLine, timeAgo } from "../../utils/cockpit";
 
 // Status sempre com texto e símbolo; a cor só reforça
 const TONE = {
@@ -19,6 +19,7 @@ const TONE = {
   rodando: "text-blue-700 dark:text-blue-300",
   atrasada: "text-amber-700 dark:text-amber-300",
   falhou: "text-red-700 dark:text-red-300",
+  nao_conectada: "text-gray-500 dark:text-gray-400",
 };
 
 // Cartão da página Hoje: título, conteúdo e a linha "fonte · atualizado há X".
@@ -117,24 +118,30 @@ function Inscritos({ data }) {
 }
 
 function Automacoes({ data }) {
+  const sum = jobsSummary(data.jobs);
   return (
     <Tile title="Automações" icon={Activity} tile={data} wide>
-      <p className="text-sm font-medium flex flex-wrap gap-x-4 gap-y-1">
-        <span className={TONE.ok}>✓ {data.ok} OK</span>
-        <span className={TONE.atrasada}>▲ {data.atrasada} atrasada(s)</span>
-        <span className={TONE.falhou}>✕ {data.falhou} falhou</span>
-        {data.rodando > 0 && <span className={TONE.rodando}>… {data.rodando} rodando</span>}
-      </p>
+      <p className="text-sm font-medium">{sum.text}</p>
       <ul className="divide-y dark:divide-gray-800 text-sm">
-        {data.jobs.map((j) => (
-          <li key={j.job} className="py-1.5 flex flex-wrap items-center justify-between gap-x-3">
-            <span className="font-medium">{j.label}</span>
-            <span className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-              <span>{j.neverRan ? "sem sinal ainda" : `último sinal ${timeAgo(j.lastRunAt)}`}</span>
-              <Status kind={j.status} map={JOB_STATUS} />
-            </span>
-          </li>
-        ))}
+        {data.jobs.map((j) => {
+          const l = jobLabel(j);
+          return (
+            <li key={j.job} className="py-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <span className="font-medium">{j.label}</span>
+                <span className={`inline-flex items-center gap-1 font-semibold ${TONE[l.key]}`}>
+                  <span aria-hidden="true">{l.symbol}</span> {l.label}
+                </span>
+              </div>
+              <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
+                <span>último sinal: {j.neverRan ? "nunca" : timeAgo(j.lastRunAt)}</span>
+                {j.expectedEverySec ? <span>esperado a cada: {everyLabel(j.expectedEverySec)}</span> : null}
+                <Link to={historyLink(j.job)} className="text-blue-700 dark:text-blue-300 hover:underline" aria-label={`ver histórico de ${j.label}`}>ver histórico</Link>
+              </p>
+              {l.hint && <p className="text-xs text-gray-500 dark:text-gray-400">{l.hint}</p>}
+            </li>
+          );
+        })}
       </ul>
     </Tile>
   );
