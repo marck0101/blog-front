@@ -1,6 +1,7 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+
 ## 29/11/2026 · P-27 A · Admin organizado: 4 grupos, ajuda e Comece aqui
 
 - Menu do admin em 4 grupos: Conteúdo (Posts, Calendário, Séries, Mapa de links, Destaques da home, Lixeira), Audiência (Assinantes, Listas de envio, E-mails, Comentários, Sugestões), Resultados (Hoje, Visão do blog, Métricas) e Operação (Liga/desliga, Segurança, Auditoria). Cada item ganha uma linha de descrição (também no `title`). Rotas inalteradas.
