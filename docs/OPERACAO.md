@@ -46,6 +46,7 @@ da API ficam em `node-express-mongodb/docs/OPERACAO.md`.
 
 ## Padrões de interface do painel
 
+- **Menu em 4 grupos** (Conteúdo, Audiência, Resultados, Operação), mais "Comece aqui" no topo. Rótulos, descrições de uma linha, rotas e os textos da ajuda "?" de cada tela (`components/Admin/PageHelp`) vivem num só lugar: `config/adminPages.js`. Tela nova do admin: adicione a entrada lá (menu, ajuda e "Comece aqui" seguem sozinhos) e o `<PageHelp page="chave" />` ao lado do H1.
 - **Tabelas ordenam pelos cabeçalhos** (`components/SortableTh`), sem seletor
   "Ordenar por" repetindo a mesma função. **Listas em cards** (Posts,
   Comentários, Públicos, Lixeira) usam `components/SortSelect`. A escolha

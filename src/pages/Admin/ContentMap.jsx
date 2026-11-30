@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, AlertTriangle, ExternalLink, Link2Off, Maximize2, Network, Pencil, Search, Tag, Unlink, X } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import { Skeleton } from "../../components/Skeleton";
 import DashboardService from "../../services/dashboard.service";
@@ -525,7 +526,7 @@ export default function ContentMap() {
       <main className="admin-content max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Network size={22} /> Mapa de conteúdo
+            <Network size={22} /> Mapa de conteúdo <PageHelp page="map" />
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-300">
             Como os posts se ligam: links dentro do texto, leituras sugeridas, tags e seasons. Post sem nada chegando é

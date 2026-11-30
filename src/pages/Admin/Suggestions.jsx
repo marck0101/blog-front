@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, Archive, CheckCircle2, Eye, EyeOff, Lightbulb, Mail, Trash2, Undo2, Wand2 } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { SkeletonCards } from "../../components/Skeleton";
@@ -412,7 +413,7 @@ export default function Suggestions() {
       <main className="admin-content max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Lightbulb size={22} /> Sugestões
+            <Lightbulb size={22} /> Sugestões <PageHelp page="suggestions" />
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-300">
             O que os leitores mandam pela caixinha (<a href="/sugestoes" target="_blank" rel="noreferrer" className="underline">/sugestoes</a>).

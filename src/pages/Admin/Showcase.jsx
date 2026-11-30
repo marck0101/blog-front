@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowDown, ArrowUp, ExternalLink, Flame, Info, Pin, PinOff, Search } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SortableTh from "../../components/SortableTh";
 import useSortPreference from "../../hooks/useSortPreference";
@@ -271,7 +272,7 @@ export default function Showcase() {
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Vitrine</h1>
+            <h1 className="text-2xl font-bold">Vitrine <PageHelp page="showcase" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300">
               O que aparece no topo da home do blog: fixados e destaques da semana.
             </p>

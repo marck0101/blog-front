@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { RefreshCw, Users, AlertCircle, Crown, Send, UserPlus, Pencil, Download } from "lucide-react";
 import RowMenu from "../../components/RowMenu";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Skeleton, SkeletonRows } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import FilterChips from "../../components/FilterChips";
@@ -329,13 +330,16 @@ export default function Subscribers() {
         {/* Heading */}
         <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Assinantes</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Assinantes <PageHelp page="subscribers" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
               {loading ? (
                 <Skeleton as="span" className="inline-block h-4 w-24 align-middle" />
               ) : (
                 <>{data.total} assinante{data.total !== 1 ? "s" : ""}</>
               )}
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-300">
+              Quem recebe os e-mails do blog, com a origem de cada cadastro.
             </p>
           </div>
           <div className="flex items-center gap-2">

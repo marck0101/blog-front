@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import FeaturePreview from "../../components/FeaturePreview";
 import SettingsService from "../../services/settings.service";
@@ -298,7 +299,7 @@ export default function Features() {
       <Header />
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ToggleRight size={22} /> Recursos do blog</h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><ToggleRight size={22} /> Recursos do blog <PageHelp page="features" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 max-w-2xl">
             Ligue ou desligue o que o leitor vê. A mudança chega ao blog em até 1 minuto, na próxima página que ele abrir.
           </p>
