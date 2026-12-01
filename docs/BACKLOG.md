@@ -123,3 +123,13 @@ Duas seções novas em `/admin/desempenho`: buscas entre as posições 4 e 20 co
 (janela fixa de 28 dias, botão "Editar post") e funil clique no convite → formulário →
 assinatura, no período da página. Depende da API (blog-backend #68, que depende da #67).
 Apagar este item quando as três PRs entrarem e a coleta do Google estiver ligada.
+
+## Média — PERF-05: "Saúde técnica" no Desempenho (front em PR)
+
+**Status:** front feito na branch `feat/perf-05-saude-tecnica` (PR em cima da PERF-04, blog-front #60).
+Seção nova em `/admin/desempenho`: por página (home e posts), nota do PageSpeed no celular com
+LCP, CLS e TBT, data da medição, próxima medição e a última tentativa que falhou; ao lado, a
+média de 28 dias dos visitantes pelo GA4 (LCP, INP, CLS), rotulada como "não é o p75 do Google"
+e sem cor de bom/ruim. Sem chave do PageSpeed, avisa "PageSpeed ainda não configurado" e mostra
+só os dados dos visitantes. Depende da API (blog-backend #69). Apagar este item quando as PRs
+entrarem e a chave do PageSpeed estiver configurada.

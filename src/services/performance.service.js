@@ -22,6 +22,14 @@ const PerformanceService = {
     const { data } = await api.get("/dashboard/performance/funil-newsletter", { params: { days }, timeout: METRICS_TIMEOUT_MS });
     return data;
   },
+
+  // Saúde técnica: PageSpeed (laboratório, celular, a cada 7 dias) da home e dos posts,
+  // mais a média de 28 dias dos visitantes (GA4) para LCP, INP e CLS
+  // { configurado, campoConfigurado, estrategia, intervaloDias, paginas: [{ url, pagePath, tipo, post, laboratorio, ultimaTentativa, proximaMedicao, campo, campoMotivo }] }
+  async saudeTecnica() {
+    const { data } = await api.get("/dashboard/performance/saude-tecnica", { timeout: METRICS_TIMEOUT_MS });
+    return data;
+  },
 };
 
 export default PerformanceService;

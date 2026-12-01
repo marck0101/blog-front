@@ -8,7 +8,7 @@ import FilterChips from "../../components/FilterChips";
 import SortableTh from "../../components/SortableTh";
 import useSortPreference from "../../hooks/useSortPreference";
 import PerformanceService from "../../services/performance.service";
-import { formatDuration, variation } from "../../utils/performance";
+import { formatCls, formatDuration, formatMs, variation } from "../../utils/performance";
 
 const PERIODS = [
   { value: "30", label: "30 dias" },
@@ -371,6 +371,142 @@ function FunilNewsletter({ days, attempt }) {
   );
 }
 
+// Data e hora de uma medição (ISO com horário), no fuso de quem está vendo
+const dateTime = (iso) =>
+  new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+function Metric({ label, value, title }) {
+  return (
+    <div title={title}>
+      <dt className="text-xs text-gray-500 dark:text-gray-300">{label}</dt>
+      <dd className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+// Laboratório (PageSpeed, celular): nota 0–100, LCP, CLS e TBT, com a data da medição
+function LabResult({ page, configured }) {
+  const lab = page.laboratorio;
+  const failed = page.ultimaTentativa && !page.ultimaTentativa.ok ? page.ultimaTentativa : null;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-gray-700 dark:text-gray-200">Laboratório (PageSpeed, celular)</p>
+      {!configured ? (
+        <p className="text-sm text-gray-600 dark:text-gray-300">PageSpeed ainda não configurado.</p>
+      ) : lab ? (
+        <>
+          <dl className="flex flex-wrap gap-x-5 gap-y-2">
+            <Metric label="Nota" value={`${int(lab.nota)}/100`} title="Nota de desempenho do PageSpeed (0 a 100)" />
+            <Metric label="LCP" value={formatMs(lab.lcpMs)} title="Maior conteúdo visível na tela" />
+            <Metric label="CLS" value={formatCls(lab.cls)} title="Deslocamento do layout durante o carregamento" />
+            <Metric label="TBT" value={formatMs(lab.tbtMs)} title="Tempo em que a página ficou travada" />
+          </dl>
+          <p className="text-xs text-gray-500 dark:text-gray-300">Medido em {dateTime(lab.medidoEm)}</p>
+        </>
+      ) : (
+        <p className="text-sm text-gray-600 dark:text-gray-300">Aguardando a primeira medição.</p>
+      )}
+      {configured && page.proximaMedicao && (
+        <p className="text-xs text-gray-500 dark:text-gray-300">Próxima medição: {day(page.proximaMedicao)}</p>
+      )}
+      {configured && failed && (
+        <p className="flex items-start gap-1.5 text-xs text-red-700 dark:text-red-400">
+          <AlertCircle size={14} className="shrink-0 mt-px" aria-hidden="true" />
+          <span>
+            Última tentativa falhou em {dateTime(failed.em)}
+            {failed.erro ? `: ${failed.erro}` : ""}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Campo (visitantes reais, GA4): média de 28 dias, sem cor de bom/ruim porque não é o p75 do Google
+function FieldResult({ page, configured }) {
+  const campo = page.campo;
+  const avg = (m, format) => (m ? `${format(m.media)} (${int(m.amostras)} ${m.amostras === 1 ? "amostra" : "amostras"})` : "—");
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-gray-700 dark:text-gray-200">Visitantes (GA4)</p>
+      {campo ? (
+        <>
+          <dl className="flex flex-wrap gap-x-5 gap-y-2">
+            <Metric label="LCP" value={avg(campo.lcpMs, formatMs)} />
+            <Metric label="INP" value={avg(campo.inpMs, formatMs)} title="Tempo de resposta a cliques e toques" />
+            <Metric label="CLS" value={avg(campo.cls, formatCls)} />
+          </dl>
+          <p className="text-xs text-gray-500 dark:text-gray-300">
+            Média de 28 dias dos visitantes (não é o p75 do Google)
+            {campo.periodo ? ` · ${day(campo.periodo.inicio)} a ${day(campo.periodo.fim)}` : ""}
+          </p>
+        </>
+      ) : (
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          {page.campoMotivo || (configured ? "Sem dados dos visitantes para esta página." : "GA4 ainda não configurado.")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Saúde técnica: PageSpeed da home e dos posts, mais a média dos visitantes
+function SaudeTecnica({ attempt }) {
+  const { data, error } = useSectionData(() => PerformanceService.saudeTecnica(), [attempt]);
+
+  let body;
+  if (error) body = <SectionError>Não foi possível carregar a saúde técnica.</SectionError>;
+  else if (!data) body = <SectionSkeleton label="Carregando saúde técnica" />;
+  else if (!data.configurado && !data.campoConfigurado)
+    body = (
+      <p role="status" className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
+        <Info size={16} className="shrink-0 mt-0.5" />
+        PageSpeed ainda não configurado: falta a chave da API do PageSpeed no backend. Os dados dos visitantes dependem do GA4.
+      </p>
+    );
+  else if (!data.paginas.length) body = <p className="text-sm text-gray-500 dark:text-gray-300">Nenhuma página para medir.</p>;
+  else
+    body = (
+      <>
+        {!data.configurado && (
+          <p role="status" className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
+            <Info size={16} className="shrink-0 mt-0.5" />
+            PageSpeed ainda não configurado: falta a chave da API do PageSpeed no backend. Abaixo, só os dados dos visitantes.
+          </p>
+        )}
+        <ul className="divide-y divide-gray-100 dark:divide-gray-800 -mx-5" aria-label="Saúde técnica por página">
+          {data.paginas.map((p) => {
+            const name = p.tipo === "home" ? "Home" : p.post?.title || p.pagePath;
+            return (
+              <li key={p.url} className="px-5 py-4 space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-medium text-gray-900 dark:text-gray-100">{name}</h3>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs text-gray-500 dark:text-gray-300 hover:underline break-all">
+                    {p.pagePath}
+                  </a>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <LabResult page={p} configured={data.configurado} />
+                  <FieldResult page={p} configured={data.campoConfigurado} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    );
+
+  const interval = data?.intervaloDias || 7;
+  return (
+    <Card
+      title="Saúde técnica"
+      subtitle={`PageSpeed no celular, medido a cada ${interval} dias, e a experiência real dos visitantes pelo GA4`}
+    >
+      {body}
+    </Card>
+  );
+}
+
 const failureMessage = (err) =>
   err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT"
     ? "O desempenho demorou demais para responder."
@@ -456,6 +592,8 @@ export default function Performance() {
             <QuaseLa attempt={attempt} />
 
             <FunilNewsletter days={days} attempt={attempt} />
+
+            <SaudeTecnica attempt={attempt} />
 
             <Card title="Por categoria" subtitle="Soma dos posts publicados da categoria">
               <CategoryTable rows={data.porCategoria} />

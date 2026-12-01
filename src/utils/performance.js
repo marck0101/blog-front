@@ -15,3 +15,16 @@ export function variation(current, previous) {
   const text = `${pct > 0 ? "+" : "-"}${Math.abs(pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs. período anterior`;
   return { text, tone: pct > 0 ? "up" : "down", arrow: pct > 0 ? "▲" : "▼" };
 }
+
+// Tempo de Web Vital em ms: "2,9 s" a partir de 1 segundo, "350 ms" abaixo disso
+export function formatMs(ms) {
+  if (ms === null || ms === undefined) return "—";
+  if (ms >= 1000) return `${(ms / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
+  return `${Math.round(ms).toLocaleString("pt-BR")} ms`;
+}
+
+// CLS (sem unidade): "0,05", "0,125"
+export function formatCls(value) {
+  if (value === null || value === undefined) return "—";
+  return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+}
