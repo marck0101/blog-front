@@ -48,18 +48,24 @@ describe("Person schema", () => {
       "https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/",
       "https://github.com/marck0101",
       "https://marck0101.com.br/",
-      "https://servicos.marck0101.com.br/",
       "https://blog.marck0101.com.br/",
+      "https://servicos.marck0101.com.br/",
     ]);
-    expect(PERSON.worksFor).toEqual({ "@id": "https://servicos.marck0101.com.br/#negocio" });
+    expect(PERSON.worksFor).toEqual({ "@id": "https://marck0101.com.br/#negocio" });
   });
-  it("Negócio: mesmo @id e @type do catálogo, fundador é o Person do portfólio, sem endereço", async () => {
+  it("Negócio: @id único nos 4 sites, fundador é o Person do portfólio, sem endereço", async () => {
     const { NEGOCIO } = await import("./site");
     expect(NEGOCIO).toEqual({
       "@type": "ProfessionalService",
-      "@id": "https://servicos.marck0101.com.br/#negocio",
+      "@id": "https://marck0101.com.br/#negocio",
       name: "marck0101",
       url: "https://servicos.marck0101.com.br/",
+      telephone: "+5555996337049",
+      areaServed: [
+        { "@type": "City", name: "Santa Rosa", containedInPlace: { "@type": "State", name: "Rio Grande do Sul" } },
+        { "@type": "AdministrativeArea", name: "Região noroeste do Rio Grande do Sul" },
+        { "@type": "Country", name: "Brasil" },
+      ],
       founder: { "@id": "https://marck0101.com.br/#person" },
     });
   });
@@ -67,7 +73,7 @@ describe("Person schema", () => {
     const { blogHomeSchema } = await import("./site");
     const { aboutSchema } = await import("./about");
     for (const g of [blogHomeSchema([]), aboutSchema()]) {
-      expect(g["@graph"].some((n) => n["@id"] === "https://servicos.marck0101.com.br/#negocio")).toBe(true);
+      expect(g["@graph"].some((n) => n["@id"] === "https://marck0101.com.br/#negocio")).toBe(true);
     }
   });
 });
