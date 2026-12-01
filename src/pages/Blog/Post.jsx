@@ -354,7 +354,7 @@ export default function Post() {
         url={`/blog/${post.slug}`}
         type="article"
         publishedAt={post.publishedAt}
-        modifiedAt={post.updatedAt}
+        modifiedAt={post.contentUpdatedAt || post.publishedAt}
       />
       <BlogPostSchema post={post} />
 
