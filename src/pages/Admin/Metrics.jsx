@@ -276,7 +276,9 @@ export default function Metrics() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Métricas</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-300">Assinantes, emails e o engajamento dos leitores com os posts.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-300">Assinantes, emails e o engajamento dos leitores com os posts.{" "}
+              <Link to="/admin/desempenho" className="underline">Ver desempenho no Google</Link>.
+            </p>
           </div>
           <FilterChips options={PERIODS} selected={days} onChange={setDays} multiSelect={false} showAll={false} />
         </div>

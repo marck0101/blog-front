@@ -52,6 +52,7 @@ const ADMIN_LINKS = [START_LINK, ...ADMIN_GROUPS.flatMap((g) => g.links)];
 const PAGE_TITLES = [
   ["/admin/create-post", "Novo post"],
   ["/admin/posts/:id", "Editar post"],
+  ["/admin/desempenho", "Desempenho"],
   ["/admin/campaigns/new", "Novo envio"],
   ["/admin/campaigns/:id", "Envio"],
 ];

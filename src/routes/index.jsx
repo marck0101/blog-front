@@ -56,6 +56,7 @@ const Campaigns = lazyPage(() => import("../pages/Admin/Campaigns"));
 const CampaignEditor = lazyPage(() => import("../pages/Admin/CampaignEditor"));
 const Calendar = lazyPage(() => import("../pages/Admin/Calendar"));
 const Metrics = lazyPage(() => import("../pages/Admin/Metrics"));
+const Performance = lazyPage(() => import("../pages/Admin/Performance"));
 
 // Data router: permite useBlocker (aviso de alterações não salvas no editor)
 function RootLayout() {
@@ -177,6 +178,15 @@ const router = createBrowserRouter(
           element={
             <PrivateRoute>
               <Metrics />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/admin/desempenho"
+          element={
+            <PrivateRoute>
+              <Performance />
             </PrivateRoute>
           }
         />
