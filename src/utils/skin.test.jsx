@@ -165,12 +165,15 @@ describe("theme-init.js", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("sem escolha salva: Relatório de campo, só pré-carrega as fontes (sem CSS de época)", () => {
+  it("sem escolha salva: Relatório de campo, pré-carrega só a fonte do título (sem CSS de época)", () => {
     run();
     expect(has("raiz")).toBe(false);
     expect(has("relatorio")).toBe(true);
     expect(document.write).toHaveBeenCalledTimes(1);
-    expect(document.write).toHaveBeenCalledWith(expect.stringContaining("fraunces"));
+    const html = document.write.mock.calls[0][0];
+    // Uma fonte só: a do corpo não disputa banda com o título (LCP).
+    expect(html.match(/rel="preload"/g)).toHaveLength(1);
+    expect(html).toContain('href="/fonts/fraunces-600.woff2"');
     expect(document.write).not.toHaveBeenCalledWith(expect.stringContaining(SKIN_CSS_HREF));
   });
 

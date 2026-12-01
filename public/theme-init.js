@@ -39,11 +39,9 @@
     // Visual padrão: Relatório de campo (src/styles/relatorio.css). Fora do painel.
     if (location.pathname.indexOf("/admin") !== 0) {
       document.documentElement.classList.add("relatorio");
-      // Fontes do título e do corpo já a caminho: menos troca de fonte (CLS)
-      document.write(
-        '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces-latin-wght.woff2">' +
-          '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ibm-plex-sans-400.woff2">',
-      );
+      // Só a fonte do título já a caminho (o título costuma ser o LCP); a do corpo
+      // não disputa banda com ele e entra com font-display: swap.
+      document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces-600.woff2">');
     }
   }
   document.documentElement.style.colorScheme = t;
