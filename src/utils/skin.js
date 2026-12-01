@@ -2,9 +2,12 @@ import { useSyncExternalStore } from "react";
 import { FEATURES_EVENT, isFeatureOn } from "./features";
 import { applyTheme } from "./theme";
 
-// Estilo do blog: "atual" | "jornal" | "terminal". Fiéis à época: o Jornal é
-// sempre papel claro e o Terminal sempre escuro; o tema claro/escuro só vale no
-// visual atual (e volta como estava quando o leitor sai da época).
+// Estilo do blog: "atual" | "jornal" | "terminal". "atual" é o visual padrão, o
+// Relatório de campo (src/styles/relatorio.css, classe "relatorio" no <html>),
+// claro ou escuro conforme o sistema ou a escolha do leitor. Fiéis à época: o
+// Jornal é sempre papel claro e o Terminal sempre escuro; o tema claro/escuro só
+// vale no visual padrão (e volta como estava quando o leitor sai da época). O
+// painel /admin nunca recebe a classe "relatorio".
 // Mesma regra de public/theme-init.js, que aplica antes de pintar.
 const KEY = "skin";
 const OFFER_KEY = "skin-offer";
@@ -40,8 +43,16 @@ export function loadSkinCss() {
 }
 
 // "raiz" = qualquer estilo de época (base comum do CSS); "jornal"/"terminal" = qual
+const isAdminPath = (path) => path.startsWith("/admin");
+
+// Relatório de campo só no blog público e só no estilo padrão
+export function applyRelatorio(skin = getSkin(), path = window.location.pathname) {
+  document.documentElement.classList.toggle("relatorio", skin === "atual" && !isAdminPath(path));
+}
+
 export function applySkin(skin = getSkin()) {
   const on = skin !== "atual";
+  applyRelatorio(skin);
   if (on) loadSkinCss();
   const classes = document.documentElement.classList;
   classes.toggle("raiz", on);
@@ -79,7 +90,7 @@ function subscribe(onChange) {
 // em si não há estilo de época)
 if (typeof window !== "undefined") {
   window.addEventListener(FEATURES_EVENT, () => {
-    applySkin(window.location.pathname.startsWith("/admin") ? "atual" : getSkin());
+    applySkin(isAdminPath(window.location.pathname) ? "atual" : getSkin());
   });
 }
 

@@ -11,6 +11,7 @@
   if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   // Estilo de época (mesma regra de src/utils/skin.js). O painel não tem.
+  // "atual" (nunca salvo) = Relatório de campo, o padrão desde 01/12/2026.
   // document.write, não appendChild: só o <link> escrito pelo parser segura a
   // pintura em todo navegador, e a página não pisca no visual atual.
   var skin = null;
@@ -35,6 +36,15 @@
     document.documentElement.classList.remove("dark");
   } else {
     document.documentElement.classList.toggle("dark", t === "dark");
+    // Visual padrão: Relatório de campo (src/styles/relatorio.css). Fora do painel.
+    if (location.pathname.indexOf("/admin") !== 0) {
+      document.documentElement.classList.add("relatorio");
+      // Fontes do título e do corpo já a caminho: menos troca de fonte (CLS)
+      document.write(
+        '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces-latin-wght.woff2">' +
+          '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ibm-plex-sans-400.woff2">',
+      );
+    }
   }
   document.documentElement.style.colorScheme = t;
 })();

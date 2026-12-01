@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { answerOffer, applySkin, getOfferAnswer, getSkin, setSkin, SKIN_CSS_HREF, SKIN_CSS_ID } from "./skin";
+import { answerOffer, applyRelatorio, applySkin, getOfferAnswer, getSkin, setSkin, SKIN_CSS_HREF, SKIN_CSS_ID } from "./skin";
 import TerminalOffer from "../components/TerminalOffer";
 
 const root = document.documentElement;
@@ -63,6 +63,43 @@ describe("estilos do blog", () => {
     setSkin("atual");
     expect(has("dark")).toBe(true);
     expect(localStorage.getItem("theme")).toBe("dark");
+  });
+});
+
+describe("Relatório de campo (visual padrão)", () => {
+  it("é o padrão: sem escolha salva, o <html> ganha a classe relatorio", () => {
+    applySkin();
+    expect(has("relatorio")).toBe(true);
+    expect(cssLinks()).toHaveLength(0); // não baixa o CSS das épocas
+  });
+
+  it("quem tinha \"atual\" salvo continua no padrão", () => {
+    localStorage.setItem("skin", "atual");
+    expect(getSkin()).toBe("atual");
+    applySkin();
+    expect(has("relatorio")).toBe(true);
+  });
+
+  it("Jornal e Terminal tiram a classe; voltar ao padrão devolve", () => {
+    setSkin("jornal");
+    expect(has("relatorio")).toBe(false);
+    setSkin("terminal");
+    expect(has("relatorio")).toBe(false);
+    setSkin("atual");
+    expect(has("relatorio")).toBe(true);
+  });
+
+  it("painel /admin não recebe a classe", () => {
+    applyRelatorio("atual", "/admin/posts");
+    expect(has("relatorio")).toBe(false);
+    applyRelatorio("atual", "/blog");
+    expect(has("relatorio")).toBe(true);
+  });
+
+  it("segue claro/escuro pelo tema (classe dark junto de relatorio)", () => {
+    localStorage.setItem("theme", "dark");
+    applySkin();
+    expect(has("relatorio") && has("dark")).toBe(true);
   });
 });
 
@@ -128,10 +165,13 @@ describe("theme-init.js", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("sem escolha salva, não liga nem baixa nada", () => {
+  it("sem escolha salva: Relatório de campo, só pré-carrega as fontes (sem CSS de época)", () => {
     run();
     expect(has("raiz")).toBe(false);
-    expect(document.write).not.toHaveBeenCalled();
+    expect(has("relatorio")).toBe(true);
+    expect(document.write).toHaveBeenCalledTimes(1);
+    expect(document.write).toHaveBeenCalledWith(expect.stringContaining("fraunces"));
+    expect(document.write).not.toHaveBeenCalledWith(expect.stringContaining(SKIN_CSS_HREF));
   });
 
   it.each(["jornal", "terminal"])("com %s salvo, aplica antes de pintar e pede o CSS", (skin) => {
@@ -152,6 +192,7 @@ describe("theme-init.js", () => {
     localStorage.setItem("skin", "terminal");
     run("/admin/posts");
     expect(has("raiz")).toBe(false);
+    expect(has("relatorio")).toBe(false);
     expect(document.write).not.toHaveBeenCalled();
   });
 
@@ -160,7 +201,8 @@ describe("theme-init.js", () => {
     localStorage.setItem("site-features", JSON.stringify({ skins: false }));
     run();
     expect(has("raiz")).toBe(false);
-    expect(document.write).not.toHaveBeenCalled();
+    expect(has("relatorio")).toBe(true);
+    expect(document.write).not.toHaveBeenCalledWith(expect.stringContaining(SKIN_CSS_HREF));
   });
 
   it("Jornal com tema escuro salvo abre claro (fiel à época)", () => {
