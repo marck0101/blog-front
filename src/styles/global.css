@@ -21,7 +21,7 @@ html {
   .dark *,
   .dark ::before,
   .dark ::after {
-    border-color: rgb(31 41 55); /* gray-800 */
+    border-color: rgb(var(--g-800, 31 41 55)); /* gray-800 */
   }
 }
 
