@@ -121,5 +121,5 @@ nem a agenda esperada de cada rotina (hoje só por chamada direta à API).
 **Status:** front feito na branch `feat/perf-04-quase-la` (PR em cima da PERF-03, blog-front #59).
 Duas seções novas em `/admin/desempenho`: buscas entre as posições 4 e 20 com 50+ impressões
 (janela fixa de 28 dias, botão "Editar post") e funil clique no convite → formulário →
-assinatura, no período da página. Depende da API (node-express-mongodb #68, que depende da #67).
+assinatura, no período da página. Depende da API (blog-backend #68, que depende da #67).
 Apagar este item quando as três PRs entrarem e a coleta do Google estiver ligada.
