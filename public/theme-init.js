@@ -27,6 +27,8 @@
     /* sem storage ou valor estragado: leitura padrão */
   }
 
+  // Marca "tem JavaScript": o CSS só reserva a altura da enquete do post nesse caso
+  document.documentElement.classList.add("js");
   var t = "system";
   try {
     t = localStorage.getItem("theme") || "system";

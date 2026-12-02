@@ -7,9 +7,15 @@ Formato livre, mais recente primeiro.
 - **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
 
 ## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
 
-- **Rodapé:** nova coluna "Temas" com os 5 temas (inclui `/temas/seguranca-na-diretoria`, que nenhum post publicado linkava: o tema ainda não tem post no ar) e o link "Pré-diagnóstico gratuito do seu site". Lista em `src/utils/temas.js`, travada por teste contra `clusterServices.js`.
-- **HTML do servidor (prerender):** home e `/sobre` linkam `/pre-diagnostico`; a home linka todos os temas. Antes só o React (rodapé) tinha os links.
+- Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.
+- Voto: botões num grupo (`fieldset`/`legend`), resultado em `aria-live="polite"`, texto "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Depois do voto: "Você está entre os X% que responderam ‘opção’" (com 20 votos ou mais) ou "Obrigado! O resultado aparece quando houver mais votos." O navegador guarda só a opção escolhida em `localStorage` (`poll:<chave>`), e quem já votou vê o resultado direto. Evento `poll_vote` (`poll_id`, `opcao`) só para quem aceitou os cookies.
+- Sem JavaScript: o post não mostra nada no lugar da enquete (o marcador vazio não ocupa espaço). Decisão registrada: a pergunta não entra no prerender.
+- Recurso novo "Enquetes" em Liga/desliga do blog (`polls`, padrão ligado).
+- Admin: página `/admin/enquetes` (grupo Audiência): cria, edita, liga/desliga e exclui, com total e % por opção, e botão para copiar o código do post.
+- Editor do post: botão "Inserir enquete" (nó TipTap `pollBlock`). Sem ele, o TipTap apagaria o `div` ao salvar um post com enquete.
+- **Depende do backend (`feat/lab-enquete`, vai antes).** Testes: componente, página do admin, serviço e nó do editor.
 
 ## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
 

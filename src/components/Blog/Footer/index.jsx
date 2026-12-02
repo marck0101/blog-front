@@ -1,7 +1,8 @@
 import { useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AuthContext } from "../../../context/authContext";
-import { Linkedin, Github, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { Linkedin, Github } from "../../BrandIcons";
 import authorPhoto from "../../../assets/author-96.webp?no-inline";
 import { contactMethod, openCookiePreferences, trackEvent } from "../../../utils/analytics";
 import { useFeatures } from "../../../utils/features";
