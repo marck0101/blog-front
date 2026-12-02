@@ -435,7 +435,7 @@ export default function BlogHome() {
             value={sort.value}
             onChange={(e) => changeSort(e.target.value)}
             title="Ordenar artigos"
-            className="flex-1 sm:flex-none min-w-0 h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 sm:flex-none min-w-0 h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 text-sm text-gray-700 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>

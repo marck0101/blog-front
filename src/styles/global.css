@@ -1,22 +1,54 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-/* Background global do app */
-html,
-body,
-#root {
-  min-height: 100%;
+@config '../../tailwind.config.js';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* Compatibilidade v3: o Preflight do v4 tirou o cursor de mão dos botões
+     e mudou a cor do placeholder (agora currentcolor a 50%). */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
 }
 
-/* Reserva o espaço da barra de rolagem: o layout não "pula" entre páginas
+@layer utilities {
+  /* Background global do app */
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  /* Reserva o espaço da barra de rolagem: o layout não "pula" entre páginas
    com e sem rolagem */
-html {
-  scrollbar-gutter: stable;
-}
+  html {
+    scrollbar-gutter: stable;
+  }
 
-/* Borda padrão (classe `border` sem cor) no escuro: cinza escuro em vez de
+  /* Borda padrão (classe `border` sem cor) no escuro: cinza escuro em vez de
    clara. Cores explícitas (border-blue-500, dark:border-…) continuam valendo. */
+}
 @layer base {
   .dark *,
   .dark ::before,
@@ -206,9 +238,9 @@ html.dark .text-gray-700 { color: rgb(209 213 219) !important; }
 html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
 
 .input {
-  @apply w-full px-3 py-2 rounded border
+  @apply w-full px-3 py-2 rounded-sm border
     bg-white text-gray-900 border-gray-300
-    focus:outline-none focus:ring-2 focus:ring-blue-500;
+    focus:outline-hidden focus:ring-2 focus:ring-blue-500;
 }
 
 .dark .input {

@@ -56,7 +56,7 @@ export default function RowMenu({ items, label = "Mais ações" }) {
         aria-haspopup="menu"
         aria-expanded={open}
         title={label}
-        className="p-1.5 rounded text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+        className="p-1.5 rounded-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
       >
         <MoreHorizontal size={16} />
       </button>

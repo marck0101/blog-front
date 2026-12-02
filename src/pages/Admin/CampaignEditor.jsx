@@ -138,7 +138,7 @@ function PostPicker({ linkedPost, onPick, onUnlink, onUseFull }) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="p-2 rounded text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="p-2 rounded-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
             title="Fechar"
           >
             <X size={16} />

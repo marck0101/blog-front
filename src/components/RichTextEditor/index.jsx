@@ -256,7 +256,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
           rounded-b-md border border-gray-300 dark:border-gray-700
           bg-white dark:bg-gray-900
           focus-within:ring-2 focus-within:ring-blue-500
-          [&_.tiptap]:outline-none
+          [&_.tiptap]:outline-hidden
           [&_.tiptap]:min-h-[300px]
           [&_.tiptap]:p-4
           [&_.tiptap]:prose
@@ -286,7 +286,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
           <ul className="mt-3 space-y-3">
             {images.map((img, i) => (
               <li key={img.pos} className="flex gap-3 items-start">
-                <img src={img.src} alt="" className="w-20 h-14 object-cover rounded border shrink-0" />
+                <img src={img.src} alt="" className="w-20 h-14 object-cover rounded-sm border shrink-0" />
                 <AltTextInput
                   id={`content-image-alt-${i}`}
                   label={`Imagem ${i + 1}`}

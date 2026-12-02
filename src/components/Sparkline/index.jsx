@@ -55,7 +55,7 @@ export default function Sparkline({ series, dayKeys, max, label = "", formatValu
   const hovered = hover !== null ? series[hover] : undefined;
 
   return (
-    <div className="relative w-full max-w-[10rem]">
+    <div className="relative w-full max-w-40">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"

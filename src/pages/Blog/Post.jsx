@@ -422,7 +422,7 @@ export default function Post() {
         <SeasonNav post={post} variant="badge" />
 
         {!post.coverImage && (
-          <div className="mt-6 aspect-[1200/630] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
+          <div className="mt-6 aspect-1200/630 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
             <GeneratedCover post={post} title={post.title} category={post.category} categoryLabel={categoryLabel} priority />
           </div>
         )}

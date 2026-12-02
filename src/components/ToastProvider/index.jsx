@@ -49,7 +49,7 @@ export default function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={showToast}>
       {children}
-      <div aria-live="polite" className="fixed top-6 right-6 left-6 sm:left-auto z-[80] flex justify-end pointer-events-none">
+      <div aria-live="polite" className="fixed top-6 right-6 left-6 sm:left-auto z-80 flex justify-end pointer-events-none">
         {toast && (
           <div
             key={toast.id}
