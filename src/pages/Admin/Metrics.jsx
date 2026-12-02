@@ -132,7 +132,7 @@ function WeeklyBars({ weekly }) {
               className="w-full max-w-8 rounded-t bg-blue-600 dark:bg-blue-500 group-hover:bg-blue-700 dark:group-hover:bg-blue-400 transition-colors"
               style={{ height: `${Math.max((w.new / max) * 85, w.new ? 4 : 0)}%` }}
             />
-            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-gray-900 text-white text-xs px-2 py-1 shadow z-10">
+            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-gray-900 text-white text-xs px-2 py-1 shadow-sm z-10">
               Semana de {label(w)}: {w.new} novo(s)
               {w.unsubscribed > 0 && `, ${w.unsubscribed} saída(s)`}
             </div>

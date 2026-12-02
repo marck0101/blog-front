@@ -21,7 +21,7 @@ export default function About() {
             alt={AUTHOR_NAME}
             width={96}
             height={96}
-            className="shrink-0 w-24 h-24 rounded-full object-cover object-top shadow"
+            className="shrink-0 w-24 h-24 rounded-full object-cover object-top shadow-sm"
           />
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Sobre o autor</h1>

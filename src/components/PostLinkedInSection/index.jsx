@@ -123,7 +123,7 @@ function LinkedInPreview({ account, text, imageUrl, commentShown }) {
           <p className="text-xs text-gray-500">agora · 🌐</p>
         </div>
       </div>
-      <div className="px-4 py-3 whitespace-pre-line break-words">
+      <div className="px-4 py-3 whitespace-pre-line wrap-break-word">
         {text ? (
           <>
             {folded ? text.slice(0, FOLD_CHARS).trimEnd() : text}

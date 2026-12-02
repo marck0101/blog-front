@@ -37,7 +37,7 @@ export default function Leitura() {
           setOpen((v) => !v);
         }}
         className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gray-500 px-4 text-sm text-gray-800
-                   hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                   hover:bg-gray-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600
                    focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-400 dark:text-gray-100
                    dark:hover:bg-gray-800 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-gray-900"
       >

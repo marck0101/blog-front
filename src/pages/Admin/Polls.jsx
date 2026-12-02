@@ -150,7 +150,7 @@ function PollCard({ poll, minTotal, onToggle, onEdit, onDelete, onCopy }) {
         <button type="button" onClick={() => onCopy(poll)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm hover:bg-gray-50 dark:hover:bg-gray-800">
           <Copy size={14} aria-hidden="true" /> Copiar código do post
         </button>
-        <code className="text-xs bg-gray-100 dark:bg-gray-800 rounded px-2 py-1 break-all">{embedCode(poll.key)}</code>
+        <code className="text-xs bg-gray-100 dark:bg-gray-800 rounded-sm px-2 py-1 break-all">{embedCode(poll.key)}</code>
         <span className="ml-auto flex gap-1">
           <button type="button" onClick={() => onEdit(poll)} aria-label={`Editar ${poll.key}`} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
             <Pencil size={16} aria-hidden="true" />

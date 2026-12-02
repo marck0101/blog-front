@@ -33,15 +33,15 @@ export default function FaqFields({ value = [], onChange, where = "no fim do pos
             <span className="text-xs font-medium text-gray-500 dark:text-gray-300">Pergunta {i + 1}</span>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Subir pergunta"
-                className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                 <ArrowUp size={14} />
               </button>
               <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label="Descer pergunta"
-                className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                 <ArrowDown size={14} />
               </button>
               <button type="button" onClick={() => remove(i)} aria-label="Remover pergunta"
-                className="p-1 rounded text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30">
+                className="p-1 rounded-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30">
                 <Trash2 size={14} />
               </button>
             </div>

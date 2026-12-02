@@ -23,7 +23,7 @@ function MiniPage({ children, top, bottom }) {
         </span>
       </div>
       <div className="px-3 pt-2 space-y-2">
-        <div className="h-2.5 w-3/4 rounded bg-gray-800 dark:bg-gray-200" />
+        <div className="h-2.5 w-3/4 rounded-sm bg-gray-800 dark:bg-gray-200" />
         {children}
       </div>
       {bottom}
@@ -93,7 +93,7 @@ function Toc({ on }) {
   return (
     <MiniPage>
       {on && (
-        <div className="rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-2 py-1 space-y-0.5">
+        <div className="rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-2 py-1 space-y-0.5">
           <span className="block text-[8px] leading-tight font-semibold text-gray-800 dark:text-gray-100">☰ Neste post</span>
           {["1.", "2.", "3."].map((n, i) => (
             <div key={n} className="flex items-center gap-1 leading-none">
@@ -154,12 +154,12 @@ function Polls({ on }) {
     <MiniPage>
       <Lines n={2} />
       {on ? (
-        <div className="rounded border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
+        <div className="rounded-sm border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
           <div className="h-1.5 w-2/3 rounded-full bg-gray-400 dark:bg-gray-500" />
           <div className="flex gap-1">
-            <span className="h-3 w-8 rounded border border-blue-500" />
-            <span className="h-3 w-8 rounded border border-blue-500" />
-            <span className="h-3 w-8 rounded border border-blue-500" />
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
           </div>
         </div>
       ) : (
@@ -182,10 +182,10 @@ function Suggestions({ on }) {
       }
     >
       {on ? (
-        <div className="rounded border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
+        <div className="rounded-sm border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
           <div className="h-1.5 w-1/3 rounded-full bg-blue-300 dark:bg-blue-700" />
-          <div className="h-4 rounded bg-gray-100 dark:bg-gray-800" />
-          <div className="h-2 w-10 rounded bg-blue-600" />
+          <div className="h-4 rounded-sm bg-gray-100 dark:bg-gray-800" />
+          <div className="h-2 w-10 rounded-sm bg-blue-600" />
         </div>
       ) : (
         <Lines n={3} />

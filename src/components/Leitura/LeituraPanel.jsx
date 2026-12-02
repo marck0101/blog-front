@@ -26,7 +26,7 @@ const OPTION =
   "hover:bg-gray-100 dark:hover:bg-gray-800 " +
   "peer-checked:border-transparent peer-checked:[&_.sw]:border-white dark:peer-checked:[&_.sw]:border-gray-950 peer-checked:bg-blue-600 peer-checked:text-white " +
   "dark:peer-checked:bg-blue-400 dark:peer-checked:text-gray-950 " +
-  "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 " +
+  "peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 " +
   "peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white " +
   "dark:peer-focus-visible:ring-blue-400 dark:peer-focus-visible:ring-offset-gray-900 motion-safe:transition-colors";
 
@@ -65,13 +65,13 @@ function Group({ name, legend, options, value, onChange, children }) {
 
 const BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-gray-500 px-4 text-sm " +
-  "text-gray-800 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 " +
+  "text-gray-800 hover:bg-gray-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 " +
   "focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-400 dark:text-gray-100 " +
   "dark:hover:bg-gray-800 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-gray-900 motion-safe:transition-colors";
 
 const PRIMARY =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-medium text-white " +
-  "hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 " +
+  "hover:bg-blue-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 " +
   "focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-blue-400 dark:text-gray-950 " +
   "dark:hover:bg-blue-300 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-gray-900 motion-safe:transition-colors";
 

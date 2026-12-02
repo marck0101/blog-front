@@ -50,7 +50,7 @@ const SORTS = [
 const LAYOUT = {
   grid: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8",
   list: "space-y-6",
-  compact: "divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800",
+  compact: "divide-y divide-gray-200! dark:divide-gray-800! border-y border-gray-200 dark:border-gray-800",
 };
 
 // Card da lista: só o que o PostCard mostra
@@ -288,7 +288,7 @@ export default function BlogHome() {
       <section className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
         <div className="max-w-5xl mx-auto px-6 py-16 md:py-20 flex flex-col md:flex-row items-center gap-10">
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight md:leading-10">
               Marketing que converte.
               <br />
               Conteúdo que cresce.
@@ -435,7 +435,7 @@ export default function BlogHome() {
             value={sort.value}
             onChange={(e) => changeSort(e.target.value)}
             title="Ordenar artigos"
-            className="flex-1 sm:flex-none min-w-0 h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 sm:flex-none min-w-0 h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 text-sm text-gray-700 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>
