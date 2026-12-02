@@ -71,7 +71,10 @@ describe("useExperiment no pré-diagnóstico", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.9); // última variante
     renderCard();
     await waitFor(() => expect(botao().textContent).toBe("Descobrir meu cenário"));
-    expect(localStorage.getItem(STORAGE)).toBe("curto");
+    // gravar a escolha e mandar a impressão são efeitos (useEffect) que rodam depois do texto
+    // aparecer na tela: espera por eles, senão o teste fica instável sob carga
+    await waitFor(() => expect(localStorage.getItem(STORAGE)).toBe("curto"));
+    await waitFor(() => expect(trackEvent).toHaveBeenCalled());
     expect(trackEvent).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith("experiment_impression", { experiment_id: "cta-diagnostico", variant_id: "curto" });
   });
@@ -129,7 +132,9 @@ describe("useExperiment no pré-diagnóstico", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.9);
     responder("all");
     await waitFor(() => expect(botao().textContent).toBe("Descobrir meu cenário"));
-    expect(trackEvent).toHaveBeenCalledWith("experiment_impression", { experiment_id: "cta-diagnostico", variant_id: "curto" });
+    await waitFor(() =>
+      expect(trackEvent).toHaveBeenCalledWith("experiment_impression", { experiment_id: "cta-diagnostico", variant_id: "curto" }),
+    );
   });
 
   it("revogar o consentimento volta ao padrão, apaga a escolha e não envia mais evento", async () => {
@@ -137,6 +142,8 @@ describe("useExperiment no pré-diagnóstico", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.9);
     renderCard();
     await waitFor(() => expect(botao().textContent).toBe("Descobrir meu cenário"));
+    // a impressão sai num efeito depois do texto: espera ela antes de zerar o mock
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith("experiment_impression", expect.anything()));
     trackEvent.mockClear();
     responder("essential");
     await waitFor(() => expect(botao().textContent).toBe("Quero o meu"));

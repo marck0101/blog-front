@@ -14,17 +14,33 @@ export const SHARE_CHANNELS = {
   native: "Menu do celular",
 };
 
+// Padrão de UTM 1.2 (botões de compartilhar do blog): o canal interno (usado na
+// API e no GA4 "share") vira o utm_source. Só copy e native mudam de nome.
+const UTM_SOURCE = { copy: "copiar-link", native: "nativo" };
+const CHANNEL_BY_UTM_SOURCE = Object.fromEntries(Object.entries(UTM_SOURCE).map(([channel, source]) => [source, channel]));
+export const SHARE_POSITIONS = ["topo", "fim"];
+
+// minúsculas, sem acento, só letras/números/hífen
+export const utmSlug = (text) =>
+  String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 /**
- * Link do post com UTM de compartilhamento: utm_source=<canal>,
- * utm_medium=share, utm_campaign=post-<slug>. Quem chegar por ele conta como
- * "visita por compartilhamento" (no painel e no GA4). O canonical da página
- * continua sem UTM.
+ * Link do post com UTM de compartilhamento (Padrão de UTM 1.2):
+ * utm_source=<rede | email | copiar-link>, utm_medium=social (email: email),
+ * utm_campaign=post-<slug>, utm_content=topo|fim (posição do botão).
+ * O canonical da página e os links internos continuam sem UTM.
  */
-export function shareUrl(slug, channel) {
+export function shareUrl(slug, channel, position = "topo") {
   const params = new URLSearchParams({
-    utm_source: channel,
-    utm_medium: "share",
-    utm_campaign: `post-${slug}`,
+    utm_source: UTM_SOURCE[channel] || channel,
+    utm_medium: channel === "email" ? "email" : "social",
+    utm_campaign: `post-${utmSlug(slug)}`,
+    utm_content: SHARE_POSITIONS.includes(position) ? position : "topo",
   });
   return `${SITE_URL}/blog/${slug}?${params}`;
 }
@@ -64,13 +80,26 @@ export function recordShare(post, channel, location = "post") {
 }
 
 /**
- * Chegou por um link compartilhado (utm_medium=share)? Conta uma vez por
- * sessão e por post.
+ * Canal de quem chegou por um link compartilhado, ou null. Aceita o padrão novo
+ * (medium social/email + campaign post-<slug> do próprio post) e o antigo
+ * (utm_medium=share), que ainda circula em links já compartilhados.
  */
+export function shareVisitChannel(slug, search) {
+  const params = new URLSearchParams(search);
+  const source = (params.get("utm_source") || "").toLowerCase();
+  const medium = params.get("utm_medium");
+  const channel = CHANNEL_BY_UTM_SOURCE[source] || source;
+  if (!SHARE_CHANNELS[channel]) return null;
+  if (medium === "share") return channel; // legado
+  const expected = channel === "email" ? "email" : "social";
+  if (medium === expected && params.get("utm_campaign") === `post-${utmSlug(slug)}`) return channel;
+  return null;
+}
+
+/** Conta uma vez por sessão e por post. */
 export function recordShareVisit(post) {
-  const params = new URLSearchParams(window.location.search);
-  const channel = (params.get("utm_source") || "").toLowerCase();
-  if (params.get("utm_medium") !== "share" || !SHARE_CHANNELS[channel]) return;
+  const channel = shareVisitChannel(post.slug, window.location.search);
+  if (!channel) return;
 
   const key = `share-visit:${post.slug}`;
   try {
