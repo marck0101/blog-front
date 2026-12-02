@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro.
 
+## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+
+- **Rodapé:** nova coluna "Temas" com os 5 temas (inclui `/temas/seguranca-na-diretoria`, que nenhum post publicado linkava: o tema ainda não tem post no ar) e o link "Pré-diagnóstico gratuito do seu site". Lista em `src/utils/temas.js`, travada por teste contra `clusterServices.js`.
+- **HTML do servidor (prerender):** home e `/sobre` linkam `/pre-diagnostico`; a home linka todos os temas. Antes só o React (rodapé) tinha os links.
+
 ## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
 
 - **WhatsApp corrigido:** o número estava com dígitos trocados (`5555963370494`); o certo é `5555996337049`, ou (55) 99633-7049. Agora vem de uma fonte única, `src/config/contato.js`, usada pelo pré-diagnóstico (React e prerender) e pelo rodapé. O teste `src/config/contato.test.js` trava o número e falha se o errado voltar em `src/`, `api/`, `public/` ou `index.html`.

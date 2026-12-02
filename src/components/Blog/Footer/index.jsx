@@ -8,6 +8,7 @@ import { contactMethod, openCookiePreferences, trackEvent } from "../../../utils
 import { useFeatures } from "../../../utils/features";
 import { SERVICES_URL } from "../../../utils/clusterServices";
 import { WHATSAPP_URL } from "../../../config/contato";
+import { PRE_DIAGNOSTICO_LINK, TEMAS, temaUrl } from "../../../utils/temas";
 
 // WhatsApp/email = contato (conversão; vai também para o Pixel); demais = rede social
 function trackFooterLink(label, href) {
@@ -44,7 +45,7 @@ const QUICK_LINKS = [
   { label: "Início", to: "/blog" },
   { label: "Blog", to: "/blog" },
   { label: "Sobre o autor", to: "/sobre" },
-  { label: "Pré-diagnóstico gratuito", to: "/pre-diagnostico" },
+  PRE_DIAGNOSTICO_LINK,
   { label: "Privacidade", to: "/privacidade" },
 ];
 
@@ -57,7 +58,7 @@ export default function BlogFooter() {
 
   return (
     <footer className="skin-footer bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-16">
-      <div className="max-w-5xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="max-w-5xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Coluna esquerda — logo + descrição */}
         <div>
           <div className="flex items-center gap-3">
@@ -161,6 +162,25 @@ export default function BlogFooter() {
                 Preferências de cookies
               </button>
             </li>
+          </ul>
+        </div>
+
+        {/* Temas do blog */}
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
+            Temas
+          </h3>
+          <ul className="space-y-2">
+            {TEMAS.map((t) => (
+              <li key={t.slug}>
+                <Link
+                  to={temaUrl(t.slug)}
+                  className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                >
+                  {t.title}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 

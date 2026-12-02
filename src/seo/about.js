@@ -33,6 +33,7 @@ export const ABOUT_HTML = `
   </section>
   <section>
     <h2>Como eu trabalho</h2>
+    <p>Se quiser começar por uma conversa sem custo: <a href="/pre-diagnostico">pré-diagnóstico gratuito do seu site</a>.</p>
     <ol>
       <li><strong>Medir antes de escalar:</strong> rastreamento configurado antes de aumentar o investimento.</li>
       <li><strong>O básico bem feito:</strong> site rápido, pixel certo, campanha bem estruturada.</li>
