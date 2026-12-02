@@ -37,6 +37,7 @@ import DirectAnswer from "../../components/DirectAnswer";
 import TerminalOffer from "../../components/TerminalOffer";
 import PostToc from "../../components/PostToc";
 import ReadingProgress from "../../components/ReadingProgress";
+import Leitura from "../../components/Leitura";
 import { hashId, readingProgress, withHeadingIds } from "../../utils/headings";
 import { recordProgress } from "../../utils/readingHistory";
 import ResumeReading from "../../components/ResumeReading";
@@ -417,6 +418,8 @@ export default function Post() {
           <FavoriteButton post={post} location="post_top" />
           <ShareButtons post={post} location="post_top" />
         </div>
+
+        <Leitura />
 
         {features.readingHistory && <ResumeReading key={`resume-${post.slug}`} slug={post.slug} contentRef={contentRef} />}
 

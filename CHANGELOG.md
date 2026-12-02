@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro.
 
+## 02/12/2026 · P-28 · Personalizador de leitura (skins)
+
+- **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
+
+## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
 
 - Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.
