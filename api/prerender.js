@@ -42,6 +42,7 @@ import { PRIVACY_DESCRIPTION, PRIVACY_HTML, PRIVACY_TITLE, PRIVACY_UPDATED } fro
 import { coverSrcSet, GRID_SIZES } from "../src/utils/coverSrcSet.js";
 import { authorNumbered, tocItems, withHeadingIds } from "../src/utils/headings.js";
 import { clusterLinks } from "../src/utils/clusterLinks.js";
+import { PRE_DIAGNOSTICO_LINK, TEMAS, temaUrl } from "../src/utils/temas.js";
 import { POST_SERVICES_INTRO, POST_SERVICES_TITLE, SERVICES_INTRO, SERVICES_TITLE, servicesForCluster } from "../src/utils/clusterServices.js";
 
 // Alturas (px) do header do blog e da linha favoritar/compartilhar do post, que o
@@ -361,8 +362,8 @@ export function postPage(post, { related = [], episodes = null, categoryLabel = 
     extra: [
       post.publishedAt &&
         `<meta data-prerender property="article:published_time" content="${esc(post.publishedAt)}" />`,
-      post.updatedAt &&
-        `<meta data-prerender property="article:modified_time" content="${esc(post.updatedAt)}" />`,
+      (post.contentUpdatedAt || post.publishedAt) &&
+        `<meta data-prerender property="article:modified_time" content="${esc(post.contentUpdatedAt || post.publishedAt)}" />`,
       `<meta data-prerender property="article:author" content="${esc(AUTHOR_NAME)}" />`,
       post.coverImage && post.coverImageAlt &&
         `<meta data-prerender property="og:image:alt" content="${esc(post.coverImageAlt)}" />`,
@@ -385,7 +386,7 @@ export function postPage(post, { related = [], episodes = null, categoryLabel = 
 }
 
 // home: { posts, pinned }; preload só sem filtro, quando a vitrine aparece
-function homePage(home, withPreload, faq) {
+export function homePage(home, withPreload, faq) {
   const posts = [...home.pinned, ...home.posts];
   const head = headTags({
     title: HOME_TITLE,
@@ -413,6 +414,8 @@ function homePage(home, withPreload, faq) {
           ${items}
       </ul>
       <p><a href="/seasons">Seasons: séries de artigos em sequência</a></p>
+      <p>Temas: ${TEMAS.map((t) => `<a href="${temaUrl(t.slug)}">${esc(t.title)}</a>`).join(" · ")}</p>
+      <p><a href="${PRE_DIAGNOSTICO_LINK.to}">${esc(PRE_DIAGNOSTICO_LINK.label)}</a></p>
       ${faqHtml(faq.blog)}
     </noscript>`;
 

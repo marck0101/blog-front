@@ -3,7 +3,23 @@
 const KEY = "theme";
 const media = () => window.matchMedia?.("(prefers-color-scheme: dark)");
 
+// Link ?skin= (src/utils/leitura.js): o tema do link vale só nesta visita, guardado
+// em sessionStorage junto do resto da skin ("tema-tam-larg-cor").
+export const VISITA_KEY = "leitura-visita";
+export const LEITURA_EVENT = "leitura-change";
+const VISITA_TEMA = { claro: "light", escuro: "dark", sistema: "system" };
+
+function visitaTema() {
+  try {
+    return VISITA_TEMA[sessionStorage.getItem(VISITA_KEY)?.split("-")[0]] || null;
+  } catch {
+    return null;
+  }
+}
+
 export function getThemePref() {
+  const visita = visitaTema();
+  if (visita) return visita;
   try {
     const saved = localStorage.getItem(KEY);
     return saved === "light" || saved === "dark" ? saved : "system";
@@ -34,13 +50,21 @@ export function applyTheme(pref = getThemePref()) {
 }
 
 export function setThemePref(pref) {
+  // Mexer no tema pelo botão do topo encerra a visita com a skin de um link
+  try {
+    sessionStorage.removeItem(VISITA_KEY);
+  } catch {
+    /* sem sessionStorage: nada a encerrar */
+  }
   try {
     if (pref === "system") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, pref);
   } catch {
     /* sem localStorage: vale só nesta visita */
   }
-  return applyTheme(pref);
+  const theme = applyTheme(pref);
+  window.dispatchEvent(new Event(LEITURA_EVENT)); // o painel de leitura acompanha o tema
+  return theme;
 }
 
 // No modo "sistema", acompanha a troca de tema do sistema operacional

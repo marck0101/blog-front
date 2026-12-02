@@ -524,7 +524,7 @@ export default function Subscribers() {
                         }
                         disabled={actionLoading === sub._id}
                         title={sub.tier === "member" ? "Remover de membros" : "Tornar membro"}
-                        className={`p-1.5 rounded hover:bg-amber-50 dark:hover:bg-amber-900/20 disabled:opacity-40 transition ${
+                        className={`p-1.5 rounded-sm hover:bg-amber-50 dark:hover:bg-amber-900/20 disabled:opacity-40 transition ${
                           sub.tier === "member" ? "text-amber-500" : "text-gray-400 hover:text-amber-500"
                         }`}
                       >

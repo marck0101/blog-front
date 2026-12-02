@@ -208,7 +208,7 @@ function Engagement({ data }) {
         <Card title="Compartilhado por canal" subtitle="Botão usado no post">
           <BarList items={channelItems(data.sharesByChannel)} empty="Nenhum compartilhamento no período." />
         </Card>
-        <Card title="Visitas por canal" subtitle="Quem chegou por um link compartilhado (utm_medium=share)">
+        <Card title="Visitas por canal" subtitle="Quem chegou por um link compartilhado (utm_medium=social/email; links antigos com utm_medium=share também contam)">
           <BarList items={channelItems(data.visitsByChannel)} empty="Nenhuma visita por compartilhamento no período." />
         </Card>
         <Card title="Posts com mais engajamento" subtitle="Favoritos + compartilhamentos + visitas por compartilhamento">

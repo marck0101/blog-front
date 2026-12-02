@@ -33,7 +33,7 @@ export default function SortableTh({ label, asc, desc, first = "desc", sort, onS
         type="button"
         onClick={() => onSort(next())}
         title={title ? `${title} · clique para ordenar` : "Clique para ordenar"}
-        className={`group relative inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-wide font-semibold rounded focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 hover:text-gray-900 dark:hover:text-gray-100 ${
+        className={`group relative inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-wide font-semibold rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 hover:text-gray-900 dark:hover:text-gray-100 ${
           align === "right" ? "flex-row-reverse" : ""
         } ${active ? "text-gray-900 dark:text-gray-100" : ""}`}
       >
