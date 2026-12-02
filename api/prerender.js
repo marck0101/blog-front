@@ -362,8 +362,8 @@ export function postPage(post, { related = [], episodes = null, categoryLabel = 
     extra: [
       post.publishedAt &&
         `<meta data-prerender property="article:published_time" content="${esc(post.publishedAt)}" />`,
-      post.updatedAt &&
-        `<meta data-prerender property="article:modified_time" content="${esc(post.updatedAt)}" />`,
+      (post.contentUpdatedAt || post.publishedAt) &&
+        `<meta data-prerender property="article:modified_time" content="${esc(post.contentUpdatedAt || post.publishedAt)}" />`,
       `<meta data-prerender property="article:author" content="${esc(AUTHOR_NAME)}" />`,
       post.coverImage && post.coverImageAlt &&
         `<meta data-prerender property="og:image:alt" content="${esc(post.coverImageAlt)}" />`,
