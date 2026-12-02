@@ -1,10 +1,12 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { applyRelatorio, getSkin } from "../utils/skin";
 import {
   createBrowserRouter,
   createRoutesFromElements,
   Navigate,
   Outlet,
   Route,
+  useLocation,
   RouterProvider,
 } from "react-router-dom";
 import PrivateRoute from "./PrivateRoute";
@@ -60,6 +62,9 @@ const Metrics = lazyPage(() => import("../pages/Admin/Metrics"));
 
 // Data router: permite useBlocker (aviso de alterações não salvas no editor)
 function RootLayout() {
+  const { pathname } = useLocation();
+  // Relatório de campo no blog; o painel /admin segue com a paleta própria
+  useEffect(() => applyRelatorio(getSkin(), pathname), [pathname]);
   return (
     <>
       <AnalyticsTracker />

@@ -29,8 +29,8 @@ const FEATURES = [
     icon: Newspaper,
     title: "Estilos de época",
     subtitle: "Jornal e Terminal",
-    on: "O leitor escolhe Atual, Jornal ou Terminal no ícone de estilo do topo.",
-    off: "Todo mundo vê o visual atual. A escolha de cada leitor volta quando religar.",
+    on: "O leitor escolhe Relatório de campo, Jornal ou Terminal no ícone de estilo do topo.",
+    off: "Todo mundo vê o Relatório de campo (visual padrão). A escolha de cada leitor volta quando religar.",
   },
   {
     name: "terminalOffer",
