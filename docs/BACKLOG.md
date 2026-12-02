@@ -121,22 +121,15 @@ nem a agenda esperada de cada rotina (hoje só por chamada direta à API).
 `Features.jsx` (confirmação + aviso de resultado).
 
 
-## Média — Em PR, aguardando merge (levantamento de 01/12/2026)
+## Média — Em PR, aguardando merge (levantamento de 01/12/2026, atualizado em 02/12/2026)
 
 Ordem de merge: backend primeiro quando houver par (a API muda antes do front).
 
-- **Sitemap em índice por tipo, `lastmod` real e `dateModified` pela data de conteúdo:** PR #55 (par: blog-backend #64).
-  Depois do deploy do backend, o Marcos roda o backfill de `contentUpdatedAt`. P-20261201-09, item 4.
-- **Entidade única do negócio (`#negocio`) no JSON-LD do blog:** PR #57. Só o blog; os outros 3 sites têm PR próprio
-  nos repos deles. Falta o Marcos mandar o link do Perfil da Empresa (`PERFIL_EMPRESA_URL` vazio). P-20261201-09, item 2.
-- **Links internos para `/pre-diagnostico` e para os temas (páginas órfãs):** PR #56. P-20261201-09, item 3.
-- **Relatório de campo como visual padrão do blog:** PR #54. P-20261201-02.
-- **UTM no Padrão 1.2 nos botões de compartilhar:** PR #53. P-20261201-05.
-- **Laboratório de experiências (P-28):** leitura em caminhos nos posts, PR #47 (par: blog-backend #55); enquete anônima
-  de 1 clique, PR #48 (par: blog-backend #56); fichas da fase 1, PR #43 (docs).
+- **Laboratório de experiências (P-28):** leitura em caminhos nos posts, PR #47 (par: blog-backend #55); fichas da fase 1,
+  PR #43 (docs). A enquete (PR #48) e o personalizador de leitura (PR #65) já estão na main.
 - **Modo tutorial do painel como recurso opcional (P-30):** PR #49 (par: blog-backend #57).
-- **Dependências (Dependabot):** PR #51 (grupo "menores", 7 atualizações) e #52 (`lucide-react` 0.562.0 para 1.82.0, salto
-  de versão principal: conferir os ícones usados e rodar o build).
+- **Desempenho no painel:** PR #59 (página, PERF-03), #60 ("Quase lá no Google" e funil, PERF-04) e #61 (saúde técnica,
+  PERF-05); pares no backend: #67, #68 e #69.
 
 ## Baixa — Feito desde 24/11/2026 (registro, com PR)
 
@@ -156,3 +149,12 @@ Mergeados na main. O par no blog-backend aparece como "backend #n".
 - 30/11: P-27, métricas do admin com limite de tempo, PR #44 (backend #52); cockpit separa rotina não conectada de
   atrasada, PR #45 (backend #53); admin em 4 grupos com ajuda por página e "Comece aqui", PR #46; WhatsApp correto em
   fonte única e origem discreta no pré-diagnóstico, PR #50.
+- 02/12: sitemaps filhos e `dateModified` pela data de conteúdo, PR #55 (backend #64); links internos para
+  `/pre-diagnostico` e os temas (páginas órfãs), PR #56; entidade única do negócio (`#negocio`) no JSON-LD, PR #57
+  (falta o link do Perfil da Empresa em `PERFIL_EMPRESA_URL`; P-20261201-09, item 2); Relatório de campo como visual
+  padrão do blog, PR #54 (P-20261201-02); UTM no Padrão 1.2 nos botões de compartilhar, PR #53 (P-20261201-05);
+  enquete anônima de 1 clique, PR #48 (backend #56); personalizador de leitura do post com `?skin=`, PR #65;
+  backlog, PR #58.
+- 02/12, dependências e testes: grupo "menores", PR #51; `lucide-react` 1.82.0 com ícones de marca próprios, PR #62
+  (substitui o #52 do Dependabot); Tailwind CSS 4.3, PR #63 (substitui o #18); `jsdom` 31, PR #17; teste instável do
+  `useExperiment`, PR #64.

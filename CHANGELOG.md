@@ -6,7 +6,18 @@ Formato livre, mais recente primeiro.
 
 - **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
 
+## 02/12/2026 · Relatório de campo padrão, UTM 1.2, sitemaps, entidade única e dependências
+
+- Relatório de campo vira o visual padrão do blog (`atual` passa a ser o Relatório; Jornal e Terminal continuam) (PR #54).
+- Botões de compartilhar usam o Padrão de UTM 1.2: `utm_medium=social` (e-mail: `email`), `utm_content=topo|fim`; links antigos com `share` continuam contando (PR #53).
+- Rewrites dos sitemaps filhos e `dateModified` pela data de conteúdo (`contentUpdatedAt`) (PR #55; par: backend #64).
+- Entidade única do negócio (`#negocio`, `ProfessionalService`) no JSON-LD (PR #57). `PERFIL_EMPRESA_URL` segue vazio.
+- Dependências: `lucide-react` 1.82.0 com ícones de marca próprios (PR #62); Tailwind CSS 3.4 para 4.3 (PR #63); grupo "menores" e `jsdom` 31. Teste instável do `useExperiment` corrigido (PR #64).
+
 ## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+
+- Rodapé com a coluna "Temas" e o link "Pré-diagnóstico gratuito do seu site"; o prerender da home e de `/sobre` linka o pré-diagnóstico e os temas (PR #56).
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
 
 - Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.
