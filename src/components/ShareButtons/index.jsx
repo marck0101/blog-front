@@ -29,12 +29,13 @@ const buttonClass =
 
 /**
  * Compartilhar o post. Cada canal leva um link com UTM próprio
- * (utm_source=<canal>&utm_medium=share), então dá para ver no painel quantos
+ * (Padrão de UTM 1.2: utm_source=<rede>&utm_medium=social&utm_content=topo|fim), então dá para ver no painel quantos
  * compartilharam e quantas visitas cada canal trouxe.
  * location: onde estão os botões ("post_top" | "post_bottom"), vai para o GA4.
  */
 export default function ShareButtons({ post, location = "post", title = "Compartilhar" }) {
   const [copied, setCopied] = useState(false);
+  const position = location === "post_bottom" ? "fim" : "topo";
   const [canNativeShare] = useState(hasNativeShare);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function ShareButtons({ post, location = "post", title = "Compart
   }, [copied]);
 
   const copyLink = async () => {
-    const url = shareUrl(post.slug, "copy");
+    const url = shareUrl(post.slug, "copy", position);
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -56,7 +57,7 @@ export default function ShareButtons({ post, location = "post", title = "Compart
 
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: post.title, url: shareUrl(post.slug, "native") });
+      await navigator.share({ title: post.title, url: shareUrl(post.slug, "native", position) });
       recordShare(post, "native", location);
     } catch {
       /* cancelado pela pessoa */
@@ -76,7 +77,7 @@ export default function ShareButtons({ post, location = "post", title = "Compart
       {NETWORKS.map((network) => (
         <a
           key={network.channel}
-          href={networkUrl(network.channel, { url: shareUrl(post.slug, network.channel), title: post.title })}
+          href={networkUrl(network.channel, { url: shareUrl(post.slug, network.channel, position), title: post.title })}
           target={network.channel === "email" ? undefined : "_blank"}
           rel="noopener noreferrer"
           onClick={() => recordShare(post, network.channel, location)}
