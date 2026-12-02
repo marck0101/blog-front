@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro.
 
+## 02/12/2026 · P-28 · Personalizador de leitura (skins)
+
+- **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
+
 ## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
 
 - **Rodapé:** nova coluna "Temas" com os 5 temas (inclui `/temas/seguranca-na-diretoria`, que nenhum post publicado linkava: o tema ainda não tem post no ar) e o link "Pré-diagnóstico gratuito do seu site". Lista em `src/utils/temas.js`, travada por teste contra `clusterServices.js`.

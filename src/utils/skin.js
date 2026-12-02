@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { FEATURES_EVENT, isFeatureOn } from "./features";
+import { applyLeitura } from "./leitura";
 import { applyTheme } from "./theme";
 
 // Estilo do blog: "atual" | "jornal" | "terminal". "atual" é o visual padrão, o
@@ -59,6 +60,7 @@ export function applySkin(skin = getSkin()) {
   classes.toggle("jornal", skin === "jornal");
   classes.toggle("terminal", skin === "terminal");
   applyTheme(); // tira ou devolve a classe "dark" conforme a época
+  applyLeitura(); // época só aceita a largura da coluna
   return skin;
 }
 
