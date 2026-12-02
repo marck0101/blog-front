@@ -13,7 +13,7 @@ export default function PostFaq({ post, items: list, className = "mt-12" }) {
       <h2 id="faq-title" className="text-2xl font-bold text-gray-900 dark:text-white">
         Perguntas frequentes
       </h2>
-      <div className="mt-4 divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800">
+      <div className="mt-4 divide-y divide-gray-200! dark:divide-gray-800! border-y border-gray-200 dark:border-gray-800">
         {items.map((item, i) => (
           <details key={i} className="group py-4" open={i === 0}>
             <summary className="cursor-pointer list-none flex items-start justify-between gap-4 font-semibold text-gray-900 dark:text-gray-100">
