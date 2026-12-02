@@ -2,6 +2,8 @@
 // HTML pré-renderizado do post já aparece no tema escuro, sem piscar claro.
 // Arquivo separado, não inline: a CSP só libera script do próprio site (SEC-02).
 (function () {
+  // Marca "tem JavaScript": o CSS só reserva a altura da enquete do post nesse caso
+  document.documentElement.classList.add("js");
   var t = "system";
   try {
     t = localStorage.getItem("theme") || "system";

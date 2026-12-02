@@ -93,6 +93,14 @@ export const ADMIN_PAGES = {
     when: "Para escolher o próximo tema e avisar quem sugeriu.",
     badge: "newSuggestions",
   },
+  polls: {
+    to: "/admin/enquetes",
+    match: "exact",
+    label: "Enquetes",
+    description: "Perguntas de 1 clique dentro dos posts",
+    purpose: "Cria perguntas de 1 clique para colocar no meio do post e mostra quantas pessoas escolheram cada opção. O voto é anônimo: só a contagem fica guardada.",
+    when: "Ao criar uma enquete, copiar o código para o post ou ver o resultado.",
+  },
   cockpit: {
     to: "/admin/cockpit",
     match: "prefix",
@@ -145,7 +153,7 @@ export const ADMIN_PAGES = {
 
 export const ADMIN_GROUPS_CONFIG = [
   { label: "Conteúdo", keys: ["posts", "calendar", "seasons", "map", "showcase", "trash"] },
-  { label: "Audiência", keys: ["subscribers", "audiences", "campaigns", "comments", "suggestions"] },
+  { label: "Audiência", keys: ["subscribers", "audiences", "campaigns", "comments", "suggestions", "polls"] },
   { label: "Resultados", keys: ["cockpit", "dashboard", "metrics"] },
   { label: "Operação", keys: ["features", "security", "audit"] },
 ];
