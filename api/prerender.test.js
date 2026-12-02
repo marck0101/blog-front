@@ -183,7 +183,7 @@ describe("página sobre no prerender", () => {
     expect(body).toContain('href="https://servicos.marck0101.com.br/"');
     expect(body).not.toContain("utm_");
     const schema = JSON.parse(head.match(/<script data-prerender type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-    expect(schema["@graph"].find((n) => n["@id"] === "https://servicos.marck0101.com.br/#negocio")).toMatchObject({ name: "marck0101", url: "https://servicos.marck0101.com.br/" });
+    expect(schema["@graph"].find((n) => n["@id"] === "https://marck0101.com.br/#negocio")).toMatchObject({ name: "marck0101", url: "https://servicos.marck0101.com.br/", telephone: "+5555996337049" });
   });
 
   it("indexável, com ProfilePage e o Person com área atendida", () => {
