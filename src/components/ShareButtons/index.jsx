@@ -5,7 +5,8 @@ const hasNativeShare = () =>
   typeof navigator !== "undefined" &&
   typeof navigator.share === "function" &&
   window.matchMedia("(pointer: coarse)").matches;
-import { Check, Facebook, Link2, Linkedin, Mail, MessageCircle, Send, Share2 } from "lucide-react";
+import { Check, Link2, Mail, MessageCircle, Send, Share2 } from "lucide-react";
+import { Facebook, Linkedin } from "../BrandIcons";
 import { networkUrl, recordShare, shareUrl } from "../../utils/share";
 
 // "X" sem ícone de marca no lucide: a letra resolve
