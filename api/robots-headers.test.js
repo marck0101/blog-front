@@ -29,3 +29,10 @@ describe("vercel.json: X-Robots-Tag", () => {
     expect(robotsFor(path)).toEqual([]);
   });
 });
+
+describe("vercel.json: sitemap em índice", () => {
+  it.each(["sitemap", "sitemap-posts", "sitemap-temas", "sitemap-paginas"])("/%s.xml vai para a API", (name) => {
+    const rule = vercel.rewrites.find((r) => r.source === `/${name}.xml`);
+    expect(rule?.destination).toBe(`https://api.blog.marck0101.com.br/${name}.xml`);
+  });
+});

@@ -161,7 +161,7 @@ export default function Post() {
     );
     // Leitura do post (contador do blog: Vitrine, destaques, "Continue lendo")
     recordPostView(post);
-    // Chegou por link compartilhado (utm_medium=share): conta para o canal
+    // Chegou por link compartilhado (utm_medium=social/email do Padrão 1.2, ou share legado): conta para o canal
     recordShareVisit(post);
   }, [post?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -354,7 +354,7 @@ export default function Post() {
         url={`/blog/${post.slug}`}
         type="article"
         publishedAt={post.publishedAt}
-        modifiedAt={post.updatedAt}
+        modifiedAt={post.contentUpdatedAt || post.publishedAt}
       />
       <BlogPostSchema post={post} />
 

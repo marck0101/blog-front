@@ -6,15 +6,64 @@ vi.mock("./analytics", () => ({ trackEvent: vi.fn() }));
 import PostsService from "../services/posts.service";
 import { trackEvent } from "./analytics";
 import { SITE_URL } from "../seo/site";
-import { SHARE_CHANNELS, networkUrl, recordShare, recordShareVisit, shareUrl } from "./share";
+import { SHARE_CHANNELS, networkUrl, recordShare, recordShareVisit, shareUrl, shareVisitChannel, utmSlug } from "./share";
 
-describe("shareUrl", () => {
-  it("monta o link do post com UTM de compartilhamento", () => {
-    const url = new URL(shareUrl("meu-post", "whatsapp"));
+describe("shareUrl (Padrão de UTM 1.2)", () => {
+  const parse = (slug, channel, position) => {
+    const url = new URL(shareUrl(slug, channel, position));
+    return { url, p: Object.fromEntries(url.searchParams) };
+  };
+
+  it.each(["whatsapp", "linkedin", "x", "facebook", "telegram"])("%s: source=rede, medium=social", (channel) => {
+    const { url, p } = parse("meu-post", channel, "topo");
     expect(`${url.origin}${url.pathname}`).toBe(`${SITE_URL}/blog/meu-post`);
-    expect(url.searchParams.get("utm_source")).toBe("whatsapp");
-    expect(url.searchParams.get("utm_medium")).toBe("share");
-    expect(url.searchParams.get("utm_campaign")).toBe("post-meu-post");
+    expect(p).toEqual({ utm_source: channel, utm_medium: "social", utm_campaign: "post-meu-post", utm_content: "topo" });
+  });
+  it("e-mail: source=email, medium=email", () => {
+    const { p } = parse("meu-post", "email", "fim");
+    expect(p).toMatchObject({ utm_source: "email", utm_medium: "email", utm_content: "fim" });
+  });
+  it("copiar link: source=copiar-link, medium=social", () => {
+    const { p } = parse("meu-post", "copy", "topo");
+    expect(p).toMatchObject({ utm_source: "copiar-link", utm_medium: "social" });
+  });
+  it("menu do celular: source=nativo", () => {
+    expect(parse("meu-post", "native", "fim").p).toMatchObject({ utm_source: "nativo", utm_medium: "social" });
+  });
+  it("topo e fim; posição inválida ou ausente cai em topo", () => {
+    expect(parse("s", "x", "topo").p.utm_content).toBe("topo");
+    expect(parse("s", "x", "fim").p.utm_content).toBe("fim");
+    expect(parse("s", "x", "rodape").p.utm_content).toBe("topo");
+    expect(parse("s", "x").p.utm_content).toBe("topo");
+  });
+  it("campaign sem acento e em minúsculas", () => {
+    expect(parse("Guia-de-Otimização", "x").p.utm_campaign).toBe("post-guia-de-otimizacao");
+  });
+  it("nunca usa o medium antigo share", () => {
+    for (const c of Object.keys(SHARE_CHANNELS)) expect(shareUrl("s", c)).not.toContain("utm_medium=share");
+  });
+});
+
+describe("utmSlug", () => {
+  it("remove acento, minúsculas e hífens", () => {
+    expect(utmSlug("Conversão & Atribuição!")).toBe("conversao-atribuicao");
+  });
+});
+
+describe("shareVisitChannel", () => {
+  it("lê links novos (social, email, copiar-link, nativo)", () => {
+    expect(shareVisitChannel("p", "?utm_source=linkedin&utm_medium=social&utm_campaign=post-p&utm_content=fim")).toBe("linkedin");
+    expect(shareVisitChannel("p", "?utm_source=email&utm_medium=email&utm_campaign=post-p")).toBe("email");
+    expect(shareVisitChannel("p", "?utm_source=copiar-link&utm_medium=social&utm_campaign=post-p")).toBe("copy");
+    expect(shareVisitChannel("p", "?utm_source=nativo&utm_medium=social&utm_campaign=post-p")).toBe("native");
+  });
+  it("mantém compatibilidade com utm_medium=share (links antigos)", () => {
+    expect(shareVisitChannel("p", "?utm_source=whatsapp&utm_medium=share&utm_campaign=post-p")).toBe("whatsapp");
+    expect(shareVisitChannel("p", "?utm_source=copy&utm_medium=share")).toBe("copy");
+  });
+  it("não confunde social de outra campanha com compartilhamento", () => {
+    expect(shareVisitChannel("p", "?utm_source=linkedin&utm_medium=social&utm_campaign=outra")).toBeNull();
+    expect(shareVisitChannel("p", "?utm_source=email&utm_medium=social&utm_campaign=post-p")).toBeNull();
   });
 });
 
@@ -75,6 +124,12 @@ describe("recordShareVisit", () => {
   afterEach(() => at(""));
 
   it("chegou por link compartilhado: conta a visita com o canal", () => {
+    at("?utm_source=WhatsApp&utm_medium=social&utm_campaign=post-meu-post&utm_content=topo");
+    recordShareVisit(post);
+    expect(PostsService.engage).toHaveBeenCalledWith("p1", "share_visit", "whatsapp");
+  });
+
+  it("link antigo (utm_medium=share) ainda conta", () => {
     at("?utm_source=WhatsApp&utm_medium=share");
     recordShareVisit(post);
     expect(PostsService.engage).toHaveBeenCalledWith("p1", "share_visit", "whatsapp");
