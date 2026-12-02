@@ -334,3 +334,103 @@ html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Enquete anônima do post (div[data-poll], montada por components/Poll/PostPolls).
+   Altura reservada só com JavaScript (classe "js", public/theme-init.js): sem JS o
+   marcador vazio não ocupa espaço e o post não mostra nada. Reservar evita que o
+   resultado empurre o texto (CLS 0). */
+.post-content div[data-poll] {
+  margin: 2rem 0;
+}
+.js .post-content div[data-poll] {
+  min-height: 11rem;
+}
+.post-content div[data-poll][data-poll-state="off"] {
+  display: none;
+}
+.poll-box {
+  min-height: 11rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(var(--g-300, 209 213 219));
+  border-radius: 0.75rem;
+  background: rgb(var(--g-50, 249 250 251));
+}
+.dark .poll-box {
+  border-color: rgb(var(--g-700, 55 65 81));
+  background: rgb(var(--g-900, 17 24 39));
+}
+.poll-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.poll-question {
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.poll-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.poll-option {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(var(--b-600, 37 99 235));
+  border-radius: 0.5rem;
+  background: transparent;
+  color: rgb(var(--b-700, 29 78 216));
+  font-weight: 500;
+  cursor: pointer;
+}
+.poll-option:hover:not(:disabled) {
+  background: rgb(var(--b-600, 37 99 235));
+  color: #fff;
+}
+.poll-option:focus-visible {
+  outline: 2px solid rgb(var(--b-600, 37 99 235));
+  outline-offset: 2px;
+}
+.poll-option:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.dark .poll-option {
+  border-color: rgb(var(--b-400, 96 165 250));
+  color: rgb(var(--b-300, 147 197 253));
+}
+.poll-result {
+  margin-top: 1rem;
+  font-weight: 500;
+}
+.poll-error {
+  margin-top: 0.75rem;
+  color: rgb(185 28 28);
+  font-size: 0.875rem;
+}
+.dark .poll-error {
+  color: rgb(252 165 165);
+}
+.poll-note {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: rgb(var(--g-600, 75 85 99));
+}
+.dark .poll-note {
+  color: rgb(var(--g-400, 156 163 175));
+}
+/* Bloco da enquete no editor do admin (TipTap): só mostra a chave */
+.tiptap div[data-poll] {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 2px dashed rgb(var(--b-600, 37 99 235));
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+.tiptap div[data-poll]::before {
+  content: "Enquete: " attr(data-poll);
+}
