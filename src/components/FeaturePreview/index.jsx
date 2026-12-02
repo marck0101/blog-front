@@ -34,10 +34,10 @@ function MiniPage({ children, top, bottom }) {
 function Skins({ on }) {
   const styles = [
     {
-      label: "Atual",
-      page: "bg-[#ffffff] border-gray-200",
-      mast: <span className="text-[10px] font-bold text-gray-900">marck0101</span>,
-      line: "bg-gray-300",
+      label: "Relatório",
+      page: "bg-[#F4F1EA] border-[#D8D2C4]",
+      mast: <span className="text-[10px] font-bold text-[#1C2733]">marck0101</span>,
+      line: "bg-[#D9542B]/60",
       always: true,
     },
     {
