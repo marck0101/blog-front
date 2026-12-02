@@ -32,6 +32,19 @@ describe("imagem de compartilhamento do post (capa automática)", () => {
   });
 });
 
+describe("dateModified do JSON-LD: só mudança de conteúdo", () => {
+  const modified = (post) => postSchema(post)["@graph"].find((n) => n["@type"] === "BlogPosting").dateModified;
+  const base = { slug: "meu-post", title: "Meu post", publishedAt: "2026-11-13T12:00:00Z", updatedAt: "2026-11-26T12:00:00Z" };
+
+  it("usa contentUpdatedAt quando existe", () => {
+    expect(modified({ ...base, contentUpdatedAt: "2026-11-20T12:00:00Z" })).toBe("2026-11-20T12:00:00Z");
+  });
+
+  it("sem contentUpdatedAt cai em publishedAt, nunca em updatedAt", () => {
+    expect(modified(base)).toBe(base.publishedAt);
+  });
+});
+
 describe("autoCoverUrl", () => {
   it("acrescenta tema e versão; sem slug devolve vazio", async () => {
     const { autoCoverUrl } = await import("./site");

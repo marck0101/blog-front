@@ -393,7 +393,7 @@ export function postSchema(post) {
           ]
         : [postImage(post)],
       datePublished: post.publishedAt,
-      dateModified: post.updatedAt || post.publishedAt,
+      dateModified: post.contentUpdatedAt || post.publishedAt,
       inLanguage: "pt-BR",
       articleSection: post.category,
       mainEntityOfPage: url,
