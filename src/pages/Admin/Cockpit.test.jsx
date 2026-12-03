@@ -1,10 +1,12 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../components/SEO", () => ({ default: () => null }));
-vi.mock("../../services/cockpit.service", () => ({ default: { getHoje: vi.fn() } }));
+const toast = vi.fn();
+vi.mock("../../hooks/useToast", () => ({ useToast: () => toast }));
+vi.mock("../../services/cockpit.service", () => ({ default: { getHoje: vi.fn(), saveMeta: vi.fn() } }));
 
 import CockpitService from "../../services/cockpit.service";
 import Cockpit from "./Cockpit";
@@ -153,5 +155,67 @@ describe("Cockpit: página Hoje", () => {
     CockpitService.getHoje.mockRejectedValue({ response: { data: { error: "Sessão inválida" } } });
     render(<MemoryRouter initialEntries={["/admin/cockpit"]}><Cockpit /></MemoryRouter>);
     await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
+  });
+});
+
+describe("Cockpit Hoje: editar a meta mensal", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  const openEditor = async () => {
+    await renderPage(hoje());
+    const tile = within(screen.getByLabelText("Receita do mês"));
+    fireEvent.click(tile.getByRole("button", { name: "Editar meta" }));
+    return tile;
+  };
+
+  it("pede confirmação com antes → depois, salva e recarrega", async () => {
+    CockpitService.saveMeta.mockResolvedValue(20000);
+    const tile = await openEditor();
+    fireEvent.change(tile.getByLabelText("Meta mensal (R$)"), { target: { value: "20.000" } });
+    fireEvent.click(tile.getByRole("button", { name: "Salvar" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    expect(dialog.getByText("Mudar a meta mensal?")).toBeTruthy();
+    expect(dialog.getByText(/15\.000/)).toBeTruthy();
+    expect(dialog.getByText(/20\.000/)).toBeTruthy();
+    expect(CockpitService.saveMeta).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole("button", { name: "Salvar meta" }));
+    await waitFor(() => expect(CockpitService.saveMeta).toHaveBeenCalledWith(20000));
+    await waitFor(() => expect(CockpitService.getHoje).toHaveBeenCalledTimes(2));
+    expect(toast).toHaveBeenCalledWith("Meta mensal salva", "success");
+  });
+
+  it("cancelar a confirmação não salva", async () => {
+    const tile = await openEditor();
+    fireEvent.change(tile.getByLabelText("Meta mensal (R$)"), { target: { value: "18000" } });
+    fireEvent.click(tile.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(CockpitService.saveMeta).not.toHaveBeenCalled();
+  });
+
+  it("valor inválido ou igual ao atual avisa e não abre a confirmação", async () => {
+    const tile = await openEditor();
+    const input = tile.getByLabelText("Meta mensal (R$)");
+    fireEvent.change(input, { target: { value: "dez mil" } });
+    fireEvent.click(tile.getByRole("button", { name: "Salvar" }));
+    expect(tile.getByRole("alert").textContent).toMatch(/Use só números/);
+    fireEvent.change(input, { target: { value: "15000" } });
+    fireEvent.click(tile.getByRole("button", { name: "Salvar" }));
+    expect(tile.getByRole("alert").textContent).toMatch(/igual à meta atual/);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("erro da API vira aviso e mantém o formulário aberto", async () => {
+    CockpitService.saveMeta.mockRejectedValue(new Error("falhou"));
+    const tile = await openEditor();
+    fireEvent.change(tile.getByLabelText("Meta mensal (R$)"), { target: { value: "1" } });
+    fireEvent.click(tile.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Salvar meta" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.any(String), "error"));
+    expect(tile.getByLabelText("Meta mensal (R$)")).toBeTruthy();
+    expect(CockpitService.getHoje).toHaveBeenCalledTimes(1);
   });
 });

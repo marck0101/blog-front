@@ -127,3 +127,79 @@ export const dayMonth = (key) => (key ? `${key.slice(8, 10)}/${key.slice(5, 7)}`
 
 /** Valor do placar: reais para receita, número para o resto */
 export const placarValue = (value, unit) => (unit === "brl" ? brl(value) : num(value));
+
+// ===== Configurar (meta mensal e agenda das rotinas) =====
+
+// Unidades do formulário de agenda, da maior para a menor
+export const TIME_UNITS = [
+  { key: "d", label: "dias", sec: 86400 },
+  { key: "h", label: "horas", sec: 3600 },
+  { key: "min", label: "minutos", sec: 60 },
+];
+
+// Limites da API (cockpit.schemas.js): esperado de 1 min a 31 dias; folga de 0 a 31 dias
+export const EXPECTED_MIN_SEC = 60;
+export const EVERY_MAX_SEC = 31 * 86400;
+export const META_MAX = 100000000;
+
+/** 86400 -> { value: "1", unit: "d" }; 5400 -> { value: "90", unit: "min" }; 0 -> { value: "0", unit: "min" } */
+export function secToParts(sec) {
+  const s = Number.isFinite(sec) && sec > 0 ? Math.round(sec) : 0;
+  if (s === 0) return { value: "0", unit: "min" };
+  const unit = TIME_UNITS.find((u) => s % u.sec === 0) || TIME_UNITS[TIME_UNITS.length - 1];
+  return { value: String(Math.round(s / unit.sec)), unit: unit.key };
+}
+
+/** { value: "1,5", unit: "h" } -> 5400; texto vazio ou inválido -> NaN */
+export function partsToSec({ value, unit }) {
+  const text = String(value ?? "").trim().replace(",", ".");
+  const u = TIME_UNITS.find((x) => x.key === unit);
+  if (!text || !u || !/^\d+(\.\d+)?$/.test(text)) return NaN;
+  return Math.round(Number(text) * u.sec);
+}
+
+/** "15.000", "15000,50", "R$ 20.000" -> número; vazio ou inválido -> NaN */
+export function parseBrl(text) {
+  const t = String(text ?? "").replace(/R\$\s?/i, "").trim().replace(/\./g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
+  return Number(t);
+}
+
+/**
+ * Agenda digitada -> { body, errors }. body só leva o que mudou em relação à rotina
+ * (vazio = nada a salvar); errors por campo, em texto para o usuário.
+ */
+export function jobChanges(job, form) {
+  const errors = {};
+  const label = String(form.label ?? "").trim();
+  if (!label) errors.label = "Dê um nome à rotina.";
+  else if (label.length > 80) errors.label = "Use até 80 caracteres.";
+
+  const every = partsToSec(form.every);
+  if (!Number.isFinite(every)) errors.every = "Use só números.";
+  else if (every < EXPECTED_MIN_SEC || every > EVERY_MAX_SEC) errors.every = "Entre 1 minuto e 31 dias.";
+
+  const grace = partsToSec(form.grace);
+  if (!Number.isFinite(grace)) errors.grace = "Use só números.";
+  else if (grace > EVERY_MAX_SEC) errors.grace = "Até 31 dias.";
+
+  const body = {};
+  if (!Object.keys(errors).length) {
+    if (label !== job.label) body.label = label;
+    if (every !== job.expectedEverySec) body.expectedEverySec = every;
+    if (grace !== (job.graceSec || 0)) body.graceSec = grace;
+  }
+  return { body, errors };
+}
+
+/** Linhas "antes → depois" da confirmação de agenda */
+export function jobChangeLines(job, body) {
+  const lines = [];
+  if ("label" in body) lines.push({ field: "Nome", before: job.label, after: body.label });
+  if ("expectedEverySec" in body) lines.push({ field: "Esperado a cada", before: everyLabel(job.expectedEverySec), after: everyLabel(body.expectedEverySec) });
+  if ("graceSec" in body) lines.push({ field: "Folga", before: graceLabel(job.graceSec || 0), after: graceLabel(body.graceSec) });
+  return lines;
+}
+
+/** Folga: 0 vira "sem folga" (everyLabel daria "—") */
+export const graceLabel = (sec) => (sec > 0 ? everyLabel(sec) : "sem folga");

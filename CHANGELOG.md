@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 03/12/2026 · Cockpit: editar a meta mensal e a agenda das rotinas pelo painel
+
+- **Hoje:** "Editar meta" no tile Receita do mês. Aceita 15000, 15.000 ou R$ 15.000,00, pede "Tem certeza?" com o antes → depois e recarrega o ritmo da receita (`PUT /api/cockpit/meta`, que já existia).
+- **Automações:** "Editar agenda" em cada rotina: nome, "esperado a cada" e folga em minutos, horas ou dias. Os limites são os da API (de 1 minuto a 31 dias); só o que mudou vai para `PUT /api/cockpit/jobs/:job`, depois da confirmação.
+- A folga 0 aparece como "sem folga". Antes aparecia "1 min", que não era o que a API usa.
+- Não precisa de deploy do backend.
+
 ## 03/12/2026 · Redirecionador /r e blog satélite
 
 - **`/r/:token`** vai para o redirecionador do backend (`api.blog.marck0101.com.br/r/:token`) com `X-Robots-Tag: noindex, nofollow` (PR #70; par: blog-backend #85).

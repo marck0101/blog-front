@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Activity, BookOpen, CircleAlert, Gauge, Handshake, Users, Wallet } from "lucide-react";
 import Header from "../../components/Header";
 import SEO from "../../components/SEO";
 import CockpitNav from "../../components/CockpitNav";
 import { Loading, Skeleton } from "../../components/Skeleton";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import CockpitChanges from "../../components/CockpitChanges";
+import { useToast } from "../../hooks/useToast";
 import CockpitService from "../../services/cockpit.service";
 import { errorText } from "../../utils/apiError";
-import { JOB_STATUS, PACING_STATUS, brl, everyLabel, historyLink, isStale, jobLabel, jobsSummary, num, sourceLine, timeAgo } from "../../utils/cockpit";
+import { META_MAX, PACING_STATUS, brl, everyLabel, historyLink, isStale, jobLabel, jobsSummary, num, parseBrl, sourceLine, timeAgo } from "../../utils/cockpit";
 
 // Status sempre com texto e símbolo; a cor só reforça
 const TONE = {
@@ -56,7 +60,97 @@ function Status({ kind, map }) {
 const Big = ({ children }) => <p className="text-3xl font-bold text-gray-900 dark:text-gray-100 tabular-nums">{children}</p>;
 const NoData = ({ children = "Sem dados" }) => <p className="text-sm text-gray-500 dark:text-gray-400">{children}</p>;
 
-function Receita({ data }) {
+// Editar a meta mensal: formulário no próprio tile, "Tem certeza?" com o antes → depois
+function MetaEditor({ meta, onSaved }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [next, setNext] = useState(null); // valor aguardando confirmação
+  const [saving, setSaving] = useState(false);
+
+  const start = () => {
+    setText(String(meta ?? ""));
+    setError("");
+    setOpen(true);
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const v = parseBrl(text);
+    if (!Number.isFinite(v)) return setError("Use só números, como 15000 ou 15.000.");
+    if (v > META_MAX) return setError(`Até ${brl(META_MAX)}.`);
+    if (v === meta) return setError("É igual à meta atual.");
+    setError("");
+    setNext(v);
+  };
+
+  const confirm = async () => {
+    const v = next;
+    setNext(null);
+    setSaving(true);
+    try {
+      await CockpitService.saveMeta(v);
+      toast("Meta mensal salva", "success");
+      setOpen(false);
+      onSaved();
+    } catch (err) {
+      toast(errorText(err) || "Erro ao salvar a meta", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button type="button" onClick={start} aria-expanded="false" className="text-sm text-blue-700 dark:text-blue-300 hover:underline self-start">
+        Editar meta
+      </button>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} aria-label="Meta mensal" className="space-y-2" noValidate>
+      <label htmlFor="meta-mensal" className="block text-sm font-medium">Meta mensal (R$)</label>
+      <input
+        id="meta-mensal"
+        inputMode="decimal"
+        className="input w-40 tabular-nums"
+        value={text}
+        autoFocus
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "meta-mensal-erro" : undefined}
+        onChange={(e) => setText(e.target.value)}
+      />
+      {error && <p id="meta-mensal-erro" role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      <div className="flex gap-2">
+        <button type="submit" disabled={saving} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-50">
+          {saving ? "Salvando..." : "Salvar"}
+        </button>
+        <button type="button" disabled={saving} onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 text-sm">
+          Cancelar
+        </button>
+      </div>
+      {/* Portal: o tile desatualizado tem filtro (grayscale), que prenderia o diálogo dentro dele */}
+      {createPortal(
+      <ConfirmDialog
+        open={next !== null}
+        type="info"
+        title="Mudar a meta mensal?"
+        description="Esperado até hoje, % do esperado e a situação da receita passam a usar a nova meta."
+        confirmText="Salvar meta"
+        onConfirm={confirm}
+        onCancel={() => setNext(null)}
+      >
+        <CockpitChanges lines={[{ field: "Meta mensal", before: brl(meta), after: brl(next) }]} />
+      </ConfirmDialog>,
+        document.body
+      )}
+    </form>
+  );
+}
+
+function Receita({ data, onMetaSaved }) {
   const has = data.status !== "sem_dados";
   return (
     <Tile title="Receita do mês" icon={Wallet} tile={data}>
@@ -72,6 +166,7 @@ function Receita({ data }) {
         <dt className="text-gray-500 dark:text-gray-400">Projeção do mês</dt>
         <dd className="text-right tabular-nums">{brl(data.projection)}</dd>
       </dl>
+      <MetaEditor meta={data.meta} onSaved={onMetaSaved} />
     </Tile>
   );
 }
@@ -174,11 +269,17 @@ export default function Cockpit() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
+  const load = useCallback(
+    () =>
+      CockpitService.getHoje()
+        .then(setData)
+        .catch((err) => setError(errorText(err) || "Não foi possível carregar o Cockpit")),
+    []
+  );
+
   useEffect(() => {
-    CockpitService.getHoje()
-      .then(setData)
-      .catch((err) => setError(errorText(err) || "Não foi possível carregar o Cockpit"));
-  }, []);
+    load();
+  }, [load]);
 
   return (
     <>
@@ -203,7 +304,7 @@ export default function Cockpit() {
 
         {data && (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <Receita data={data.receita} />
+            <Receita data={data.receita} onMetaSaved={load} />
             <Prospeccao data={data.prospeccao} />
             <Acoes data={data.acoes} />
             <Leituras data={data.leituras} />
