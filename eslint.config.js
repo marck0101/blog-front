@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'test-results', 'playwright-report']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -34,5 +34,11 @@ export default defineConfig([
     // Vercel Serverless Functions
     files: ['api/**/*.js'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Ponta a ponta (Playwright): roda no Node, fora do app
+    files: ['e2e/**/*.{js,mjs}', 'playwright.config.js'],
+    languageOptions: { globals: globals.node },
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
 ])
