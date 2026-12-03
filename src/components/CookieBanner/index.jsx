@@ -38,7 +38,7 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Aviso de cookies"
-      className="fixed bottom-0 left-0 right-0 z-[9999] bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shadow-2xl"
+      className="fixed bottom-0 left-0 right-0 z-9999 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shadow-2xl"
     >
       <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <p className="flex-1 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">

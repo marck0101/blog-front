@@ -10,7 +10,7 @@
  */
 
 // as="span" dentro de <p>/<h2> (onde <div> não é HTML válido); passe "block" ou "inline-block" no className
-export function Skeleton({ className = "", rounded = "rounded", style, as: Tag = "div" }) {
+export function Skeleton({ className = "", rounded = "rounded-sm", style, as: Tag = "div" }) {
   return (
     <Tag
       aria-hidden="true"

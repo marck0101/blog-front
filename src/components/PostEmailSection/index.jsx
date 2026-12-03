@@ -22,7 +22,7 @@ function EmailPreview({ subject, preheader, title, teaser, coverUrl }) {
       <div className="bg-[#111827] px-5 py-3 text-white font-bold">marck0101</div>
       <div className="bg-white text-gray-900 px-5 py-5 space-y-3 text-sm">
         <p>Olá, Nome!</p>
-        {coverUrl && <img src={coverUrl} alt="" className="w-full rounded" />}
+        {coverUrl && <img src={coverUrl} alt="" className="w-full rounded-sm" />}
         <h3 className="text-lg font-bold">{title || "Título do post"}</h3>
         {paragraphs.length > 0 ? (
           paragraphs.map((p, i) => (

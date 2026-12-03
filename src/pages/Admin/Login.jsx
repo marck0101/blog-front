@@ -221,7 +221,7 @@ export default function Login() {
     navigate("/admin", { replace: true });
   };
 
-  const card = "w-full max-w-sm rounded-2xl border bg-white dark:bg-gray-900 p-6 shadow-sm space-y-5";
+  const card = "w-full max-w-sm rounded-2xl border bg-white dark:bg-gray-900 p-6 shadow-xs space-y-5";
   const primaryBtn = "w-full px-4 py-2.5 rounded-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 font-medium disabled:opacity-50";
 
   return (

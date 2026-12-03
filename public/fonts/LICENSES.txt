@@ -1,0 +1,2 @@
+Fraunces (Undercase Type), IBM Plex Sans e IBM Plex Mono (IBM): SIL Open Font License 1.1. Subconjunto latin, via Fontsource.
+fraunces-600: eixo wght congelado em 600; plex-*: sem hinting (fontTools, P-20261201-08 item 2).
