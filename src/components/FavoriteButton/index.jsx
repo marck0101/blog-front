@@ -25,7 +25,7 @@ export default function FavoriteButton({ post, variant = "button", location = "p
         aria-pressed={saved}
         aria-label={label}
         title={label}
-        className={`inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 dark:bg-gray-900/90 shadow-sm border border-gray-200 dark:border-gray-700 transition hover:scale-105 ${
+        className={`inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 dark:bg-gray-900/90 shadow-xs border border-gray-200 dark:border-gray-700 transition hover:scale-105 ${
           saved ? "text-red-500" : "text-gray-600 dark:text-gray-300 hover:text-red-500"
         } ${className}`}
       >

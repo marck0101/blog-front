@@ -62,7 +62,7 @@ function TagsInput({ value, onChange }) {
         <input
           id="tagInput"
           name="tagInput"
-          className="flex-1 min-w-[10rem] bg-transparent text-sm outline-none py-1 dark:text-gray-100"
+          className="flex-1 min-w-40 bg-transparent text-sm outline-hidden py-1 dark:text-gray-100"
           placeholder={full ? "Limite de tags atingido" : "Ex.: core web vitals, ga4 (Enter ou vírgula)"}
           value={draft}
           disabled={full}
@@ -151,13 +151,13 @@ function RelatedPicker({ value, onChange, postId }) {
               <span className="text-xs text-gray-400 tabular-nums">{i + 1}.</span>
               <span className="flex-1 min-w-0 truncate dark:text-gray-100">{p.title || "Post sem título"}</span>
               {p.status && <PostStatusBadge post={p} showDate={false} />}
-              <button type="button" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+              <button type="button" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)} className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                 <ArrowUp size={14} />
               </button>
-              <button type="button" aria-label="Descer" disabled={i === value.length - 1} onClick={() => move(i, 1)} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+              <button type="button" aria-label="Descer" disabled={i === value.length - 1} onClick={() => move(i, 1)} className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                 <ArrowDown size={14} />
               </button>
-              <button type="button" aria-label={`Remover ${p.title}`} onClick={() => onChange(value.filter((x) => x._id !== p._id))} className="p-1 rounded text-gray-500 hover:text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800">
+              <button type="button" aria-label={`Remover ${p.title}`} onClick={() => onChange(value.filter((x) => x._id !== p._id))} className="p-1 rounded-sm text-gray-500 hover:text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800">
                 <X size={14} />
               </button>
             </li>
@@ -170,7 +170,7 @@ function RelatedPicker({ value, onChange, postId }) {
         <input
           id="relatedSearch"
           name="relatedSearch"
-          className="input !pl-9"
+          className="input pl-9!"
           placeholder={full ? "Limite de leituras sugeridas atingido" : "Buscar post para sugerir no fim deste..."}
           value={term}
           disabled={full}

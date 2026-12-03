@@ -31,7 +31,7 @@ export default function ReadingProgress({ targetRef, watch }) {
   }, [targetRef, watch]);
 
   return (
-    <div aria-hidden="true" className="skin-progress fixed top-0 inset-x-0 z-[60] h-1 pointer-events-none">
+    <div aria-hidden="true" className="skin-progress fixed top-0 inset-x-0 z-60 h-1 pointer-events-none">
       <div
         ref={barRef}
         className="skin-progress-bar h-full origin-left bg-blue-600 dark:bg-blue-400"

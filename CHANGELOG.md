@@ -1,6 +1,101 @@
 # Changelog
 
 Formato livre, mais recente primeiro.
+
+## 03/12/2026 · TEST-08 · Teste de ponta a ponta do agendamento
+
+- `npm run test:e2e` (Playwright, local e opcional): login → criar e agendar no editor → a data chega → rotina diária → post no ar → aviso pendente no Dashboard e em Envios, contra o backend real com MongoDB em memória (`e2e/servidor.mjs`). Instruções no README.
+
+## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
+
+- Botão "Atualizar agora" na página Desempenho: roda na hora a coleta do GA4 e do Search Console (`POST /api/dashboard/performance/refresh`, par no blog-backend) e recarrega as seções. Mensagens para Google não configurado (409), limite de 3 por hora (429, com os minutos que faltam) e falha parcial. Testes em `Performance.test.jsx`.
+
+## 02/12/2026 · P-28 · Personalizador de leitura (skins)
+
+- **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
+
+## 02/12/2026 · Relatório de campo padrão, UTM 1.2, sitemaps, entidade única e dependências
+
+- Relatório de campo vira o visual padrão do blog (`atual` passa a ser o Relatório; Jornal e Terminal continuam) (PR #54).
+- Botões de compartilhar usam o Padrão de UTM 1.2: `utm_medium=social` (e-mail: `email`), `utm_content=topo|fim`; links antigos com `share` continuam contando (PR #53).
+- Rewrites dos sitemaps filhos e `dateModified` pela data de conteúdo (`contentUpdatedAt`) (PR #55; par: backend #64).
+- Entidade única do negócio (`#negocio`, `ProfessionalService`) no JSON-LD (PR #57). `PERFIL_EMPRESA_URL` segue vazio.
+- Dependências: `lucide-react` 1.82.0 com ícones de marca próprios (PR #62); Tailwind CSS 3.4 para 4.3 (PR #63); grupo "menores" e `jsdom` 31. Teste instável do `useExperiment` corrigido (PR #64).
+
+## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+
+- Rodapé com a coluna "Temas" e o link "Pré-diagnóstico gratuito do seu site"; o prerender da home e de `/sobre` linka o pré-diagnóstico e os temas (PR #56).
+
+## 29/11/2026 · P-30 · Modo tutorial do painel (opcional)
+
+- A visão nova do admin (P-27 A) virou o **Modo tutorial do painel**, recurso em Recursos do blog (`/admin/recursos`), global e **desligado por padrão**. Desligado, o painel fica como antes: menu em 3 grupos com os nomes antigos (`ADMIN_MENU_CLASSICO` em `config/adminPages.js`), sem descrições, sem o botão "?", sem o link "Comece aqui" e sem os textos de apoio em Posts, Lixeira e Assinantes. Ligado, vale a visão nova.
+- Um só ponto de leitura: `useAdminTutorial()` em `utils/features.js` (só `true` explícito liga). O `Header` busca o estado ao montar; ao confirmar na tela Recursos o menu muda na hora, sem esperar o cache de 1 minuto da API.
+- Rotas inalteradas; `/admin/comece-aqui` abre pelo endereço nos dois modos.
+- **Deploy: backend antes do front** (a chave `adminTutorial` precisa existir no backend para o `PATCH` ser aceito).
+- Testes: menu nos dois estados, `PageHelp`, textos de apoio (`ModoTutorial.test.jsx`), toggle em Recursos e padrão desligado.
+
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
+
+- Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.
+- Voto: botões num grupo (`fieldset`/`legend`), resultado em `aria-live="polite"`, texto "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Depois do voto: "Você está entre os X% que responderam ‘opção’" (com 20 votos ou mais) ou "Obrigado! O resultado aparece quando houver mais votos." O navegador guarda só a opção escolhida em `localStorage` (`poll:<chave>`), e quem já votou vê o resultado direto. Evento `poll_vote` (`poll_id`, `opcao`) só para quem aceitou os cookies.
+- Sem JavaScript: o post não mostra nada no lugar da enquete (o marcador vazio não ocupa espaço). Decisão registrada: a pergunta não entra no prerender.
+- Recurso novo "Enquetes" em Liga/desliga do blog (`polls`, padrão ligado).
+- Admin: página `/admin/enquetes` (grupo Audiência): cria, edita, liga/desliga e exclui, com total e % por opção, e botão para copiar o código do post.
+- Editor do post: botão "Inserir enquete" (nó TipTap `pollBlock`). Sem ele, o TipTap apagaria o `div` ao salvar um post com enquete.
+- **Depende do backend (`feat/lab-enquete`, vai antes).** Testes: componente, página do admin, serviço e nó do editor.
+
+## 29/11/2026 · P-28 · Leitura em caminhos (piloto do laboratório)
+
+- Posts com bloco de escolha (`[data-path-choice]`) mostram um caminho por vez: `src/utils/pathReading.js`, import dinâmico só nesses posts (cerca de 1 KB gzip). Esconde os trechos com `hidden`, move o foco para o título do trecho, usa a âncora do endereço (o botão voltar funciona) e traz "Mostrar todos os caminhos". Sem JS, no prerender e com o recurso desligado, o post é um texto normal.
+- Eventos `path_choice` (`path_id`, `choice`, `step`) e `path_end` (`path_id`, `ending`, `steps`).
+- Recurso "Leitura em caminhos" (`paths`) em Recursos, ligado por padrão. **O backend (`feat/lab-caminhos`) vai antes.**
+- Editor: `RichTextEditor/pathExtensions.js` mantém `<section>`, `<div data-path-choice>`, `data-path-*` e `id` de títulos ao salvar no painel.
+- `headings.js`: título com o mesmo texto de um id de seção ganha `-2`, para não repetir id.
+- Marcação documentada em `docs/laboratorio/02-leitura-em-caminhos.md`. Testes: `pathReading.test.jsx` (11), `pathExtensions.test.js` (4), prerender (1).
+
+## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
+
+- **WhatsApp corrigido:** o número estava com dígitos trocados (`5555963370494`); o certo é `5555996337049`, ou (55) 99633-7049. Agora vem de uma fonte única, `src/config/contato.js`, usada pelo pré-diagnóstico (React e prerender) e pelo rodapé. O teste `src/config/contato.test.js` trava o número e falha se o errado voltar em `src/`, `api/`, `public/` ou `index.html`.
+- **Pré-diagnóstico:** sai da tela o campo "Referência que vai no fim da mensagem". A origem continua indo sozinha, na última linha do WhatsApp e do e-mail, em texto simples: "(vim pelo blog)" ou "(vim pelo blog: como aparecer no google)". O evento `pre_diagnostico_cta` no GA4 continua com `origin_path`. Saem `cleanRef` e `refLine`, e entra `originNote`.
+- O Placar do Cockpit passa a descrever o formato novo da linha.
+
+## 29/11/2026 · P-27 A · Admin organizado: 4 grupos, ajuda e Comece aqui
+
+- Menu do admin em 4 grupos: Conteúdo (Posts, Calendário, Séries, Mapa de links, Destaques da home, Lixeira), Audiência (Assinantes, Listas de envio, E-mails, Comentários, Sugestões), Resultados (Hoje, Visão do blog, Métricas) e Operação (Liga/desliga, Segurança, Auditoria). Cada item ganha uma linha de descrição (também no `title`). Rotas inalteradas.
+- Rótulos novos: "Séries (Seasons)", "Mapa de links", "Destaques da home", "Listas de envio", "E-mails", "Hoje (Cockpit)", "Visão do blog", "Liga/desliga do blog".
+- Botão "?" ao lado do título das telas (`components/Admin/PageHelp`): "Para que serve" e "Quando usar", acessível (`aria-expanded`/`aria-controls`). Textos do menu, da ajuda e do "Comece aqui" em `config/adminPages.js`, fonte única.
+- Nova tela `/admin/comece-aqui` (privada, noindex), primeiro item do menu: mapa do painel e o caminho de um post, do rascunho ao acompanhamento.
+- Posts, Lixeira e Assinantes ganham uma linha de apoio sob o título.
+- Pendente: o "?" em Hoje (`Cockpit.jsx`) e em Métricas (`Metrics.jsx`), que estavam em outras branches.
+
+
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- Rotina que nunca mandou sinal (`neverRan`) deixa de aparecer como "Atrasada" em Hoje e "Nunca rodou" em Automações: as duas telas usam o mesmo rótulo (`jobLabel`, `utils/cockpit.js`), "Não conectada", em tom neutro, com a nota "Ainda não mandou nenhum sinal. Ligar esta rotina é o item C1.". "Atrasada" fica só para quem já deu sinal e parou; "Falhou", "Rodando" e "OK" não mudam.
+- Cada rotina mostra "último sinal: há X" (ou "nunca"), "esperado a cada: 15 min / 1 h / 24 h" (`expectedEverySec`, que a API já devolve em Hoje e em Automações) e o link "ver histórico", que abre `/admin/cockpit/automacoes?job=<rotina>`; a aba destaca e foca a rotina do link.
+- O resumo do tile conta só o que está ligado: "1 de 4 conectadas · 0 com problema". Rotina não conectada não entra em "com problema".
+- Sem mudança no backend. Testes novos em `utils/cockpit.test.js`, `Cockpit.test.jsx` e `CockpitAutomacoesPlacar.test.jsx`.
+
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- Painel Métricas: as chamadas de visão geral e de engajamento têm limite de 20 s (só elas; o resto do app e os uploads seguem como antes). Se falhar ou demorar, aparece o erro em português com o botão "Tentar de novo" em vez de "Carregando métricas…" para sempre.
+- Engajamento que falha deixa de sumir em silêncio: aparece o aviso "Não foi possível carregar o engajamento dos leitores." com o mesmo botão, e a visão geral continua na tela.
+- Testes: `src/pages/Admin/Metrics.test.jsx` (erro, timeout, nova tentativa, falha só do engajamento) e `src/services/metrics.service.test.js` (timeout só nas duas chamadas). Par do backend (cache de 60 s e consultas sem carregar destinatários). **Backend antes do front.**
+
+## 29/11/2026 · P-28 · Laboratório de experiências: fichas da fase 1
+
+- Novo: `docs/laboratorio/`, com o framework de experimento e 5 fichas (skins de leitura, leitura em caminhos, mapa de leitura, enquetes anônimas e calculadoras). Cada ficha traz hipótese, métricas e eventos, como medir, custo de desempenho, riscos, critério de sucesso e esforço.
+- Recomendação para o piloto: a calculadora de custo por venda (post de 28/12) e a leitura em caminhos.
+- Sem mudança de código.
+
+## 28/11/2026 · P-18 · Links entre blog, portfólio e catálogo
+
+- Menu (desktop e celular) e rodapé ganham "Serviços" → `https://servicos.marck0101.com.br`. No desktop o link fica no dropdown "Mais" (que agora sempre existe), fora do `<nav>` de categorias, que rola e cortava o link em telas largas; teste garante que não volta a ficar dentro dele. O prerender só renderiza o logo no cabeçalho e não tem rodapé, então nada a mudar lá.
+- `/sobre` (React e prerender, mesmo `ABOUT_HTML`) linka `marck0101.com.br/portfolio`, `marck0101.com.br/about` e o catálogo.
+- Fim do post: bloco "Quer isso no seu negócio?" com todos os serviços do tema do post (`post.cluster`, mapa de `utils/clusterServices.js`, o mesmo do React e do prerender). Tema sem serviços (`seguranca-na-diretoria`) ou post sem tema: sem bloco. Substitui o link único "Serviço relacionado". Cliques seguem no evento `service_click`.
+- JSON-LD: `Person.sameAs` com portfólio, catálogo e blog (com barra final); `Person.worksFor` e novo nó `ProfessionalService` `https://servicos.marck0101.com.br/#negocio` (name, url, founder → `#person`) nos grafos do blog.
+- Sem UTM nos links internos. GA4 do blog: sem linker/cross-domain no código (fica no painel do GA4).
+
 ## 28/11/2026 · P-16 · /pre-diagnostico: título "O que isto é"
 
 - O título da seção antes de "Peça o seu" deixa de ser "O que isto não é" (o "não" junto dos ✓ "Sem custo." dava a leitura contrária). A troca vale para a página e para o HTML pré-renderizado (`api/prerender.js`). Os itens não mudam. O texto não aparece em FAQ, JSON-LD, metadados nem testes; catálogo, LP e posts não têm a frase.

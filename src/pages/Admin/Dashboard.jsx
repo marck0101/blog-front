@@ -17,6 +17,7 @@ import {
   MailWarning,
 } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import PublicationHeatmap from "../../components/PublicationHeatmap";
 import DashboardService from "../../services/dashboard.service";
@@ -194,7 +195,7 @@ export default function Dashboard() {
         <UnsentNotices notices={stats?.unsentNotices} />
 
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard <PageHelp page="dashboard" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">Visão geral do blog</p>
         </div>
 

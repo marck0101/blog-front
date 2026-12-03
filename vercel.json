@@ -42,6 +42,12 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     }
   ],
   "redirects": [
@@ -54,6 +60,9 @@
   "rewrites": [
     { "source": "/r/:token", "destination": "https://api.blog.marck0101.com.br/r/:token" },
     { "source": "/sitemap.xml", "destination": "https://api.blog.marck0101.com.br/sitemap.xml" },
+    { "source": "/sitemap-posts.xml", "destination": "https://api.blog.marck0101.com.br/sitemap-posts.xml" },
+    { "source": "/sitemap-temas.xml", "destination": "https://api.blog.marck0101.com.br/sitemap-temas.xml" },
+    { "source": "/sitemap-paginas.xml", "destination": "https://api.blog.marck0101.com.br/sitemap-paginas.xml" },
     { "source": "/rss.xml", "destination": "https://api.blog.marck0101.com.br/rss.xml" },
     { "source": "/llms.txt", "destination": "https://api.blog.marck0101.com.br/llms.txt" },
     { "source": "/llms-full.txt", "destination": "https://api.blog.marck0101.com.br/llms-full.txt" },

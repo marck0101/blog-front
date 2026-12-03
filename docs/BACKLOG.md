@@ -25,12 +25,15 @@ Ver `node-express-mongodb/docs/BACKLOG.md`. Resumo: `BLOG_FAQ` e
 `SEASONS_FAQ` (em `src/seo/site.js`) têm uma cópia na API para o
 `/llms-full.txt`; o ideal é um lugar só.
 
+**Feito em 28/11/2026 (OPS-01):** blog-front PR #37 + blog-backend PR #38; a home e `/seasons` leem o FAQ
+de `GET /api/site/faq`, com cópia de reserva e teste de contrato. Item mantido aqui só como registro.
+
 ## Média — Estilos de época: Jornal e Terminal (fase 4)
 
 **O que é:** o leitor escolhe o estilo do blog no ícone ao lado do tema:
-**Visual atual**, **Jornal / máquina de escrever** (sempre papel claro) ou
+**Relatório de campo** (padrão desde 01/12/2026, ex-"Visual atual"), **Jornal / máquina de escrever** (sempre papel claro) ou
 **Terminal BBS** (sempre escuro). Fiéis à época: com um deles ligado o botão de
-tema some e o tema escuro não vale; o tema salvo volta no visual atual
+tema some e o tema escuro não vale; o tema salvo volta no Relatório de campo
 (decisão de 13/11/2026, substitui o Jornal noturno). Post de Tecnologia
 convida para o Terminal uma vez só; aceitando, o blog todo fica no Terminal até
 ele trocar. Desenhos no canvas "Modo raiz do blog" (claude.ai, privado).
@@ -106,6 +109,7 @@ decidir. Comparar sempre pela mediana de 3 execuções.
 
 Feitos em 27/11/2026: páginas `/admin/cockpit/automacoes` e `/admin/cockpit/placar`. Pendências:
 gráfico de linha das 13 semanas (hoje é tabela, acessível) e edição da agenda esperada das rotinas.
+Atualização de 01/12/2026: sem PR nem commit novo para essas duas pendências.
 
 ## Média — Cockpit: editar meta e rotinas pelo painel
 
@@ -115,3 +119,42 @@ nem a agenda esperada de cada rotina (hoje só por chamada direta à API).
 
 **Caminho sugerido:** seção "Configurar" no próprio `/admin/cockpit`, no padrão de
 `Features.jsx` (confirmação + aviso de resultado).
+
+
+## Média — Em PR, aguardando merge (levantamento de 01/12/2026, atualizado em 02/12/2026)
+
+Ordem de merge: backend primeiro quando houver par (a API muda antes do front).
+
+- **Laboratório de experiências (P-28):** leitura em caminhos nos posts, PR #47 (par: blog-backend #55); fichas da fase 1,
+  PR #43 (docs). A enquete (PR #48) e o personalizador de leitura (PR #65) já estão na main.
+- **Modo tutorial do painel como recurso opcional (P-30):** PR #49 (par: blog-backend #57).
+- **Desempenho no painel:** PR #59 (página, PERF-03), #60 ("Quase lá no Google" e funil, PERF-04) e #61 (saúde técnica,
+  PERF-05); pares no backend: #67, #68 e #69. Botão "Atualizar agora" (PERF-02) em PR à parte, 03/12/2026.
+
+## Baixa — Feito desde 24/11/2026 (registro, com PR)
+
+Mergeados na main. O par no blog-backend aparece como "backend #n".
+
+- 25/11: caixinha de sugestões e mapa de conteúdo, PR #20 (backend #18).
+- 27/11: SEO/GEO com páginas de tema, PR #21 (backend #19); Minhas leituras liga/desliga e Sugira um tema, PR #22;
+  pré-diagnóstico gratuito e CTAs, PR #23; Cockpit C0, PR #24 (backend #20); Cockpit C4 e C6, PR #25 (backend #22);
+  og:image com capa automática, PR #26 (backend #23); cards e página do post com capa automática, PR #27;
+  texto "negócios locais", PR #28 (backend #24); Cockpit C5 e C3, PR #29 (backend #26); consentimento do GA4, Clarity e
+  Pixel só depois do Aceitar (T2), PR #30; prerender com o `index.html` do próprio deploy, PR #31; Sprint R5, PR #32
+  (backend #27); Sprint R4, PR #33 (backend #28); links de tema e post para os serviços e cache do prerender (R8.2), PR #34.
+- 28/11: TEST-07, PR #35; MAP-02, PR #36 (backend #35); OPS-01, PR #37 (backend #38); SEC-09 página de auditoria, PR #38
+  (backend #40); DUP-05, PR #39 (backend #44); slug com símbolos em português, PR #40 (backend #46); título do
+  pré-diagnóstico (P-16), PR #41.
+- 29/11: P-18, serviços no menu e no rodapé, sobre, bloco nos posts e JSON-LD, PR #42.
+- 30/11: P-27, métricas do admin com limite de tempo, PR #44 (backend #52); cockpit separa rotina não conectada de
+  atrasada, PR #45 (backend #53); admin em 4 grupos com ajuda por página e "Comece aqui", PR #46; WhatsApp correto em
+  fonte única e origem discreta no pré-diagnóstico, PR #50.
+- 02/12: sitemaps filhos e `dateModified` pela data de conteúdo, PR #55 (backend #64); links internos para
+  `/pre-diagnostico` e os temas (páginas órfãs), PR #56; entidade única do negócio (`#negocio`) no JSON-LD, PR #57
+  (falta o link do Perfil da Empresa em `PERFIL_EMPRESA_URL`; P-20261201-09, item 2); Relatório de campo como visual
+  padrão do blog, PR #54 (P-20261201-02); UTM no Padrão 1.2 nos botões de compartilhar, PR #53 (P-20261201-05);
+  enquete anônima de 1 clique, PR #48 (backend #56); personalizador de leitura do post com `?skin=`, PR #65;
+  backlog, PR #58.
+- 02/12, dependências e testes: grupo "menores", PR #51; `lucide-react` 1.82.0 com ícones de marca próprios, PR #62
+  (substitui o #52 do Dependabot); Tailwind CSS 4.3, PR #63 (substitui o #18); `jsdom` 31, PR #17; teste instável do
+  `useExperiment`, PR #64.

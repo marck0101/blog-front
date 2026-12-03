@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Plus, AlertCircle, Search, Users } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Skeleton, SkeletonRows } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import FilterChips from "../../components/FilterChips";
@@ -148,7 +149,7 @@ export default function Campaigns() {
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Envios</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Envios <PageHelp page="campaigns" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
               Conteúdos exclusivos, newsletters e avisos de posts novos
             </p>
@@ -170,7 +171,7 @@ export default function Campaigns() {
               value={emailSearch}
               onChange={(e) => setEmailSearch(e.target.value)}
               placeholder="Buscar por email do destinatário..."
-              className="input w-full !pl-9"
+              className="input w-full pl-9!"
             />
           </div>
           <FilterChips
@@ -272,7 +273,7 @@ export default function Campaigns() {
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-900 dark:text-gray-100">{c.subject}</p>
                       {c.kind === "post-notification" && (
-                        <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                        <span className="inline-block mt-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
                           Aviso automático
                         </span>
                       )}

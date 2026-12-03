@@ -32,6 +32,19 @@ describe("imagem de compartilhamento do post (capa automática)", () => {
   });
 });
 
+describe("dateModified do JSON-LD: só mudança de conteúdo", () => {
+  const modified = (post) => postSchema(post)["@graph"].find((n) => n["@type"] === "BlogPosting").dateModified;
+  const base = { slug: "meu-post", title: "Meu post", publishedAt: "2026-11-13T12:00:00Z", updatedAt: "2026-11-26T12:00:00Z" };
+
+  it("usa contentUpdatedAt quando existe", () => {
+    expect(modified({ ...base, contentUpdatedAt: "2026-11-20T12:00:00Z" })).toBe("2026-11-20T12:00:00Z");
+  });
+
+  it("sem contentUpdatedAt cai em publishedAt, nunca em updatedAt", () => {
+    expect(modified(base)).toBe(base.publishedAt);
+  });
+});
+
 describe("autoCoverUrl", () => {
   it("acrescenta tema e versão; sem slug devolve vazio", async () => {
     const { autoCoverUrl } = await import("./site");
@@ -47,9 +60,34 @@ describe("Person schema", () => {
     expect(PERSON.sameAs).toEqual([
       "https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/",
       "https://github.com/marck0101",
-      "https://marck0101.com.br",
-      "https://servicos.marck0101.com.br",
+      "https://marck0101.com.br/",
+      "https://blog.marck0101.com.br/",
+      "https://servicos.marck0101.com.br/",
     ]);
+    expect(PERSON.worksFor).toEqual({ "@id": "https://marck0101.com.br/#negocio" });
+  });
+  it("Negócio: @id único nos 4 sites, fundador é o Person do portfólio, sem endereço", async () => {
+    const { NEGOCIO } = await import("./site");
+    expect(NEGOCIO).toEqual({
+      "@type": "ProfessionalService",
+      "@id": "https://marck0101.com.br/#negocio",
+      name: "marck0101",
+      url: "https://servicos.marck0101.com.br/",
+      telephone: "+5555996337049",
+      areaServed: [
+        { "@type": "City", name: "Santa Rosa", containedInPlace: { "@type": "State", name: "Rio Grande do Sul" } },
+        { "@type": "AdministrativeArea", name: "Região noroeste do Rio Grande do Sul" },
+        { "@type": "Country", name: "Brasil" },
+      ],
+      founder: { "@id": "https://marck0101.com.br/#person" },
+    });
+  });
+  it("os grafos de home e sobre incluem o Negócio", async () => {
+    const { blogHomeSchema } = await import("./site");
+    const { aboutSchema } = await import("./about");
+    for (const g of [blogHomeSchema([]), aboutSchema()]) {
+      expect(g["@graph"].some((n) => n["@id"] === "https://marck0101.com.br/#negocio")).toBe(true);
+    }
   });
 });
 

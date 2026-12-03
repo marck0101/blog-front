@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowDown, ArrowUp, ExternalLink, Flame, Info, Pin, PinOff, Search } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SortableTh from "../../components/SortableTh";
 import useSortPreference from "../../hooks/useSortPreference";
@@ -22,7 +23,7 @@ const num = (n) => (n || 0).toLocaleString("pt-BR");
 function Thumb({ post }) {
   const src = normalizeImageUrl(post.coverImage);
   return (
-    <div className="w-16 shrink-0 aspect-video rounded overflow-hidden bg-gray-100 dark:bg-gray-800">
+    <div className="w-16 shrink-0 aspect-video rounded-sm overflow-hidden bg-gray-100 dark:bg-gray-800">
       {src && <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" />}
     </div>
   );
@@ -116,7 +117,7 @@ function PinPicker({ pinnedIds, onPick, disabled }) {
         <input
           id="pinSearch"
           name="pinSearch"
-          className="input !pl-9"
+          className="input pl-9!"
           placeholder={disabled ? "Limite de fixados atingido" : "Buscar post publicado para fixar..."}
           value={term}
           disabled={disabled}
@@ -271,7 +272,7 @@ export default function Showcase() {
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Vitrine</h1>
+            <h1 className="text-2xl font-bold">Vitrine <PageHelp page="showcase" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300">
               O que aparece no topo da home do blog: fixados e destaques da semana.
             </p>
@@ -325,7 +326,7 @@ export default function Showcase() {
                           title="Subir"
                           disabled={saving || i === 0}
                           onClick={() => move(i, -1)}
-                          className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30"
+                          className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30"
                         >
                           <ArrowUp size={16} />
                         </button>
@@ -335,7 +336,7 @@ export default function Showcase() {
                           title="Descer"
                           disabled={saving || i === data.pinned.length - 1}
                           onClick={() => move(i, 1)}
-                          className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30"
+                          className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30"
                         >
                           <ArrowDown size={16} />
                         </button>
@@ -345,7 +346,7 @@ export default function Showcase() {
                           title="Desafixar"
                           disabled={saving}
                           onClick={() => savePinned(pinnedIds.filter((id) => id !== post._id), "Post desafixado")}
-                          className="p-1.5 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-30"
+                          className="p-1.5 rounded-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-30"
                         >
                           <PinOff size={16} />
                         </button>

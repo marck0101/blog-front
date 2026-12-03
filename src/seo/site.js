@@ -1,8 +1,10 @@
 // Fonte única de metadados de SEO do blog.
 // Módulo JS puro: importado pelo React (Helmet) e pela função serverless api/prerender.js.
 
+import { NEGOCIO, NEGOCIO_ID, PERSON_ID, PESSOA_SAME_AS, PORTFOLIO_URL, SERVICES_SITE_URL } from "./entidade.js";
+
 export const SITE_URL = "https://blog.marck0101.com.br";
-export const PORTFOLIO_URL = "https://marck0101.com.br/";
+export { PORTFOLIO_URL };
 export const SITE_NAME = "Blog do Marcos Henrique Corrêa";
 export const AUTHOR_NAME = "Marcos Henrique Corrêa";
 export const DEFAULT_IMAGE = `${SITE_URL}/og-default.png`;
@@ -97,8 +99,8 @@ export function resolveSiteFaq(raw) {
   return { blog: pick(raw?.blog, BLOG_FAQ), seasons: pick(raw?.seasons, SEASONS_FAQ) };
 }
 
-// Mesmo @id usado no portfólio — o Google consolida as duas páginas na mesma entidade.
-export const PERSON_ID = `${PORTFOLIO_URL}#person`;
+// Pessoa e negócio: um @id só nos 4 sites. Os dados ficam em ./entidade.js (fonte única).
+export { PERSON_ID, SERVICES_SITE_URL, NEGOCIO_ID, NEGOCIO };
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const PERSON = {
@@ -129,12 +131,8 @@ export const PERSON = {
     "SEO técnico",
     "Desenvolvimento web",
   ],
-  sameAs: [
-    "https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/",
-    "https://github.com/marck0101",
-    "https://marck0101.com.br",
-    "https://servicos.marck0101.com.br",
-  ],
+  sameAs: PESSOA_SAME_AS,
+  worksFor: { "@id": NEGOCIO_ID },
 };
 
 export function stripHtml(html = "") {
@@ -204,6 +202,7 @@ export function blogHomeSchema(posts = [], faq = BLOG_FAQ) {
         })),
       },
       PERSON,
+      NEGOCIO,
       faqPageSchema(faq, `${SITE_URL}/blog#faq`),
     ],
   };
@@ -246,6 +245,7 @@ export function seasonsIndexSchema(seasons = [], faq = SEASONS_FAQ) {
         ],
       },
       PERSON,
+      NEGOCIO,
       faqPageSchema(faq, `${url}#faq`),
     ],
   };
@@ -284,6 +284,7 @@ export function seasonSchema(season, posts = []) {
       ],
     },
     PERSON,
+    NEGOCIO,
   ];
   const faq = faqPageSchema(cleanFaq(season.faq), `${url}#faq`);
   if (faq) graph.push(faq);
@@ -336,6 +337,7 @@ export function clusterSchema(cluster, pillar, posts = []) {
         ],
       },
       PERSON,
+      NEGOCIO,
     ],
   };
 }
@@ -391,7 +393,7 @@ export function postSchema(post) {
           ]
         : [postImage(post)],
       datePublished: post.publishedAt,
-      dateModified: post.updatedAt || post.publishedAt,
+      dateModified: post.contentUpdatedAt || post.publishedAt,
       inLanguage: "pt-BR",
       articleSection: post.category,
       mainEntityOfPage: url,
@@ -411,6 +413,7 @@ export function postSchema(post) {
       ],
     },
     PERSON,
+    NEGOCIO,
   ];
 
   const faq = faqPageSchema(post.faq, `${url}#faq`);

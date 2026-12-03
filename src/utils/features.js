@@ -3,6 +3,9 @@ import api from "../services/api";
 
 // Recursos do blog que o painel liga e desliga (Recursos do blog, backend
 // app/config/features.js). Padrão = ligado: sem resposta da API o leitor vê tudo.
+// Exceção: adminTutorial nasce DESLIGADO (é opt-in do painel; o leitor não usa).
+// Por isso nada aqui decide "ligado" por ausência: o padrão vem de FEATURE_DEFAULTS
+// e o painel lê com === true (useAdminTutorial).
 // A última resposta fica no navegador: o public/theme-init.js lê antes de pintar
 // (estilo desligado não pisca) e a próxima visita já abre certa.
 export const FEATURE_DEFAULTS = {
@@ -12,6 +15,9 @@ export const FEATURE_DEFAULTS = {
   readingProgress: true,
   readingHistory: true,
   suggestions: true,
+  paths: true,
+  polls: true,
+  adminTutorial: false, // Modo tutorial do painel: menu em grupos, "?" e Comece aqui
 };
 
 const KEY = "site-features";
@@ -90,3 +96,7 @@ function subscribe(onChange) {
 }
 
 export const useFeatures = () => useSyncExternalStore(subscribe, getFeatures, () => FEATURE_DEFAULTS);
+
+// Modo tutorial do painel: desligado = admin clássico (menu simples, sem "?" nem
+// textos de apoio). Só vale true explícito. O Header busca o estado ao montar.
+export const useAdminTutorial = () => useFeatures().adminTutorial === true;

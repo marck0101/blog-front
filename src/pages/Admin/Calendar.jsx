@@ -15,6 +15,7 @@ import {
 import { ptBR } from "date-fns/locale";
 import DateRangePicker from "../../components/DateRangePicker";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import PostsService from "../../services/posts.service";
@@ -137,7 +138,7 @@ function EmailBadge({ email }) {
     <Link
       to={`/admin/campaigns/${email._id}`}
       title={`${auto ? "Aviso automático: " : "Envio: "}${subject} (${detail})`}
-      className={`block text-[10px] leading-tight px-1.5 py-0.5 rounded border bg-white dark:bg-gray-900 truncate ${EMAIL_STYLE[emailStyleKey(email)]}`}
+      className={`block text-[10px] leading-tight px-1.5 py-0.5 rounded-sm border bg-white dark:bg-gray-900 truncate ${EMAIL_STYLE[emailStyleKey(email)]}`}
     >
       ✉️ {subject}
     </Link>
@@ -195,7 +196,7 @@ function PostBadge({ post, onPublish, onDragStart, onDragEnd }) {
         to={`/admin/posts/${post._id}`}
         // O arraste é do bloco inteiro, não do link (o navegador arrastaria a URL)
         draggable={false}
-        className={`flex-1 text-[10px] leading-tight px-1.5 py-0.5 rounded truncate ${STATUS_STYLE[postStyleKey(post)]}`}
+        className={`flex-1 text-[10px] leading-tight px-1.5 py-0.5 rounded-sm truncate ${STATUS_STYLE[postStyleKey(post)]}`}
         title={`${post.title} (${isOverdue(post) ? "Agendado, atrasado" : POST_STATUS[postStatusKey(post)].label})${draggable ? " · arraste para outro dia" : ""}`}
       >
         {label}
@@ -204,7 +205,7 @@ function PostBadge({ post, onPublish, onDragStart, onDragEnd }) {
         <button
           onClick={() => onPublish(post._id)}
           title="Publicar agora"
-          className="shrink-0 hidden group-hover:flex text-[9px] bg-green-600 text-white px-1 py-0.5 rounded leading-tight"
+          className="shrink-0 hidden group-hover:flex text-[9px] bg-green-600 text-white px-1 py-0.5 rounded-sm leading-tight"
         >
           ✓
         </button>
@@ -447,6 +448,7 @@ export default function Calendar() {
             <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 min-w-[180px] text-center">
               {rangeTitle(view, start, end)}
             </h1>
+            <PageHelp page="calendar" />
             <button onClick={() => shift(1)} aria-label="Próximo" className="p-1.5 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800 transition">
               <ChevronRight size={18} />
             </button>
@@ -463,7 +465,7 @@ export default function Calendar() {
                   aria-pressed={view === v.key}
                   className={`px-3 py-1 text-sm rounded-md transition ${
                     view === v.key
-                      ? "bg-white dark:bg-gray-700 shadow-sm font-medium text-gray-900 dark:text-white"
+                      ? "bg-white dark:bg-gray-700 shadow-xs font-medium text-gray-900 dark:text-white"
                       : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
@@ -531,8 +533,8 @@ export default function Calendar() {
           })}
         </div>
         <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
-          <span className={`px-1.5 py-0.5 rounded ${STATUS_STYLE.overdue}`}>laranja</span> = agendado atrasado ·{" "}
-          <span className={`px-1.5 py-0.5 rounded ${STATUS_STYLE.undated}`}>tracejado</span> = rascunho sem data ·
+          <span className={`px-1.5 py-0.5 rounded-sm ${STATUS_STYLE.overdue}`}>laranja</span> = agendado atrasado ·{" "}
+          <span className={`px-1.5 py-0.5 rounded-sm ${STATUS_STYLE.undated}`}>tracejado</span> = rascunho sem data ·
           clique num dia vazio para criar um rascunho · arraste um rascunho para mudar o dia
         </p>
 
@@ -599,7 +601,7 @@ export default function Calendar() {
                     } : undefined}
                     className={`${view === "semana" ? "min-h-[420px]" : "min-h-[100px]"} p-1.5 border-r border-b dark:border-gray-800 last:border-r-0 transition
                       ${day ? "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50" : "bg-gray-50 dark:bg-gray-800/30 opacity-40"}
-                      ${dragging && key === dropKey ? "!bg-blue-50 dark:!bg-blue-900/30 ring-2 ring-inset ring-blue-400" : ""}
+                      ${dragging && key === dropKey ? "bg-blue-50! dark:bg-blue-900/30! ring-2 ring-inset ring-blue-400" : ""}
                     `}
                   >
                     {day && (
@@ -702,7 +704,7 @@ export default function Calendar() {
                 <h2 className="font-semibold capitalize">
                   {openDay.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
                 </h2>
-                <button type="button" onClick={() => setOpenDay(null)} aria-label="Fechar" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">✕</button>
+                <button type="button" onClick={() => setOpenDay(null)} aria-label="Fechar" className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800">✕</button>
               </div>
               <div className="overflow-y-auto p-5 space-y-5">
                 {list.length > 0 && (
@@ -711,7 +713,7 @@ export default function Calendar() {
                     <ul className="space-y-1.5">
                       {list.map((p) => (
                         <li key={p._id} className="flex items-center gap-2">
-                          <span className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded ${STATUS_STYLE[postStyleKey(p)]}`}>
+                          <span className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded-sm ${STATUS_STYLE[postStyleKey(p)]}`}>
                             {isOverdue(p) ? "Atrasado" : POST_STATUS[postStatusKey(p)].label}
                           </span>
                           <Link to={`/admin/posts/${p._id}`} className="text-sm hover:underline">{p.title}</Link>

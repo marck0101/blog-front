@@ -3,6 +3,8 @@ import { useContext, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../../context/authContext";
 import { resolveTheme, setThemePref, watchSystemTheme } from "../../utils/theme";
+import { ADMIN_PAGES, ADMIN_GROUPS_CONFIG, ADMIN_MENU_CLASSICO, START_HERE } from "../../config/adminPages";
+import { loadFeatures, useAdminTutorial } from "../../utils/features";
 import { usePendingComments } from "../../utils/pendingComments";
 import { useNewSuggestions } from "../../utils/newSuggestions";
 import {
@@ -13,6 +15,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   Gauge,
+  Compass,
   Users,
   CalendarDays,
   Mail,
@@ -21,6 +24,7 @@ import {
   Menu,
   MessageSquare,
   Lightbulb,
+  Vote,
   ListChecks,
   Network,
   Pin,
@@ -32,54 +36,40 @@ import {
   X,
 } from "lucide-react";
 
-// match: "exact" = só o caminho | "prefix" = caminho e subrotas
-const ADMIN_GROUPS = [
-  {
-    label: "Conteúdo",
-    links: [
-      { to: "/admin/cockpit", label: "Cockpit", icon: Gauge, match: "prefix" },
-      { to: "/admin", label: "Dashboard", icon: LayoutDashboard, match: "exact" },
-      { to: "/admin/posts", label: "Posts", icon: FileText, match: "prefix" },
-      { to: "/admin/calendar", label: "Calendário", icon: CalendarDays, match: "exact" },
-      { to: "/admin/seasons", label: "Seasons", icon: Layers, match: "exact" },
-      { to: "/admin/mapa", label: "Mapa", icon: Network, match: "exact" },
-      { to: "/admin/showcase", label: "Vitrine", icon: Pin, match: "exact" },
-      { to: "/admin/recursos", label: "Recursos", icon: ToggleRight, match: "exact" },
-      { to: "/admin/trash", label: "Lixeira", icon: Trash, match: "exact" },
-    ],
-  },
-  {
-    label: "Audiência",
-    links: [
-      { to: "/admin/subscribers", label: "Assinantes", icon: Users, match: "exact" },
-      { to: "/admin/audiences", label: "Públicos", icon: ListChecks, match: "exact" },
-      { to: "/admin/campaigns", label: "Envios", icon: Mail, match: "prefix" },
-      { to: "/admin/comments", label: "Comentários", icon: MessageSquare, match: "exact", badge: "pendingComments" },
-      { to: "/admin/sugestoes", label: "Sugestões", icon: Lightbulb, match: "exact", badge: "newSuggestions" },
-      { to: "/admin/metrics", label: "Métricas", icon: BarChart3, match: "exact" },
-    ],
-  },
-  {
-    label: "Conta",
-    links: [
-      { to: "/admin/security", label: "Segurança", icon: ShieldCheck, match: "exact" },
-      { to: "/admin/auditoria", label: "Auditoria", icon: ScrollText, match: "exact" },
-    ],
-  },
-];
-const ADMIN_LINKS = ADMIN_GROUPS.flatMap((g) => g.links);
+// Textos e rotas vêm de config/adminPages.js (fonte única); aqui só os ícones.
+const ICONS = {
+  posts: FileText, calendar: CalendarDays, seasons: Layers, map: Network, showcase: Pin, trash: Trash,
+  subscribers: Users, audiences: ListChecks, campaigns: Mail, comments: MessageSquare, suggestions: Lightbulb, polls: Vote,
+  cockpit: Gauge, dashboard: LayoutDashboard, metrics: BarChart3,
+  features: ToggleRight, security: ShieldCheck, audit: ScrollText,
+};
+const ADMIN_GROUPS = ADMIN_GROUPS_CONFIG.map((group) => ({
+  label: group.label,
+  links: group.keys.map((key) => ({ ...ADMIN_PAGES[key], key, icon: ICONS[key] })),
+}));
+const CLASSIC_GROUPS = ADMIN_MENU_CLASSICO.map((group) => ({
+  label: group.label,
+  links: group.links.map((link) => ({ ...link, icon: ICONS[link.key] })),
+}));
+const START_LINK = { ...START_HERE, icon: Compass };
+// Título da aba: rótulo do menu em uso (modo tutorial liga/desliga os nomes novos)
+const titleFor = (tutorial, pathname) =>
+  [...(tutorial ? [START_LINK] : []), ...(tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS).flatMap((g) => g.links)].find(
+    (l) => l.to === pathname,
+  )?.label;
 
 // Título da aba por tela ("Posts · Admin"): ajuda com várias abas abertas
 const PAGE_TITLES = [
   ["/admin/create-post", "Novo post"],
   ["/admin/posts/:id", "Editar post"],
+  ["/admin/desempenho", "Desempenho"],
   ["/admin/campaigns/new", "Novo envio"],
   ["/admin/campaigns/:id", "Envio"],
 ];
-function pageTitle(pathname) {
+function pageTitle(pathname, tutorial) {
   const special = PAGE_TITLES.find(([pattern]) => matchPath(pattern, pathname));
   if (special) return special[1];
-  return ADMIN_LINKS.find((l) => l.to === pathname)?.label || "Admin";
+  return titleFor(tutorial, pathname) || (pathname === START_LINK.to ? START_LINK.label : "Admin");
 }
 
 // Onde o botão flutuante "+ novo post" faz sentido (nas outras telas há o "+ Novo …" de cada uma)
@@ -97,6 +87,11 @@ export default function Header() {
   const pendingComments = usePendingComments();
   const newSuggestions = useNewSuggestions();
   const badges = { pendingComments, newSuggestions };
+  // Modo tutorial (recurso "adminTutorial"): desligado = menu clássico, sem descrições
+  const tutorial = useAdminTutorial();
+  useEffect(() => {
+    loadFeatures();
+  }, []);
 
   const [theme, setTheme] = useState(() => resolveTheme());
   // Guarda a rota em que o menu mobile foi aberto: ao navegar ele fecha sozinho
@@ -133,32 +128,49 @@ export default function Header() {
         : "text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60"
     }`;
 
+  const renderLink = (link) => (
+    <Link
+      key={link.to}
+      to={link.to}
+      title={tutorial ? link.description : undefined}
+      aria-current={isActive(link) ? "page" : undefined}
+      className={itemClass(isActive(link))}
+    >
+      <link.icon size={18} className="shrink-0" />
+      {tutorial ? (
+        <span className="min-w-0 flex flex-col leading-tight">
+          <span>{link.label}</span>
+          <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{link.description}</span>
+        </span>
+      ) : (
+        link.label
+      )}
+      {link.badge && badges[link.badge] > 0 && (
+        <span
+          className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold leading-5 text-center tabular-nums"
+          aria-label={`${badges[link.badge]} pendente(s)`}
+        >
+          {badges[link.badge]}
+        </span>
+      )}
+    </Link>
+  );
+
+  const groups = tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS;
   const navLinks = (
     <>
-      {ADMIN_GROUPS.map((group) => (
-        <div key={group.label} className="space-y-0.5">
+      {tutorial && <div className="space-y-0.5 pt-2">{renderLink(START_LINK)}</div>}
+      {groups.map((group) => (
+        <div
+          key={group.label}
+          role={tutorial ? "group" : undefined}
+          aria-label={tutorial ? group.label : undefined}
+          className="space-y-0.5"
+        >
           <p className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
             {group.label}
           </p>
-          {group.links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              aria-current={isActive(link) ? "page" : undefined}
-              className={itemClass(isActive(link))}
-            >
-              <link.icon size={18} className="shrink-0" />
-              {link.label}
-              {link.badge && badges[link.badge] > 0 && (
-                <span
-                  className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold leading-5 text-center tabular-nums"
-                  aria-label={`${badges[link.badge]} pendente(s)`}
-                >
-                  {badges[link.badge]}
-                </span>
-              )}
-            </Link>
-          ))}
+          {group.links.map(renderLink)}
         </div>
       ))}
     </>
@@ -192,7 +204,7 @@ export default function Header() {
   return (
     <>
       <Helmet>
-        <title>{`${pageTitle(location.pathname)} · Admin`}</title>
+        <title>{`${pageTitle(location.pathname, tutorial)} · Admin`}</title>
       </Helmet>
 
       {/* SIDEBAR (≥1024px) */}
@@ -218,7 +230,7 @@ export default function Header() {
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             aria-controls="admin-mobile-menu"
-            className="p-2 rounded text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            className="p-2 rounded-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>

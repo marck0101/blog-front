@@ -6,7 +6,7 @@
 // citados no post "De dev a gestor de tráfego" (receita, ROAS) entram aqui
 // quando tiverem período e base confirmados.
 
-import { AUTHOR_NAME, PERSON, PORTFOLIO_URL, SITE_URL, WEBSITE_ID } from "./site.js";
+import { AUTHOR_NAME, NEGOCIO, PERSON, PORTFOLIO_URL, SITE_URL, WEBSITE_ID } from "./site.js";
 
 export const ABOUT_TITLE = `Sobre ${AUTHOR_NAME} | Gestor de tráfego e desenvolvedor no RS`;
 export const ABOUT_DESCRIPTION =
@@ -33,6 +33,7 @@ export const ABOUT_HTML = `
   </section>
   <section>
     <h2>Como eu trabalho</h2>
+    <p>Se quiser começar por uma conversa sem custo: <a href="/pre-diagnostico">pré-diagnóstico gratuito do seu site</a>.</p>
     <ol>
       <li><strong>Medir antes de escalar:</strong> rastreamento configurado antes de aumentar o investimento.</li>
       <li><strong>O básico bem feito:</strong> site rápido, pixel certo, campanha bem estruturada.</li>
@@ -42,7 +43,7 @@ export const ABOUT_HTML = `
   </section>
   <section>
     <h2>Onde me encontrar</h2>
-    <p>Portfólio: <a href="${PORTFOLIO_URL}">marck0101.com.br</a> · LinkedIn: <a href="https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/" rel="me">Marcos Henrique Corrêa</a> · GitHub: <a href="https://github.com/marck0101" rel="me">marck0101</a></p>
+    <p>Portfólio: <a href="${PORTFOLIO_URL}">marck0101.com.br</a> · Projetos e cases: <a href="https://marck0101.com.br/portfolio">portfólio</a> · Quem sou: <a href="https://marck0101.com.br/about">sobre no portfólio</a> · Serviços: <a href="https://servicos.marck0101.com.br/">catálogo de serviços</a> · LinkedIn: <a href="https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/" rel="me">Marcos Henrique Corrêa</a> · GitHub: <a href="https://github.com/marck0101" rel="me">marck0101</a></p>
   </section>
 `;
 
@@ -71,6 +72,7 @@ export function aboutSchema() {
         ],
       },
       PERSON,
+      NEGOCIO,
     ],
   };
 }

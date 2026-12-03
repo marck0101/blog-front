@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { RefreshCw, Users, AlertCircle, Crown, Send, UserPlus, Pencil, Download } from "lucide-react";
 import RowMenu from "../../components/RowMenu";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
+import { useAdminTutorial } from "../../utils/features";
 import { Skeleton, SkeletonRows } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import FilterChips from "../../components/FilterChips";
@@ -161,6 +163,7 @@ const SORT_OPTIONS = [
 ].map((value) => ({ value }));
 
 export default function Subscribers() {
+  const tutorial = useAdminTutorial();
   const navigate = useNavigate();
   const showToast = useToast();
   // ?list=<id>: chega filtrado vindo de Públicos
@@ -329,7 +332,7 @@ export default function Subscribers() {
         {/* Heading */}
         <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Assinantes</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Assinantes <PageHelp page="subscribers" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
               {loading ? (
                 <Skeleton as="span" className="inline-block h-4 w-24 align-middle" />
@@ -337,6 +340,11 @@ export default function Subscribers() {
                 <>{data.total} assinante{data.total !== 1 ? "s" : ""}</>
               )}
             </p>
+            {tutorial && (
+              <p className="text-sm text-gray-500 dark:text-gray-300">
+                Quem recebe os e-mails do blog, com a origem de cada cadastro.
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -496,7 +504,7 @@ export default function Subscribers() {
                         sub.categories.map((slug) => (
                           <span
                             key={slug}
-                            className="px-1.5 py-0.5 text-xs rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                            className="px-1.5 py-0.5 text-xs rounded-sm bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
                           >
                             {categoryLabel(slug)}
                           </span>
@@ -520,7 +528,7 @@ export default function Subscribers() {
                         }
                         disabled={actionLoading === sub._id}
                         title={sub.tier === "member" ? "Remover de membros" : "Tornar membro"}
-                        className={`p-1.5 rounded hover:bg-amber-50 dark:hover:bg-amber-900/20 disabled:opacity-40 transition ${
+                        className={`p-1.5 rounded-sm hover:bg-amber-50 dark:hover:bg-amber-900/20 disabled:opacity-40 transition ${
                           sub.tier === "member" ? "text-amber-500" : "text-gray-400 hover:text-amber-500"
                         }`}
                       >
@@ -533,7 +541,7 @@ export default function Subscribers() {
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         title="Editar nome, categorias e anotação"
-                        className="p-1.5 rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
+                        className="p-1.5 rounded-sm text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
                       >
                         <Pencil size={14} />
                       </button>
@@ -542,7 +550,7 @@ export default function Subscribers() {
                         onClick={() => sendTo(sub)}
                         disabled={sub.status !== "active"}
                         title="Enviar conteúdo para este assinante"
-                        className="p-1.5 rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-40 transition"
+                        className="p-1.5 rounded-sm text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-40 transition"
                       >
                         <Send size={14} />
                       </button>

@@ -23,7 +23,7 @@ function MiniPage({ children, top, bottom }) {
         </span>
       </div>
       <div className="px-3 pt-2 space-y-2">
-        <div className="h-2.5 w-3/4 rounded bg-gray-800 dark:bg-gray-200" />
+        <div className="h-2.5 w-3/4 rounded-sm bg-gray-800 dark:bg-gray-200" />
         {children}
       </div>
       {bottom}
@@ -34,10 +34,10 @@ function MiniPage({ children, top, bottom }) {
 function Skins({ on }) {
   const styles = [
     {
-      label: "Atual",
-      page: "bg-[#ffffff] border-gray-200",
-      mast: <span className="text-[10px] font-bold text-gray-900">marck0101</span>,
-      line: "bg-gray-300",
+      label: "Relatório",
+      page: "bg-[#F4F1EA] border-[#D8D2C4]",
+      mast: <span className="text-[10px] font-bold text-[#1C2733]">marck0101</span>,
+      line: "bg-[#D9542B]/60",
       always: true,
     },
     {
@@ -93,7 +93,7 @@ function Toc({ on }) {
   return (
     <MiniPage>
       {on && (
-        <div className="rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-2 py-1 space-y-0.5">
+        <div className="rounded-sm border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-2 py-1 space-y-0.5">
           <span className="block text-[8px] leading-tight font-semibold text-gray-800 dark:text-gray-100">☰ Neste post</span>
           {["1.", "2.", "3."].map((n, i) => (
             <div key={n} className="flex items-center gap-1 leading-none">
@@ -148,6 +148,27 @@ function History({ on }) {
   );
 }
 
+// Pergunta com 3 opções no meio do texto
+function Polls({ on }) {
+  return (
+    <MiniPage>
+      <Lines n={2} />
+      {on ? (
+        <div className="rounded-sm border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
+          <div className="h-1.5 w-2/3 rounded-full bg-gray-400 dark:bg-gray-500" />
+          <div className="flex gap-1">
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
+            <span className="h-3 w-8 rounded-sm border border-blue-500" />
+          </div>
+        </div>
+      ) : (
+        <Lines n={2} />
+      )}
+    </MiniPage>
+  );
+}
+
 // Rodapé com o link "Sugira um tema" e a caixinha aberta
 function Suggestions({ on }) {
   return (
@@ -161,10 +182,10 @@ function Suggestions({ on }) {
       }
     >
       {on ? (
-        <div className="rounded border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
+        <div className="rounded-sm border border-blue-200 dark:border-blue-900 p-1.5 space-y-1">
           <div className="h-1.5 w-1/3 rounded-full bg-blue-300 dark:bg-blue-700" />
-          <div className="h-4 rounded bg-gray-100 dark:bg-gray-800" />
-          <div className="h-2 w-10 rounded bg-blue-600" />
+          <div className="h-4 rounded-sm bg-gray-100 dark:bg-gray-800" />
+          <div className="h-2 w-10 rounded-sm bg-blue-600" />
         </div>
       ) : (
         <Lines n={3} />
@@ -173,7 +194,25 @@ function Suggestions({ on }) {
   );
 }
 
-const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions };
+// Menu lateral do painel: com descrição (ligado) ou só rótulos (desligado)
+function AdminTutorial({ on }) {
+  return (
+    <div className="h-full rounded-md bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 overflow-hidden p-3 space-y-2">
+      <div className="text-[10px] font-bold text-gray-900 dark:text-gray-100">Admin</div>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="space-y-1">
+          <div className="h-1.5 w-1/2 rounded-full bg-gray-800 dark:bg-gray-200" />
+          {on && <div className="h-1 w-4/5 rounded-full bg-gray-300 dark:bg-gray-600" />}
+        </div>
+      ))}
+      {on && (
+        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-blue-400 text-[9px] font-bold text-blue-700 dark:text-blue-300">?</span>
+      )}
+    </div>
+  );
+}
+
+const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions, polls: Polls, adminTutorial: AdminTutorial };
 
 export default function FeaturePreview({ name, on, className = "h-32" }) {
   const Preview = PREVIEWS[name];

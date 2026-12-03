@@ -598,7 +598,7 @@ export default function PostEditor({ postId, initialPlannedAt = "" }) {
       </main>
 
       {/* BARRA FIXA */}
-      <div className="admin-fixed-bar fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 dark:bg-gray-950/95 backdrop-blur">
+      <div className="admin-fixed-bar fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
           <p className="flex-1 min-w-0 truncate text-xs text-gray-500 dark:text-gray-300" aria-live="polite">
             {dirty

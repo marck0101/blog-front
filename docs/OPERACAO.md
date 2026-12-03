@@ -46,6 +46,8 @@ da API ficam em `node-express-mongodb/docs/OPERACAO.md`.
 
 ## Padrões de interface do painel
 
+- **Modo tutorial do painel** (Recursos do blog, global, **desligado por padrão**): desligado = menu clássico em 3 grupos (`ADMIN_MENU_CLASSICO`), sem "?", sem "Comece aqui" no menu e sem textos de apoio; ligado = o menu e a ajuda abaixo. Quem lê é `useAdminTutorial()` (`utils/features.js`); telas novas só mostram "?" e apoio sob essa condição. `/admin/comece-aqui` abre pelo endereço nos dois modos.
+- **Menu em 4 grupos** (Conteúdo, Audiência, Resultados, Operação), mais "Comece aqui" no topo (só com o modo tutorial ligado). Rótulos, descrições de uma linha, rotas e os textos da ajuda "?" de cada tela (`components/Admin/PageHelp`) vivem num só lugar: `config/adminPages.js`. Tela nova do admin: adicione a entrada lá (menu, ajuda e "Comece aqui" seguem sozinhos) e o `<PageHelp page="chave" />` ao lado do H1.
 - **Tabelas ordenam pelos cabeçalhos** (`components/SortableTh`), sem seletor
   "Ordenar por" repetindo a mesma função. **Listas em cards** (Posts,
   Comentários, Públicos, Lixeira) usam `components/SortSelect`. A escolha

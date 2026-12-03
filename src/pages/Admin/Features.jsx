@@ -5,20 +5,25 @@ import {
   BookMarked,
   CheckCircle2,
   CircleOff,
+  BarChart3,
+  GraduationCap,
   Lightbulb,
   ListOrdered,
   Loader2,
+  Route,
   Newspaper,
   SquareTerminal,
   ToggleRight,
   TrendingUp,
 } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import FeaturePreview from "../../components/FeaturePreview";
 import SettingsService from "../../services/settings.service";
 import { useToast } from "../../hooks/useToast";
 import { errorText } from "../../utils/apiError";
+import { saveFeatures } from "../../utils/features";
 
 // Mesmos nomes do backend (app/config/features.js) e de src/utils/features.js
 const FEATURES = [
@@ -27,8 +32,8 @@ const FEATURES = [
     icon: Newspaper,
     title: "Estilos de época",
     subtitle: "Jornal e Terminal",
-    on: "O leitor escolhe Atual, Jornal ou Terminal no ícone de estilo do topo.",
-    off: "Todo mundo vê o visual atual. A escolha de cada leitor volta quando religar.",
+    on: "O leitor escolhe Relatório de campo, Jornal ou Terminal no ícone de estilo do topo.",
+    off: "Todo mundo vê o Relatório de campo (visual padrão). A escolha de cada leitor volta quando religar.",
   },
   {
     name: "terminalOffer",
@@ -71,6 +76,30 @@ const FEATURES = [
     on: "Leitor sugere tema ou pede para participar de um conteúdo. Chega em Sugestões, no painel, e fica privado.",
     off: "A página mostra a caixinha fechada e o link some do rodapé. As sugestões já recebidas continuam no painel.",
   },
+  {
+    name: "paths",
+    icon: Route,
+    title: "Leitura em caminhos",
+    subtitle: "Posts com escolhas",
+    on: "Nos posts com bloco de escolha, o leitor escolhe uma hipótese e vê um caminho por vez, com \"Mostrar todos os caminhos\" no fim.",
+    off: "Os posts com caminhos aparecem como texto normal: todos os trechos, na ordem.",
+  },
+  {
+    name: "polls",
+    icon: BarChart3,
+    title: "Enquetes",
+    subtitle: "Pergunta de 1 clique no post",
+    on: "Posts com uma enquete mostram a pergunta e o leitor vota com 1 clique. Voto anônimo: só a contagem fica guardada.",
+    off: "As enquetes somem dos posts e a votação fecha. As contagens já guardadas continuam em Enquetes, no painel.",
+  },
+  {
+    name: "adminTutorial",
+    icon: GraduationCap,
+    title: "Modo tutorial do painel",
+    subtitle: "Só no painel; o leitor não vê",
+    on: "Menu em grupos com descrição, botão ? em cada página e a página Comece aqui.",
+    off: "Painel no formato de sempre: menu simples, sem o botão ? e sem os textos de apoio. A página Comece aqui continua acessível pelo endereço /admin/comece-aqui.",
+  },
 ];
 
 function StatusPill({ on }) {
@@ -93,13 +122,13 @@ function Switch({ on, onClick, label }) {
       aria-checked={on}
       aria-label={label}
       onClick={onClick}
-      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
         on ? "bg-green-600" : "bg-gray-300 dark:bg-gray-700"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
+        className={`inline-block h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
       />
     </button>
   );
@@ -285,6 +314,7 @@ export default function Features() {
   const done = (data) => {
     const { feature, next } = pending;
     setFeatures(data.features);
+    saveFeatures(data.features); // o menu do painel muda na hora (o público leva até 1 min)
     setUpdatedAt(data.updatedAt);
     setPending(null);
     showToast(`${feature.title}: ${next ? "ligado" : "desligado"}`);
@@ -298,7 +328,7 @@ export default function Features() {
       <Header />
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ToggleRight size={22} /> Recursos do blog</h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><ToggleRight size={22} /> Recursos do blog <PageHelp page="features" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 max-w-2xl">
             Ligue ou desligue o que o leitor vê. A mudança chega ao blog em até 1 minuto, na próxima página que ele abrir.
           </p>

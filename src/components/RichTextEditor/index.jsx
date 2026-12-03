@@ -4,6 +4,8 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useEffect, useState, useCallback } from "react";
+import { HeadingId, PathChoice, PathSection } from "./pathExtensions";
+import PollBlock, { POLL_KEY_RE } from "./pollBlock";
 import {
   Bold,
   Italic,
@@ -22,6 +24,7 @@ import {
   Image as ImageIcon,
   Quote,
   Code,
+  BarChart3,
   Undo,
   Redo,
 } from "lucide-react";
@@ -84,7 +87,7 @@ function Btn({ onClick, active, title, disabled, children }) {
       onClick={onClick}
       title={title}
       disabled={disabled}
-      className={`p-1.5 rounded transition select-none ${
+      className={`p-1.5 rounded-sm transition select-none ${
         active
           ? "bg-blue-600 text-white"
           : "text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
@@ -117,6 +120,10 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       ResizableImage.configure({ inline: false, allowBase64: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      PathSection,
+      PathChoice,
+      HeadingId,
+      PollBlock,
       Placeholder.configure({ placeholder: "Comece a escrever o conteúdo do post..." }),
     ],
     content: value || "",
@@ -192,6 +199,17 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
     editor.chain().focus().setLink({ href: url }).run();
   };
 
+  // Enquete: o texto do post guarda <div data-poll="chave"></div> (cadastro em Enquetes)
+  const handlePoll = () => {
+    const key = (window.prompt("Chave da enquete (veja em Enquetes, no painel):") || "").trim();
+    if (!key) return;
+    if (!POLL_KEY_RE.test(key)) {
+      window.alert("Chave inválida: use de 3 a 60 letras minúsculas, números e hífen.");
+      return;
+    }
+    editor.chain().focus().insertPoll(key).run();
+  };
+
   if (!editor) return null;
 
   return (
@@ -241,6 +259,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
         {/* Blocos */}
         <Btn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title="Citação"><Quote size={14} /></Btn>
         <Btn onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")} title="Bloco de código"><Code size={14} /></Btn>
+        <Btn onClick={handlePoll} active={editor.isActive("pollBlock")} title="Inserir enquete"><BarChart3 size={14} /></Btn>
 
         <Sep />
 
@@ -256,7 +275,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
           rounded-b-md border border-gray-300 dark:border-gray-700
           bg-white dark:bg-gray-900
           focus-within:ring-2 focus-within:ring-blue-500
-          [&_.tiptap]:outline-none
+          [&_.tiptap]:outline-hidden
           [&_.tiptap]:min-h-[300px]
           [&_.tiptap]:p-4
           [&_.tiptap]:prose
@@ -286,7 +305,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
           <ul className="mt-3 space-y-3">
             {images.map((img, i) => (
               <li key={img.pos} className="flex gap-3 items-start">
-                <img src={img.src} alt="" className="w-20 h-14 object-cover rounded border shrink-0" />
+                <img src={img.src} alt="" className="w-20 h-14 object-cover rounded-sm border shrink-0" />
                 <AltTextInput
                   id={`content-image-alt-${i}`}
                   label={`Imagem ${i + 1}`}

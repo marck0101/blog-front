@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, Check, ExternalLink, Mail, MessageSquare, Reply, Trash2, X } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { SkeletonCards } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -68,7 +69,7 @@ function CommentCard({ comment, onStatus, onReply, onDelete, busy }) {
           <p className="text-sm">
             <span className="font-semibold">{comment.removedAt ? "Comentário removido" : comment.author?.name}</span>
             {comment.isAuthor ? (
-              <span className="ml-2 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Autor</span>
+              <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Autor</span>
             ) : (
               comment.author?.email && <span className="ml-2 text-xs text-gray-500 dark:text-gray-300">{comment.author.email}</span>
             )}
@@ -108,7 +109,7 @@ function CommentCard({ comment, onStatus, onReply, onDelete, busy }) {
           Removido pelo leitor em {formatDate(comment.removedAt)}. Ficou só o lugar na conversa porque já tinha respostas; o texto e os dados dele foram apagados.
         </p>
       ) : (
-        <p className="text-gray-800 dark:text-gray-100 whitespace-pre-line break-words">{comment.body}</p>
+        <p className="text-gray-800 dark:text-gray-100 whitespace-pre-line wrap-break-word">{comment.body}</p>
       )}
 
       {comment.status === "rejected" && (
@@ -331,7 +332,7 @@ export default function Comments() {
       <main className="admin-content max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <MessageSquare size={22} /> Comentários
+            <MessageSquare size={22} /> Comentários <PageHelp page="comments" />
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-300">
             Leitores entram com Google para comentar. Nada aparece no blog antes da sua aprovação; suas respostas saem na hora.
