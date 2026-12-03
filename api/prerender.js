@@ -248,6 +248,25 @@ function faqHtml(items) {
         </section>`;
 }
 
+// Navegação do blog no HTML que os bots leem. O cabeçalho e o rodapé só existem no React:
+// sem isto, /sobre, /seasons, /temas/* e /pre-diagnostico ficavam com 1 ou 2 links internos
+// no HTML bruto (auditoria de indexação de 02/12/2026). Mesmos destinos do rodapé do React.
+export const SITE_NAV_LINKS = [
+  { href: "/blog", label: "Todos os artigos" },
+  ...TEMAS.map((t) => ({ href: temaUrl(t.slug), label: `Tema: ${t.title}` })),
+  { href: "/seasons", label: "Seasons: séries para ler em sequência" },
+  { href: "/sobre", label: "Sobre o autor" },
+  { href: PRE_DIAGNOSTICO_LINK.to, label: PRE_DIAGNOSTICO_LINK.label },
+];
+
+export function siteNavHtml() {
+  return `<nav aria-label="Navegação do blog">
+        <ul>
+          ${SITE_NAV_LINKS.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("\n          ")}
+        </ul>
+      </nav>`;
+}
+
 // Links internos no HTML que os bots leem: sem eles o artigo é um beco sem saída
 // para o crawler (o "Continue lendo" e a navegação da season só existem no React)
 function linkListHtml(title, posts) {
@@ -346,6 +365,9 @@ function postArticleHtml(post, { related, episodes, categoryLabel, seasonTitle, 
           ${linkListHtml("Continue lendo", related)}
         </main>
       </div>
+      <footer class="skin-footer max-w-5xl mx-auto px-6 py-8 text-sm">
+        ${siteNavHtml()}
+      </footer>
     </div>`;
 }
 
@@ -417,6 +439,7 @@ export function homePage(home, withPreload, faq) {
       <p>Temas: ${TEMAS.map((t) => `<a href="${temaUrl(t.slug)}">${esc(t.title)}</a>`).join(" · ")}</p>
       <p><a href="${PRE_DIAGNOSTICO_LINK.to}">${esc(PRE_DIAGNOSTICO_LINK.label)}</a></p>
       ${faqHtml(faq.blog)}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };
@@ -448,6 +471,7 @@ function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
           ${items}
       </ul>
       ${faqHtml(faq.seasons)}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };
@@ -502,6 +526,7 @@ function seasonPage({ season, posts }) {
           ${items}
       </ol>
       ${faqHtml(season.faq)}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };
@@ -524,6 +549,7 @@ export function aboutPage() {
       <h1>Sobre o autor</h1>
       <p>${esc(ABOUT_DESCRIPTION)}</p>
       ${ABOUT_HTML}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };
@@ -553,6 +579,7 @@ export function preDiagnosticoPage() {
       <ul>${PRE_NOT.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <p>${esc(PRE_NOT_NOTE)}</p>
       ${faqHtml(PRE_FAQ)}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };
@@ -603,6 +630,7 @@ export function clusterPage({ cluster, pillar, posts = [] }) {
       ${pillarHtml}
       ${listHtml}
       ${servicesHtml}
+      ${siteNavHtml()}
     </noscript>`;
 
   return { head, body };

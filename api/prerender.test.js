@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage } from "./prerender";
+import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage, preDiagnosticoPage, SITE_NAV_LINKS } from "./prerender";
+import { TEMAS } from "../src/utils/temas.js";
 
 // BIZ-04: link antigo de post vira 301 para o endereço atual
 describe("postRedirectPath", () => {
@@ -166,7 +167,8 @@ describe("post com tema no prerender", () => {
 
   it("post sem tema não muda", () => {
     const { root } = postPage({ ...post, cluster: null }, { cluster: null });
-    expect(root).not.toContain("/temas/");
+    // O rodapé de navegação linka todos os temas; o corpo do post (até o </main>) não
+    expect(root.slice(0, root.indexOf("</main>"))).not.toContain("/temas/");
     expect(root).not.toContain("Quer isso no seu negócio?");
   });
 
@@ -383,5 +385,39 @@ describe("páginas órfãs: links no HTML do servidor", () => {
 
   it("sobre linka /pre-diagnostico", () => {
     expect(aboutPage().body).toContain('href="/pre-diagnostico"');
+  });
+});
+
+// Auditoria de indexação (02/12/2026): /sobre, /seasons, /temas/* e /pre-diagnostico
+// tinham 1 ou 2 links internos no HTML bruto, porque o menu e o rodapé só existem no React
+describe("navegação do blog no HTML que os bots leem", () => {
+  const destinos = ["/blog", "/seasons", "/sobre", "/pre-diagnostico", ...TEMAS.map((t) => `/temas/${t.slug}`)];
+
+  it("a lista cobre o blog, as seasons, o sobre, o pré-diagnóstico e todos os temas", () => {
+    expect(SITE_NAV_LINKS.map((l) => l.href).sort()).toEqual([...destinos].sort());
+  });
+
+  it("post: a navegação fica visível no #root, sem UTM", () => {
+    const { root } = postPage({ _id: "1", slug: "x", title: "X", category: "tecnologia", publishedAt: "2026-11-13T12:00:00Z", content: "<p>a</p>" });
+    for (const d of destinos) expect(root).toContain(`href="${d}"`);
+    expect(root).toContain('aria-label="Navegação do blog"');
+    expect(root).not.toContain("utm_");
+  });
+
+  it("home, tema, sobre e pré-diagnóstico: a navegação entra no <noscript>", () => {
+    const paginas = [
+      homePage({ posts: [], pinned: [] }, false, { blog: [] }).body,
+      clusterPage({ cluster: { slug: "dashboards-e-bi", title: "Dashboards", description: "d" }, pillar: null, posts: [] }).body,
+      aboutPage().body,
+      preDiagnosticoPage().body,
+    ];
+    for (const body of paginas) {
+      const noscript = body.slice(body.indexOf("<noscript>"), body.indexOf("</noscript>"));
+      for (const d of destinos) expect(noscript).toContain(`href="${d}"`);
+    }
+  });
+
+  it("privacidade (noindex) não ganha a navegação", () => {
+    expect(privacyPage().body).not.toContain('aria-label="Navegação do blog"');
   });
 });
