@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aboutPage, clusterPage, postPage, postRedirectPath, privacyPage } from "./prerender";
+import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage } from "./prerender";
 
 // BIZ-04: link antigo de post vira 301 para o endereço atual
 describe("postRedirectPath", () => {
@@ -198,7 +198,7 @@ describe("página sobre no prerender", () => {
     expect(body).toContain('href="https://servicos.marck0101.com.br/"');
     expect(body).not.toContain("utm_");
     const schema = JSON.parse(head.match(/<script data-prerender type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-    expect(schema["@graph"].find((n) => n["@id"] === "https://servicos.marck0101.com.br/#negocio")).toMatchObject({ name: "marck0101", url: "https://servicos.marck0101.com.br/" });
+    expect(schema["@graph"].find((n) => n["@id"] === "https://marck0101.com.br/#negocio")).toMatchObject({ name: "marck0101", url: "https://servicos.marck0101.com.br/", telephone: "+5555996337049" });
   });
 
   it("indexável, com ProfilePage e o Person com área atendida", () => {
@@ -368,5 +368,20 @@ describe("FAQ no prerender (fonte única na API)", () => {
     const html = await render({ page: "seasons" }, "down");
     expect(html).toContain("O que é uma season?");
     expect(html).toContain('"FAQPage"');
+  });
+});
+
+describe("páginas órfãs: links no HTML do servidor", () => {
+  const home = homePage({ posts: [], pinned: [] }, false, { blog: [] }).body;
+
+  it("home linka /pre-diagnostico e todos os temas, inclusive seguranca-na-diretoria", () => {
+    expect(home).toContain('href="/pre-diagnostico"');
+    expect(home).toContain('href="/temas/seguranca-na-diretoria"');
+    expect(home).toContain('href="/temas/dashboards-e-bi"');
+    expect(home).not.toContain("utm_");
+  });
+
+  it("sobre linka /pre-diagnostico", () => {
+    expect(aboutPage().body).toContain('href="/pre-diagnostico"');
   });
 });

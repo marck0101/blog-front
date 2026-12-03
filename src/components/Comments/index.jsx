@@ -74,7 +74,7 @@ function CommentItem({ comment, canReply, onReply, onDelete }) {
         <p className="text-sm">
           <span className="font-semibold text-gray-900 dark:text-gray-100">{name}</span>
           {comment.isAuthor && (
-            <span className="ml-2 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
               Autor
             </span>
           )}
@@ -95,7 +95,7 @@ function CommentItem({ comment, canReply, onReply, onDelete }) {
         )}
         {/* Texto puro: o React escapa tudo; quebras de linha preservadas */}
         <p
-          className={`mt-1 whitespace-pre-line break-words ${
+          className={`mt-1 whitespace-pre-line wrap-break-word ${
             comment.status === "rejected" ? "text-gray-500 dark:text-gray-400" : "text-gray-700 dark:text-gray-200"
           }`}
         >
@@ -307,7 +307,7 @@ export default function Comments({ post }) {
                 rows={4}
                 maxLength={BODY_MAX}
                 placeholder="O que você achou? Dúvidas e experiências também são bem-vindas."
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-gray-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               />
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">

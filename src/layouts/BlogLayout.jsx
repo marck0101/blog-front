@@ -29,12 +29,12 @@ export default function BlogLayout({ children, activeNav }) {
       <a
         href={`#${CONTENT_ID}`}
         onClick={skipToContent}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
       >
         Pular para o conteúdo
       </a>
       <BlogHeader activeNav={activeNav} />
-      <div id={CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
+      <div id={CONTENT_ID} tabIndex={-1} className="flex-1 outline-hidden">
         {children}
       </div>
       <BlogFooter />

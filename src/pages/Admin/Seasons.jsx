@@ -285,12 +285,12 @@ export default function AdminSeasons() {
                     <span className="flex items-center">
                       <button type="button" disabled={reordering || index === 0} onClick={() => move(index, -1)}
                         aria-label={`Subir "${season.title}"`} title="Subir"
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                        className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                         <ArrowUp size={16} />
                       </button>
                       <button type="button" disabled={reordering || index === seasons.length - 1} onClick={() => move(index, 1)}
                         aria-label={`Descer "${season.title}"`} title="Descer"
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                        className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                         <ArrowDown size={16} />
                       </button>
                     </span>

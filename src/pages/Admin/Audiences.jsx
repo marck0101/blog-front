@@ -179,7 +179,7 @@ function ImportModal({ audience, categories, onClose, onDone }) {
             <h2 id="import-title" className="text-lg font-semibold">Importar contatos</h2>
             <p className="text-sm text-gray-500 dark:text-gray-300">Para o público "{audience.name}"</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+          <button type="button" onClick={onClose} aria-label="Fechar" className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800">
             <X size={18} />
           </button>
         </div>
@@ -478,10 +478,10 @@ export default function Audiences() {
                     {a.description && <p className="text-sm text-gray-500 dark:text-gray-300 line-clamp-2">{a.description}</p>}
                   </div>
                   <div className="flex shrink-0">
-                    <button type="button" onClick={() => setForm(a)} aria-label="Editar" title="Editar" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <button type="button" onClick={() => setForm(a)} aria-label="Editar" title="Editar" className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800">
                       <Pencil size={15} />
                     </button>
-                    <button type="button" onClick={() => setToDelete(a)} aria-label="Mover para a lixeira" title="Mover para a lixeira" className="p-1.5 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                    <button type="button" onClick={() => setToDelete(a)} aria-label="Mover para a lixeira" title="Mover para a lixeira" className="p-1.5 rounded-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                       <Trash2 size={15} />
                     </button>
                   </div>

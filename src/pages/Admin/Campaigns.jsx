@@ -171,7 +171,7 @@ export default function Campaigns() {
               value={emailSearch}
               onChange={(e) => setEmailSearch(e.target.value)}
               placeholder="Buscar por email do destinatário..."
-              className="input w-full !pl-9"
+              className="input w-full pl-9!"
             />
           </div>
           <FilterChips
@@ -273,7 +273,7 @@ export default function Campaigns() {
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-900 dark:text-gray-100">{c.subject}</p>
                       {c.kind === "post-notification" && (
-                        <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                        <span className="inline-block mt-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
                           Aviso automático
                         </span>
                       )}

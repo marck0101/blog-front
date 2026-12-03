@@ -264,7 +264,7 @@ export default function Suggestions() {
             </div>
 
             {/* Armadilha para robôs: gente não vê nem preenche */}
-            <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+            <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden">
               <label>
                 Site
                 <input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
