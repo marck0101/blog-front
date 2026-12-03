@@ -18,7 +18,7 @@ function robotsFor(path) {
 }
 
 describe("vercel.json: X-Robots-Tag", () => {
-  it.each(["/favoritos", "/privacidade", "/cancelar-inscricao", "/admin", "/admin/posts"])(
+  it.each(["/favoritos", "/privacidade", "/cancelar-inscricao", "/admin", "/admin/posts", "/r/abc.def"])(
     "%s sai com noindex",
     (path) => {
       expect(robotsFor(path).join(",")).toContain("noindex");
@@ -27,6 +27,15 @@ describe("vercel.json: X-Robots-Tag", () => {
 
   it.each(["/blog", "/blog/um-post", "/seasons", "/sugestoes"])("%s continua indexável", (path) => {
     expect(robotsFor(path)).toEqual([]);
+  });
+});
+
+// Redirecionador de cliques do prospect0101: marck0101.com.br/r/<token> vai para o backend, que
+// confere a assinatura e responde 302 (blog-backend, app/routes/redirect.routes.js).
+describe("vercel.json: /r/<token>", () => {
+  it("reescreve para o backend", () => {
+    const r = vercel.rewrites.find((x) => x.source === "/r/:token");
+    expect(r?.destination).toBe("https://api.blog.marck0101.com.br/r/:token");
   });
 });
 
