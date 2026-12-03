@@ -194,7 +194,25 @@ function Suggestions({ on }) {
   );
 }
 
-const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions, polls: Polls };
+// Menu lateral do painel: com descrição (ligado) ou só rótulos (desligado)
+function AdminTutorial({ on }) {
+  return (
+    <div className="h-full rounded-md bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 overflow-hidden p-3 space-y-2">
+      <div className="text-[10px] font-bold text-gray-900 dark:text-gray-100">Admin</div>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="space-y-1">
+          <div className="h-1.5 w-1/2 rounded-full bg-gray-800 dark:bg-gray-200" />
+          {on && <div className="h-1 w-4/5 rounded-full bg-gray-300 dark:bg-gray-600" />}
+        </div>
+      ))}
+      {on && (
+        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-blue-400 text-[9px] font-bold text-blue-700 dark:text-blue-300">?</span>
+      )}
+    </div>
+  );
+}
+
+const PREVIEWS = { skins: Skins, terminalOffer: TerminalOffer, toc: Toc, readingProgress: ReadingBar, readingHistory: History, suggestions: Suggestions, polls: Polls, adminTutorial: AdminTutorial };
 
 export default function FeaturePreview({ name, on, className = "h-32" }) {
   const Preview = PREVIEWS[name];

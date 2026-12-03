@@ -5,6 +5,7 @@ import AudiencesService from "../../services/audiences.service";
 import SubscriberService from "../../services/subscriber.service";
 import Header from "../../components/Header";
 import PageHelp from "../../components/Admin/PageHelp";
+import { useAdminTutorial } from "../../utils/features";
 import { Loading, SkeletonCards } from "../../components/Skeleton";
 import useSortPreference from "../../hooks/useSortPreference";
 import SortSelect from "../../components/SortSelect";
@@ -204,6 +205,7 @@ function AudiencesTrash() {
 }
 
 export default function Trash() {
+  const tutorial = useAdminTutorial();
   const [searchParams] = useSearchParams();
   if (searchParams.get("tipo") === "publicos") {
     return (
@@ -212,7 +214,7 @@ export default function Trash() {
         <Header />
         <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
           <h1 className="text-2xl font-bold">Lixeira <PageHelp page="trash" /></h1>
-          <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>
+          {tutorial && <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>}
           <TrashTabs current="publicos" />
           <AudiencesTrash />
         </main>
@@ -223,6 +225,7 @@ export default function Trash() {
 }
 
 function PostsTrash() {
+  const tutorial = useAdminTutorial();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [previewPost, setPreviewPost] = useState(null);
@@ -329,7 +332,7 @@ function PostsTrash() {
 
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
         <h1 className="text-2xl font-bold">Lixeira <PageHelp page="trash" /></h1>
-          <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>
+          {tutorial && <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>}
         <TrashTabs current="posts" />
         <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>

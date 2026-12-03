@@ -5,6 +5,7 @@ import SubscriberService from "../../services/subscriber.service";
 import PublishToggle from "../../components/PublishToggle";
 import Header from "../../components/Header";
 import PageHelp from "../../components/Admin/PageHelp";
+import { useAdminTutorial } from "../../utils/features";
 import SEO from "../../components/SEO";
 import PostSkeleton from "../../components/PostSkeleton";
 import EmptyState from "../../components/EmptyState";
@@ -49,6 +50,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function PostsList() {
+  const tutorial = useAdminTutorial();
   const navigate = useNavigate();
 
   // dados
@@ -293,9 +295,11 @@ export default function PostsList() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold">Posts <PageHelp page="posts" /></h1>
-            <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
-              Rascunhos, agendados e publicados. Abra um post para editar, revisar e agendar.
-            </p>
+            {tutorial && (
+              <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
+                Rascunhos, agendados e publicados. Abra um post para editar, revisar e agendar.
+              </p>
+            )}
           </div>
           {loading ? (
             <Skeleton as="span" className="inline-block h-4 w-16" />

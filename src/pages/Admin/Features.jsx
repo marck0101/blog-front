@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   CircleOff,
   BarChart3,
+  GraduationCap,
   Lightbulb,
   ListOrdered,
   Loader2,
@@ -22,6 +23,7 @@ import FeaturePreview from "../../components/FeaturePreview";
 import SettingsService from "../../services/settings.service";
 import { useToast } from "../../hooks/useToast";
 import { errorText } from "../../utils/apiError";
+import { saveFeatures } from "../../utils/features";
 
 // Mesmos nomes do backend (app/config/features.js) e de src/utils/features.js
 const FEATURES = [
@@ -89,6 +91,14 @@ const FEATURES = [
     subtitle: "Pergunta de 1 clique no post",
     on: "Posts com uma enquete mostram a pergunta e o leitor vota com 1 clique. Voto anônimo: só a contagem fica guardada.",
     off: "As enquetes somem dos posts e a votação fecha. As contagens já guardadas continuam em Enquetes, no painel.",
+  },
+  {
+    name: "adminTutorial",
+    icon: GraduationCap,
+    title: "Modo tutorial do painel",
+    subtitle: "Só no painel; o leitor não vê",
+    on: "Menu em grupos com descrição, botão ? em cada página e a página Comece aqui.",
+    off: "Painel no formato de sempre: menu simples, sem o botão ? e sem os textos de apoio. A página Comece aqui continua acessível pelo endereço /admin/comece-aqui.",
   },
 ];
 
@@ -304,6 +314,7 @@ export default function Features() {
   const done = (data) => {
     const { feature, next } = pending;
     setFeatures(data.features);
+    saveFeatures(data.features); // o menu do painel muda na hora (o público leva até 1 min)
     setUpdatedAt(data.updatedAt);
     setPending(null);
     showToast(`${feature.title}: ${next ? "ligado" : "desligado"}`);

@@ -8,9 +8,9 @@ import TerminalOffer from "../components/TerminalOffer";
 
 vi.mock("../services/settings.service", () => ({
   default: {
-    getFeatures: vi.fn(async () => ({ features: { skins: true, terminalOffer: true, toc: true, readingProgress: true }, updatedAt: null })),
+    getFeatures: vi.fn(async () => ({ features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, adminTutorial: false }, updatedAt: null })),
     setFeature: vi.fn(async (name, on) => ({
-      features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, [name]: on },
+      features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, adminTutorial: false, [name]: on },
       updatedAt: "2026-11-13T18:00:00Z",
     })),
   },
@@ -34,6 +34,16 @@ afterEach(cleanup);
 describe("recursos do blog (leitor)", () => {
   it("sem resposta da API, tudo ligado", () => {
     expect(getFeatures()).toEqual(FEATURE_DEFAULTS);
+  });
+
+  it("modo tutorial do painel nasce desligado e só liga com true explícito", () => {
+    expect(FEATURE_DEFAULTS.adminTutorial).toBe(false);
+    expect(getFeatures().adminTutorial).toBe(false);
+    expect(isFeatureOn("adminTutorial")).toBe(false);
+    act(() => saveFeatures({ adminTutorial: "sim" }));
+    expect(getFeatures().adminTutorial).toBe(false);
+    act(() => saveFeatures({ adminTutorial: true }));
+    expect(getFeatures().adminTutorial).toBe(true);
   });
 
   it("guarda só os nomes conhecidos, só true/false", () => {
@@ -110,6 +120,19 @@ describe("página Recursos do blog (painel)", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alertdialog")).toBeTruthy();
     expect(sw.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("mostra o Modo tutorial do painel, desligado, e liga na hora ao confirmar", async () => {
+    render(<MemoryRouter><Features /></MemoryRouter>);
+    expect(await screen.findByText("Modo tutorial do painel")).toBeTruthy();
+    const sw = await screen.findByRole("switch", { name: "Modo tutorial do painel" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    expect(screen.getByRole("alertdialog").textContent).toContain("Menu em grupos com descrição, botão ? em cada página e a página Comece aqui.");
+    fireEvent.click(screen.getByRole("button", { name: "Sim, ligar" }));
+    expect(SettingsService.setFeature).toHaveBeenCalledWith("adminTutorial", true);
+    await waitFor(() => expect(sw.getAttribute("aria-checked")).toBe("true"));
+    expect(getFeatures().adminTutorial).toBe(true);
   });
 
   it("Cancelar fecha sem salvar", async () => {
