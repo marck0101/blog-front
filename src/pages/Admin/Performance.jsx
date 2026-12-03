@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Info } from "lucide-react";
+import { AlertCircle, ArrowRight, Info, Pencil } from "lucide-react";
 import Header from "../../components/Header";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
@@ -21,6 +21,11 @@ const decimal = (n) => (n || 0).toLocaleString("pt-BR", { maximumFractionDigits:
 const percent = (rate) => `${((rate || 0) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 // Posição média no Google: 0 = sem impressões
 const position = (n) => (n ? decimal(n) : "—");
+
+// Taxa do funil: null quando a etapa anterior é 0 (não existe porcentagem)
+const rate = (r) => (r === null || r === undefined ? "—" : percent(r));
+// "2026-11-02" -> "02/11/2026" (sem passar por Date, para o fuso não mudar o dia)
+const day = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
 
 const avgSeconds = (t) => (t.users ? t.engagementSeconds / t.users : 0);
 
@@ -187,6 +192,185 @@ function NotCollected() {
   );
 }
 
+// Seção do Google ainda sem dado: sem configuração ou antes da primeira coleta
+function GoogleEmpty({ configured }) {
+  return (
+    <p role="status" className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
+      <Info size={16} className="shrink-0 mt-0.5" />
+      {configured
+        ? "Primeira coleta pendente: a coleta do Google roda uma vez por dia e os números aparecem aqui depois dela."
+        : "Google ainda não configurado: falta ligar a coleta do GA4 e do Search Console no backend (veja o aviso acima)."}
+    </p>
+  );
+}
+
+// Busca de uma seção: o resultado guarda a chave do pedido; enquanto a chave atual não
+// tiver resposta, a seção está carregando (sem setState síncrono dentro do efeito)
+function useSectionData(load, deps) {
+  const key = deps.join("|");
+  const [result, setResult] = useState({ key: null, data: null, error: false });
+
+  useEffect(() => {
+    let active = true;
+    load()
+      .then((data) => active && setResult({ key, data, error: false }))
+      .catch(() => active && setResult({ key, data: null, error: true }));
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a chave resume as dependências
+  }, [key]);
+
+  return result.key === key ? result : { data: null, error: false };
+}
+
+function SectionError({ children }) {
+  return (
+    <p role="alert" className="flex items-center gap-2 text-sm text-red-700 dark:text-red-400">
+      <AlertCircle size={16} className="shrink-0" /> {children}
+    </p>
+  );
+}
+
+function SectionSkeleton({ label }) {
+  return (
+    <Loading label={label} className="space-y-3">
+      {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-4 w-full" />)}
+    </Loading>
+  );
+}
+
+// "Quase lá no Google": buscas em que o post já aparece na 1ª ou 2ª página, mas fora do topo
+function QuaseLa({ attempt }) {
+  const { data, error } = useSectionData(() => PerformanceService.quaseLa(), [attempt]);
+
+  const l = data?.limiares;
+  const subtitle = l
+    ? `Buscas em que o post aparece entre as posições ${l.posicaoMin} e ${l.posicaoMax} do Google, com ${int(l.impressoesMin)} impressões ou mais` +
+      (data.janela ? ` · ${day(data.janela.inicio)} a ${day(data.janela.fim)} (28 dias)` : " · últimos 28 dias")
+    : "Buscas em que o post aparece perto do topo do Google · últimos 28 dias";
+
+  let body;
+  if (error) body = <SectionError>Não foi possível carregar as buscas do Google.</SectionError>;
+  else if (!data) body = <SectionSkeleton label="Carregando buscas quase lá" />;
+  else if (!data.configurado) body = <GoogleEmpty configured={false} />;
+  else if (!data.ultimaColeta || !data.janela) body = <GoogleEmpty configured />;
+  else if (!data.itens.length) body = <p className="text-sm text-gray-500 dark:text-gray-300">Nenhuma busca nessa faixa no momento.</p>;
+  else
+    body = (
+      <div className="overflow-x-auto -mx-5">
+        <table className="w-full text-sm" aria-label="Quase lá no Google">
+          <thead>
+            <tr className="border-b border-gray-100 dark:border-gray-800">
+              <th className={`${head} px-5 text-left font-medium`}>Busca</th>
+              <th className={`${head} text-left font-medium`}>Post</th>
+              <th className={`${head} text-right font-medium`} title="Vezes que apareceu no Google">Impressões</th>
+              <th className={`${head} text-right font-medium`}>Cliques</th>
+              <th className={`${head} text-right font-medium`} title="Cliques ÷ impressões">CTR</th>
+              <th className={`${head} text-right font-medium`} title="Posição média no Google (menor é melhor)">Posição</th>
+              <th className={head}><span className="sr-only">Ação</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.itens.map((it) => (
+              <tr key={`${it.query}|${it.pagePath}`} className="border-t border-gray-100 dark:border-gray-800">
+                <td className="px-5 py-2 text-gray-900 dark:text-gray-100 min-w-[12rem]">{it.query}</td>
+                <td className="px-3 py-2 text-gray-900 dark:text-gray-100 min-w-[12rem]">{it.post?.title || it.pagePath}</td>
+                <td className={`${cell} font-semibold`}>{int(it.impressions)}</td>
+                <td className={cell}>{int(it.clicks)}</td>
+                <td className={cell}>{percent(it.ctr)}</td>
+                <td className={cell}>{position(it.position)}</td>
+                <td className="px-3 py-2 text-right whitespace-nowrap">
+                  {it.post?._id && (
+                    <Link
+                      to={`/admin/posts/${it.post._id}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    >
+                      <Pencil size={12} aria-hidden="true" /> Editar post
+                      <span className="sr-only">: {it.post.title}</span>
+                    </Link>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+
+  return (
+    <Card title="Quase lá no Google" subtitle={subtitle}>
+      {body}
+    </Card>
+  );
+}
+
+function FunnelStep({ label, value }) {
+  return (
+    <div className="flex-1 min-w-[8rem] rounded-lg border p-4">
+      <p className="text-xs text-gray-500 dark:text-gray-300">{label}</p>
+      <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 tabular-nums mt-1">{int(value)}</p>
+    </div>
+  );
+}
+
+function FunnelRate({ value, label }) {
+  return (
+    <div className="flex sm:flex-col items-center justify-center gap-1 text-xs px-1" title={label}>
+      <ArrowRight size={14} aria-hidden="true" className="rotate-90 sm:rotate-0 text-gray-500 dark:text-gray-300" />
+      <span className="sr-only">{label}: </span>
+      <span className="font-semibold tabular-nums text-gray-900 dark:text-gray-100">{rate(value)}</span>
+    </div>
+  );
+}
+
+// Diferença entre assinaturas pelo site no banco e "lead" no GA4, em uma linha
+function differenceText(diff) {
+  if (!diff) return "O banco e o GA4 contaram o mesmo número de assinaturas pelo site.";
+  const n = Math.abs(diff);
+  const s = n === 1 ? "assinatura" : "assinaturas";
+  return diff > 0
+    ? `O banco registrou ${int(n)} ${s} pelo site a mais que o GA4 (quem bloqueia o Google Analytics assina, mas não entra no funil).`
+    : `O GA4 contou ${int(n)} ${s} a mais que o banco (por exemplo, e-mail que já estava cadastrado).`;
+}
+
+// Funil da newsletter: clique no CTA -> formulário iniciado -> assinatura, no período escolhido
+function FunilNewsletter({ days, attempt }) {
+  const { data, error } = useSectionData(() => PerformanceService.funilNewsletter(Number(days)), [days, attempt]);
+
+  let body;
+  if (error) body = <SectionError>Não foi possível carregar o funil da newsletter.</SectionError>;
+  else if (!data) body = <SectionSkeleton label="Carregando funil da newsletter" />;
+  else if (!data.configurado) body = <GoogleEmpty configured={false} />;
+  else {
+    const { etapas, taxas, assinantes } = data;
+    body = (
+      <div className="space-y-3">
+        <div className="flex flex-col sm:flex-row gap-2" role="group" aria-label="Etapas do funil">
+          <FunnelStep label="Cliques no convite" value={etapas.ctaClicks} />
+          <FunnelRate value={taxas.cliqueParaFormulario} label="Clique para formulário" />
+          <FunnelStep label="Formulários iniciados" value={etapas.formStarts} />
+          <FunnelRate value={taxas.formularioParaLead} label="Formulário para assinatura" />
+          <FunnelStep label="Assinaturas (GA4)" value={etapas.leads} />
+        </div>
+        <p className="text-sm text-gray-700 dark:text-gray-200">
+          Do clique à assinatura: <strong className="tabular-nums">{rate(taxas.cliqueParaLead)}</strong>. Novos assinantes no
+          período: <strong className="tabular-nums">{int(assinantes.novosPeloSite)}</strong> pelo site,{" "}
+          <span className="tabular-nums">{int(assinantes.novosTotal)}</span> no total.
+        </p>
+        <p className="text-xs text-gray-500 dark:text-gray-300">{differenceText(data.diferenca)}</p>
+      </div>
+    );
+  }
+
+  const period = data?.periodo ? ` · ${day(data.periodo.inicio)} a ${day(data.periodo.fim)}` : "";
+  return (
+    <Card title="Funil da newsletter" subtitle={`Do clique no convite à assinatura, pelo GA4${period}`}>
+      {body}
+    </Card>
+  );
+}
+
 const failureMessage = (err) =>
   err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT"
     ? "O desempenho demorou demais para responder."
@@ -268,6 +452,10 @@ export default function Performance() {
                 últimos dias, então o período mais recente pode mudar. Taxa de cliques no Google: {percent(cur.ctr)}.
               </p>
             )}
+
+            <QuaseLa attempt={attempt} />
+
+            <FunilNewsletter days={days} attempt={attempt} />
 
             <Card title="Por categoria" subtitle="Soma dos posts publicados da categoria">
               <CategoryTable rows={data.porCategoria} />
