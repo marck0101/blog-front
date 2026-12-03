@@ -4,11 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../components/SEO", () => ({ default: () => null }));
-vi.mock("../../services/performance.service", () => ({ default: { overview: vi.fn(), quaseLa: vi.fn(), funilNewsletter: vi.fn() } }));
+vi.mock("../../services/performance.service", () => ({ default: { overview: vi.fn(), quaseLa: vi.fn(), funilNewsletter: vi.fn(), saudeTecnica: vi.fn() } }));
 
 import PerformanceService from "../../services/performance.service";
 import Performance from "./Performance";
-import { formatDuration, variation } from "../../utils/performance";
+import { formatCls, formatDuration, formatMs, variation } from "../../utils/performance";
+
+// Saúde técnica fora do foco da maioria dos testes: nada configurado
+beforeEach(() => {
+  PerformanceService.saudeTecnica.mockResolvedValue({ configurado: false, campoConfigurado: false, estrategia: "mobile", intervaloDias: 7, paginas: [] });
+});
 
 const totals = (o = {}) => ({
   views: 0, sessions: 0, users: 0, engagementSeconds: 0, keyEvents: 0, leads: 0,
@@ -317,7 +322,136 @@ describe("Desempenho: funil da newsletter", () => {
   });
 });
 
+const lab = (o = {}) => ({ nota: 72, lcpMs: 2900, cls: 0.05, tbtMs: 350, fcpMs: 1800, inpMs: null, medidoEm: "2026-11-28T15:00:00.000Z", ...o });
+const pagina = (o = {}) => ({
+  url: "https://example.com/",
+  pagePath: "/",
+  tipo: "home",
+  post: null,
+  laboratorio: lab(),
+  ultimaTentativa: { em: "2026-11-28T15:00:00.000Z", ok: true, erro: null },
+  proximaMedicao: "2026-12-05",
+  campo: null,
+  campoMotivo: "Poucas visitas nos últimos 28 dias.",
+  ...o,
+});
+const saude = (o = {}) => ({ configurado: true, campoConfigurado: true, estrategia: "mobile", intervaloDias: 7, paginas: [pagina()], ...o });
+const campo = (o = {}) => ({
+  fonte: "ga4",
+  tipo: "media",
+  periodo: { inicio: "2026-11-03", fim: "2026-11-30" },
+  lcpMs: { media: 2450, amostras: 1200 },
+  inpMs: { media: 180, amostras: 340 },
+  cls: { media: 0.125, amostras: 1100 },
+  ...o,
+});
+
+describe("Desempenho: saúde técnica", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    PerformanceService.overview.mockResolvedValue(withData());
+    PerformanceService.quaseLa.mockResolvedValue(quaseLa());
+    PerformanceService.funilNewsletter.mockResolvedValue(funil());
+  });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  const section = async () => (await screen.findByRole("heading", { name: "Saúde técnica" })).closest("section");
+  const rows = async () => within(await screen.findByRole("list", { name: "Saúde técnica por página" })).getAllByRole("listitem");
+
+  it("PageSpeed e GA4 não configurados", async () => {
+    renderPage();
+    const s = await section();
+    expect(await within(s).findByText(/^PageSpeed ainda não configurado/)).toBeTruthy();
+    expect(within(s).queryByRole("list")).toBeNull();
+  });
+
+  it("PageSpeed não configurado, mas com dados dos visitantes", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(
+      saude({ configurado: false, paginas: [pagina({ laboratorio: null, ultimaTentativa: null, proximaMedicao: null, campo: campo(), campoMotivo: null })] })
+    );
+    renderPage();
+    const [row] = await rows();
+    expect(within(row).getByText("PageSpeed ainda não configurado.")).toBeTruthy();
+    expect(within(row).getByText(/^2,5 s/)).toBeTruthy();
+    expect(within(row).queryByText(/Aguardando a primeira medição/)).toBeNull();
+  });
+
+  it("aguardando a primeira medição", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(saude({ paginas: [pagina({ laboratorio: null, ultimaTentativa: null })] }));
+    renderPage();
+    const [row] = await rows();
+    expect(within(row).getByText("Aguardando a primeira medição.")).toBeTruthy();
+    expect(within(row).getByText("Próxima medição: 05/12/2026")).toBeTruthy();
+  });
+
+  it("laboratório: nota, LCP, CLS, TBT e data da medição em pt-BR", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(
+      saude({ paginas: [pagina(), pagina({ url: "https://example.com/blog/alfa", pagePath: "/blog/alfa", tipo: "post", post: { _id: "p1", title: "Post Alfa", slug: "alfa" }, laboratorio: lab({ nota: 95, lcpMs: 1200, cls: 0 }) })] })
+    );
+    renderPage();
+    const [home, post] = await rows();
+    expect(within(home).getByRole("heading", { name: "Home" })).toBeTruthy();
+    expect(within(home).getByText("72/100")).toBeTruthy();
+    expect(within(home).getByText("2,9 s")).toBeTruthy();
+    expect(within(home).getByText("0,05")).toBeTruthy();
+    expect(within(home).getByText("350 ms")).toBeTruthy();
+    expect(within(home).getByText(/^Medido em 28\/11\/2026/)).toBeTruthy();
+    expect(within(home).getByText("Próxima medição: 05/12/2026")).toBeTruthy();
+    expect(within(post).getByRole("heading", { name: "Post Alfa" })).toBeTruthy();
+    expect(within(post).getByText("95/100")).toBeTruthy();
+    expect(within(post).getByText("1,2 s")).toBeTruthy();
+    expect(within(post).getByText("0,00")).toBeTruthy();
+  });
+
+  it("última tentativa com falha aparece junto da medição anterior", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(
+      saude({ paginas: [pagina({ ultimaTentativa: { em: "2026-11-30T15:00:00.000Z", ok: false, erro: "PageSpeed respondeu 500" } })] })
+    );
+    renderPage();
+    const [row] = await rows();
+    expect(within(row).getByText(/^Última tentativa falhou em 30\/11\/2026.*: PageSpeed respondeu 500$/)).toBeTruthy();
+    expect(within(row).getByText("72/100")).toBeTruthy();
+  });
+
+  it("sem dados dos visitantes: mostra o motivo", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(saude());
+    renderPage();
+    const [row] = await rows();
+    expect(within(row).getByText("Poucas visitas nos últimos 28 dias.")).toBeTruthy();
+    expect(within(row).queryByText(/não é o p75 do Google/)).toBeNull();
+  });
+
+  it("dados dos visitantes: média de 28 dias, rotulada como não sendo o p75", async () => {
+    PerformanceService.saudeTecnica.mockResolvedValue(saude({ paginas: [pagina({ campo: campo({ inpMs: null }), campoMotivo: null })] }));
+    renderPage();
+    const [row] = await rows();
+    expect(within(row).getByText("Média de 28 dias dos visitantes (não é o p75 do Google) · 03/11/2026 a 30/11/2026")).toBeTruthy();
+    expect(within(row).getByText("2,5 s (1.200 amostras)")).toBeTruthy();
+    expect(within(row).getByText("0,125 (1.100 amostras)")).toBeTruthy();
+    expect(within(row).getByText("—")).toBeTruthy(); // INP sem amostras
+  });
+
+  it("erro só nesta seção não derruba a página", async () => {
+    PerformanceService.saudeTecnica.mockRejectedValue(new Error("500"));
+    renderPage();
+    expect(await screen.findByText("Não foi possível carregar a saúde técnica.")).toBeTruthy();
+    expect(screen.getByText("Visitantes")).toBeTruthy();
+  });
+});
+
 describe("Desempenho: formatação", () => {
+  it("formatMs e formatCls", () => {
+    expect(formatMs(2900)).toBe("2,9 s");
+    expect(formatMs(1000)).toBe("1,0 s");
+    expect(formatMs(350)).toBe("350 ms");
+    expect(formatMs(null)).toBe("—");
+    expect(formatCls(0.1)).toBe("0,10");
+    expect(formatCls(0.1234)).toBe("0,123");
+  });
+
   it("variation e formatDuration", () => {
     expect(variation(0, 0).text).toBe("sem dados no período anterior");
     expect(variation(5, 5).text).toBe("igual ao período anterior");
