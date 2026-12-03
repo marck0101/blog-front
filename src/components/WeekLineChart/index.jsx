@@ -1,18 +1,11 @@
 import { useState } from "react";
+import { niceMax } from "./scale";
 
 const W = 320;
 const H = 120;
 const PAD_X = 6;
 const PAD_TOP = 10;
 const PAD_BOTTOM = 4;
-
-/** Topo "redondo" da escala: 1, 2, 2,5 ou 5 × 10^k, no mínimo 1 */
-export function niceMax(v) {
-  if (!Number.isFinite(v) || v <= 0) return 1;
-  const exp = 10 ** Math.floor(Math.log10(v));
-  const step = [1, 2, 2.5, 5, 10].find((s) => v <= s * exp);
-  return step * exp;
-}
 
 /**
  * Linha de uma série semanal (Placar do Cockpit). Uma série só: sem legenda, o
