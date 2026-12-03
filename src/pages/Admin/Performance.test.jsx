@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../components/SEO", () => ({ default: () => null }));
-vi.mock("../../services/performance.service", () => ({ default: { overview: vi.fn(), quaseLa: vi.fn(), funilNewsletter: vi.fn(), saudeTecnica: vi.fn() } }));
+vi.mock("../../services/performance.service", () => ({ default: { overview: vi.fn(), quaseLa: vi.fn(), funilNewsletter: vi.fn(), saudeTecnica: vi.fn(), refresh: vi.fn() } }));
 
 import PerformanceService from "../../services/performance.service";
 import Performance from "./Performance";
-import { formatCls, formatDuration, formatMs, variation } from "../../utils/performance";
+import { formatCls, formatDuration, formatMs, refreshMessage, variation } from "../../utils/performance";
 
 // Saúde técnica fora do foco da maioria dos testes: nada configurado
 beforeEach(() => {
@@ -457,5 +457,45 @@ describe("Desempenho: formatação", () => {
     expect(variation(5, 5).text).toBe("igual ao período anterior");
     expect(formatDuration(45)).toBe("45s");
     expect(formatDuration(125)).toBe("2min 05s");
+  });
+});
+
+describe("Admin: Desempenho, Atualizar agora (PERF-02)", () => {
+  beforeEach(() => {
+    PerformanceService.quaseLa.mockResolvedValue({ configurado: false, janela: null, limiares: null, itens: [], ultimaColeta: null });
+    PerformanceService.funilNewsletter.mockResolvedValue({ configurado: false });
+    PerformanceService.overview.mockResolvedValue(withData());
+  });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("roda a coleta, avisa e recarrega o desempenho", async () => {
+    PerformanceService.refresh.mockResolvedValue({ status: "ok", ga4: 1, gsc: 1, gscQueries: 0, errors: [], ultimaColeta: "2026-12-03T10:00:00.000Z" });
+    renderPage();
+    await screen.findByText("Post Alfa");
+    expect(PerformanceService.overview).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    expect(await screen.findByText("Dados do Google atualizados.")).toBeTruthy();
+    expect(PerformanceService.refresh).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(PerformanceService.overview).toHaveBeenCalledTimes(2));
+  });
+
+  it("limite atingido: mostra quanto falta e não recarrega", async () => {
+    PerformanceService.refresh.mockRejectedValue({ response: { status: 429, headers: { "retry-after": "1500" } } });
+    renderPage();
+    await screen.findByText("Post Alfa");
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    expect(await screen.findByText(/Tente de novo em 25 min/)).toBeTruthy();
+    expect(PerformanceService.overview).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("refreshMessage", () => {
+  it("cobre configuração ausente, falha parcial e erro de rede", () => {
+    expect(refreshMessage(null, { response: { status: 409 } }).text).toMatch(/não está configurado/);
+    expect(refreshMessage({ status: "parcial", errors: ["GA4: 403"] }).text).toContain("GA4: 403");
+    expect(refreshMessage(null, {}).tone).toBe("error");
   });
 });

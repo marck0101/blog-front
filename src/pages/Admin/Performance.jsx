@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowRight, Info, Pencil } from "lucide-react";
+import { AlertCircle, ArrowRight, Info, Pencil, RefreshCw } from "lucide-react";
 import Header from "../../components/Header";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
@@ -8,7 +8,7 @@ import FilterChips from "../../components/FilterChips";
 import SortableTh from "../../components/SortableTh";
 import useSortPreference from "../../hooks/useSortPreference";
 import PerformanceService from "../../services/performance.service";
-import { formatCls, formatDuration, formatMs, variation } from "../../utils/performance";
+import { formatCls, formatDuration, formatMs, refreshMessage, variation } from "../../utils/performance";
 
 const PERIODS = [
   { value: "30", label: "30 dias" },
@@ -507,6 +507,48 @@ function SaudeTecnica({ attempt }) {
   );
 }
 
+function RefreshButton({ onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(null);
+
+  const run = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const result = await PerformanceService.refresh();
+      setMessage(refreshMessage(result));
+      onDone();
+    } catch (err) {
+      setMessage(refreshMessage(null, err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toneClass = {
+    ok: "text-green-700 dark:text-green-400",
+    info: "text-gray-600 dark:text-gray-300",
+    error: "text-red-700 dark:text-red-400",
+  };
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-60 disabled:cursor-wait"
+      >
+        <RefreshCw size={14} className={busy ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden="true" />
+        {busy ? "Atualizando…" : "Atualizar agora"}
+      </button>
+      <p role="status" aria-live="polite" className={`text-xs max-w-xs text-right ${message ? toneClass[message.tone] : ""}`}>
+        {message?.text}
+      </p>
+    </div>
+  );
+}
+
 const failureMessage = (err) =>
   err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT"
     ? "O desempenho demorou demais para responder."
@@ -550,7 +592,10 @@ export default function Performance() {
               <Link to="/admin/metrics" className="underline">Voltar para Métricas</Link>.
             </p>
           </div>
-          <FilterChips options={PERIODS} selected={days} onChange={setDays} multiSelect={false} showAll={false} />
+          <div className="flex flex-wrap items-start gap-3">
+            <FilterChips options={PERIODS} selected={days} onChange={setDays} multiSelect={false} showAll={false} />
+            <RefreshButton onDone={() => setAttempt((n) => n + 1)} />
+          </div>
         </div>
 
         {error && (

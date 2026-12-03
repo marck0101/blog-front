@@ -129,7 +129,7 @@ Ordem de merge: backend primeiro quando houver par (a API muda antes do front).
   PR #43 (docs). A enquete (PR #48) e o personalizador de leitura (PR #65) já estão na main.
 - **Modo tutorial do painel como recurso opcional (P-30):** PR #49 (par: blog-backend #57).
 - **Desempenho no painel:** PR #59 (página, PERF-03), #60 ("Quase lá no Google" e funil, PERF-04) e #61 (saúde técnica,
-  PERF-05); pares no backend: #67, #68 e #69.
+  PERF-05); pares no backend: #67, #68 e #69. Botão "Atualizar agora" (PERF-02) em PR à parte, 03/12/2026.
 
 ## Baixa — Feito desde 24/11/2026 (registro, com PR)
 

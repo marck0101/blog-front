@@ -28,3 +28,20 @@ export function formatCls(value) {
   if (value === null || value === undefined) return "—";
   return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 }
+
+// Texto do resultado do "Atualizar agora"
+export function refreshMessage(result, err) {
+  if (err) {
+    const status = err.response?.status;
+    if (status === 409) return { tone: "info", text: "O Google ainda não está configurado no backend, então não há o que atualizar." };
+    if (status === 429) {
+      const min = Math.max(1, Math.ceil(Number(err.response.headers?.["retry-after"] || 60) / 60));
+      return { tone: "error", text: `Limite de 3 atualizações por hora atingido. Tente de novo em ${min} min.` };
+    }
+    return { tone: "error", text: "Não foi possível atualizar agora. A coleta automática segue rodando uma vez por dia." };
+  }
+  if (result.status === "parcial") {
+    return { tone: "error", text: `Atualizado em parte. Falhou: ${result.errors.join("; ")}` };
+  }
+  return { tone: "ok", text: "Dados do Google atualizados." };
+}

@@ -1,6 +1,9 @@
 import api from "./api";
 import { METRICS_TIMEOUT_MS } from "./metrics.service";
 
+// A coleta chama o Google na hora; a função da Vercel tem até 60 s
+const REFRESH_TIMEOUT_MS = 60_000;
+
 const PerformanceService = {
   // GA4 + Search Console + leituras internas, lidos do banco (days: 30, 90 ou 365)
   // { days, periodo, periodoAnterior, resumo: { atual, anterior }, porCategoria, porPost, ultimaColeta }
@@ -28,6 +31,14 @@ const PerformanceService = {
   // { configurado, campoConfigurado, estrategia, intervaloDias, paginas: [{ url, pagePath, tipo, post, laboratorio, ultimaTentativa, proximaMedicao, campo, campoMotivo }] }
   async saudeTecnica() {
     const { data } = await api.get("/dashboard/performance/saude-tecnica", { timeout: METRICS_TIMEOUT_MS });
+    return data;
+  },
+
+  // "Atualizar agora": roda na hora a coleta do GA4 e do Search Console (limite de 3 por hora)
+  // { status: "ok" | "parcial", ga4, gsc, gscQueries, errors, ultimaColeta }
+  // Erros: 409 = Google não configurado; 429 = limite (header Retry-After em segundos)
+  async refresh() {
+    const { data } = await api.post("/dashboard/performance/refresh", null, { timeout: REFRESH_TIMEOUT_MS });
     return data;
   },
 };
