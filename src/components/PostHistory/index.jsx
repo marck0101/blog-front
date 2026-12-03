@@ -101,12 +101,12 @@ export default function PostHistory({ postId, dirty, onClose, onRestored }) {
   const snapshot = current?.snapshot;
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Histórico de versões">
+    <div className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Histórico de versões">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 shrink-0">
         <p className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
           <History size={16} /> Histórico de versões
         </p>
-        <button type="button" onClick={onClose} aria-label="Fechar histórico" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+        <button type="button" onClick={onClose} aria-label="Fechar histórico" className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800">
           <X size={18} />
         </button>
       </div>
@@ -153,7 +153,7 @@ export default function PostHistory({ postId, dirty, onClose, onRestored }) {
                   <span className="flex items-center gap-2">
                     <span className="font-mono text-sm font-semibold">v{rev.version}</span>
                     {rev.version === latest && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">atual</span>
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-sm bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">atual</span>
                     )}
                     <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{dateTime(rev.createdAt)}</span>
                   </span>
@@ -179,7 +179,7 @@ export default function PostHistory({ postId, dirty, onClose, onRestored }) {
         {/* PRÉVIA */}
         <div className="flex-1 min-h-0 overflow-y-auto">
           {selected != null && (
-            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 backdrop-blur">
+            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm">
               <p className="flex-1 min-w-0 text-sm text-gray-600 dark:text-gray-300">
                 <span className="font-mono font-semibold text-gray-900 dark:text-white">v{selected}</span>
                 {selected === latest ? " · é o que está salvo agora" : " · como o post estava nesta versão"}

@@ -5,7 +5,7 @@ import { trackEvent } from "../utils/analytics";
 import { useFeatures } from "../utils/features";
 
 const OPTIONS = [
-  { value: "atual", label: "Visual atual", icon: Palette },
+  { value: "atual", label: "Relatório de campo", icon: Palette },
   { value: "jornal", label: "Jornal", icon: Newspaper },
   { value: "terminal", label: "Terminal", icon: SquareTerminal },
 ];

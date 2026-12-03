@@ -68,7 +68,40 @@ export const AUTOMACAO_STATUS = {
   atrasada: { label: "Atrasada", symbol: "▲", tone: BRICK },
   falhou: { label: "Falhou", symbol: "✕", tone: BRICK },
   nunca_rodou: { label: "Nunca rodou", symbol: "–", tone: NOTE },
+  nao_conectada: { label: "Não conectada", symbol: "–", tone: NOTE },
 };
+
+export const NAO_CONECTADA_HINT = "Ainda não mandou nenhum sinal. Ligar esta rotina é o item C1.";
+
+/**
+ * Rótulo único de uma rotina (Hoje e Automações). Rotina que nunca mandou sinal é
+ * "Não conectada" (neutra, não é atraso); atrasada é quem já deu sinal e parou.
+ */
+export function jobLabel(job) {
+  if (job?.neverRan || job?.status === "nunca_rodou") {
+    return { key: "nao_conectada", ...AUTOMACAO_STATUS.nao_conectada, hint: NAO_CONECTADA_HINT };
+  }
+  const key = AUTOMACAO_STATUS[job?.status] ? job.status : "ok";
+  return { key, ...AUTOMACAO_STATUS[key], hint: null };
+}
+
+/** 900 -> "15 min"; 3600 -> "1 h"; 86400 -> "24 h" */
+export function everyLabel(sec) {
+  if (!Number.isFinite(sec) || sec <= 0) return "—";
+  if (sec < 3600) return `${Math.round(sec / 60)} min`;
+  return `${Math.round((sec / 3600) * 10) / 10} h`.replace(".", ",");
+}
+
+/** Contagem do tile: "Não conectada" não é problema */
+export function jobsSummary(jobs = []) {
+  const labels = jobs.map((j) => jobLabel(j).key);
+  const total = jobs.length;
+  const conectadas = labels.filter((k) => k !== "nao_conectada").length;
+  const problema = labels.filter((k) => k === "atrasada" || k === "falhou").length;
+  return { total, conectadas, problema, text: `${conectadas} de ${total} conectadas · ${problema} com problema` };
+}
+
+export const historyLink = (job) => `/admin/cockpit/automacoes?job=${encodeURIComponent(job)}`;
 
 export const PLACAR_STATUS = {
   abaixo: { label: "Abaixo da meta", symbol: "▼", tone: BRICK },

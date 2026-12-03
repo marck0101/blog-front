@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Personalizador de leitura (src/utils/leitura.js, public/theme-init.js).
+   Atributos no <html>, só quando fogem do padrão: data-tam, data-larg e
+   data-cor. Valem no post (.post-content e .skin-post); o resto do blog não
+   muda de tamanho nem de largura.
+
+   Cores de destaque: cada uma troca a escala --b-* do Relatório de campo.
+   Tijolo é o padrão (sem atributo). Medidas de contraste (AA nos dois temas,
+   texto 4,5:1 e borda 3:1) em docs/leitura-personalizada.md; gerador em
+   C:\dev\saidas\blog\_tools\acentos.mjs.
+   ========================================================================== */
+
+/* Tamanho do texto do post: o padrão é o prose-lg (1,125rem) */
+html[data-tam="grande"] .post-content {
+  font-size: 1.25rem;
+}
+html[data-tam="maior"] .post-content {
+  font-size: 1.4rem;
+}
+
+/* Largura da coluna do post: o padrão é max-w-3xl (48rem) */
+html[data-larg="estreita"] .skin-post {
+  max-width: 40rem;
+}
+html[data-larg="larga"] .skin-post {
+  max-width: 56rem;
+}
+
+/* Cores de destaque */
+html.relatorio[data-cor="azul"] {
+  --b-50: 239 243 250;
+  --b-100: 219 229 245;
+  --b-200: 184 203 234;
+  --b-300: 148 179 230;
+  --b-400: 110 153 221;
+  --b-500: 86 135 215;
+  --b-600: 44 98 186;
+  --b-700: 37 83 157;
+  --b-800: 31 70 132;
+  --b-900: 25 57 107;
+  --b-950: 20 46 87;
+}
+html.relatorio[data-cor="verde"] {
+  --b-50: 240 250 244;
+  --b-100: 221 244 230;
+  --b-200: 186 232 205;
+  --b-300: 79 196 128;
+  --b-400: 57 172 105;
+  --b-500: 51 153 93;
+  --b-600: 37 111 68;
+  --b-700: 28 84 51;
+  --b-800: 20 61 37;
+  --b-900: 13 38 23;
+  --b-950: 6 19 12;
+}
+html.relatorio[data-cor="violeta"] {
+  --b-50: 244 240 249;
+  --b-100: 230 222 242;
+  --b-200: 206 188 230;
+  --b-300: 192 170 223;
+  --b-400: 167 137 210;
+  --b-500: 145 107 199;
+  --b-600: 121 74 186;
+  --b-700: 104 62 163;
+  --b-800: 90 53 141;
+  --b-900: 75 45 118;
+  --b-950: 64 38 100;
+}
+html.relatorio[data-cor="grafite"] {
+  --b-50: 244 245 246;
+  --b-100: 229 232 235;
+  --b-200: 204 209 215;
+  --b-300: 166 175 185;
+  --b-400: 141 152 165;
+  --b-500: 124 137 152;
+  --b-600: 90 101 114;
+  --b-700: 74 83 94;
+  --b-800: 61 68 77;
+  --b-900: 47 53 60;
+  --b-950: 36 40 46;
+}

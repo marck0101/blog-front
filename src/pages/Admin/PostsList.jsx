@@ -4,6 +4,7 @@ import PostsService from "../../services/posts.service";
 import SubscriberService from "../../services/subscriber.service";
 import PublishToggle from "../../components/PublishToggle";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import PostSkeleton from "../../components/PostSkeleton";
 import EmptyState from "../../components/EmptyState";
@@ -290,7 +291,12 @@ export default function PostsList() {
 
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Posts</h1>
+          <div>
+            <h1 className="text-2xl font-bold">Posts <PageHelp page="posts" /></h1>
+            <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
+              Rascunhos, agendados e publicados. Abra um post para editar, revisar e agendar.
+            </p>
+          </div>
           {loading ? (
             <Skeleton as="span" className="inline-block h-4 w-16" />
           ) : (
@@ -371,7 +377,7 @@ export default function PostsList() {
         )}
 
         {!loading && posts.length > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-3 min-h-[2.5rem]">
+          <div className="mb-3 flex flex-wrap items-center gap-3 min-h-10">
             <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer">
               <input type="checkbox" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-blue-600" />
               {selected.size > 0 ? `${selected.size} selecionado(s)` : "Selecionar todos da página"}
@@ -384,7 +390,7 @@ export default function PostsList() {
                 </button>
                 <span className="flex items-center gap-1">
                   <select aria-label="Season para os selecionados" value={bulkSeason} onChange={(e) => setBulkSeason(e.target.value)}
-                    className="input !w-auto !py-1.5 text-sm">
+                    className="input w-auto! py-1.5! text-sm">
                     <option value="">Sem season</option>
                     {seasons.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
                   </select>

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { ShieldCheck, KeyRound, LogOut, CheckCircle2, AlertTriangle } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import { AuthContext } from "../../context/authContext";
 import AuthService from "../../services/auth.service";
@@ -58,7 +59,7 @@ export default function Security() {
       <Header />
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck size={22} /> Segurança</h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck size={22} /> Segurança <PageHelp page="security" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
             O painel exige duas etapas: Google (ou senha, reserva) e o código do app autenticador.
           </p>
@@ -104,7 +105,7 @@ export default function Security() {
                 aria-label="Código de 6 dígitos do app autenticador"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="input !w-40 font-mono text-center tracking-widest"
+                className="input w-40! font-mono text-center tracking-widest"
               />
               <button disabled={busy || code.length !== 6} className="px-4 py-2 rounded-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-sm font-medium disabled:opacity-50">
                 {busy ? "Gerando..." : "Gerar novos códigos"}

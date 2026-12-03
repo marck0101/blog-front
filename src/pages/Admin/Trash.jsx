@@ -4,6 +4,7 @@ import PostsService from "../../services/posts.service";
 import AudiencesService from "../../services/audiences.service";
 import SubscriberService from "../../services/subscriber.service";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { Loading, SkeletonCards } from "../../components/Skeleton";
 import useSortPreference from "../../hooks/useSortPreference";
 import SortSelect from "../../components/SortSelect";
@@ -210,7 +211,8 @@ export default function Trash() {
         <SEO robots="noindex, nofollow" />
         <Header />
         <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
-          <h1 className="text-2xl font-bold mb-4">Lixeira</h1>
+          <h1 className="text-2xl font-bold">Lixeira <PageHelp page="trash" /></h1>
+          <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>
           <TrashTabs current="publicos" />
           <AudiencesTrash />
         </main>
@@ -291,7 +293,7 @@ function PostsTrash() {
       <>
         <Header />
         <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-4">
-          <h1 className="text-2xl font-bold">Lixeira</h1>
+          <h1 className="text-2xl font-bold">Lixeira <PageHelp page="trash" /></h1>
           <TrashTabs current="posts" />
           <Loading label="Carregando lixeira" className="space-y-4">
             {Array.from({ length: 5 }).map((_, index) => <PostSkeleton key={index} />)}
@@ -326,7 +328,8 @@ function PostsTrash() {
       <Header />
 
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 text-gray-900 dark:text-gray-100">
-        <h1 className="text-2xl font-bold mb-4">Lixeira</h1>
+        <h1 className="text-2xl font-bold">Lixeira <PageHelp page="trash" /></h1>
+          <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 mb-4">Posts e listas de envio excluídos. Restaure ou apague de vez.</p>
         <TrashTabs current="posts" />
         <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>
@@ -368,7 +371,7 @@ function PostsTrash() {
                   <div className="flex-1 min-w-0">
                     <h2 className="text-lg font-semibold">{post.title}</h2>
                     <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-300">
-                      <span title="Status antes de ir para a lixeira" className={`text-xs px-1.5 py-0.5 rounded font-medium ${prev.style}`}>
+                      <span title="Status antes de ir para a lixeira" className={`text-xs px-1.5 py-0.5 rounded-sm font-medium ${prev.style}`}>
                         era {prev.label}
                       </span>
                       <span>{categoryLabel(post.category)}</span>

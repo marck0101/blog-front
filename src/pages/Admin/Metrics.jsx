@@ -132,7 +132,7 @@ function WeeklyBars({ weekly }) {
               className="w-full max-w-8 rounded-t bg-blue-600 dark:bg-blue-500 group-hover:bg-blue-700 dark:group-hover:bg-blue-400 transition-colors"
               style={{ height: `${Math.max((w.new / max) * 85, w.new ? 4 : 0)}%` }}
             />
-            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-gray-900 text-white text-xs px-2 py-1 shadow z-10">
+            <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-gray-900 text-white text-xs px-2 py-1 shadow-sm z-10">
               Semana de {label(w)}: {w.new} novo(s)
               {w.unsubscribed > 0 && `, ${w.unsubscribed} saída(s)`}
             </div>
@@ -208,7 +208,7 @@ function Engagement({ data }) {
         <Card title="Compartilhado por canal" subtitle="Botão usado no post">
           <BarList items={channelItems(data.sharesByChannel)} empty="Nenhum compartilhamento no período." />
         </Card>
-        <Card title="Visitas por canal" subtitle="Quem chegou por um link compartilhado (utm_medium=share)">
+        <Card title="Visitas por canal" subtitle="Quem chegou por um link compartilhado (utm_medium=social/email; links antigos com utm_medium=share também contam)">
           <BarList items={channelItems(data.visitsByChannel)} empty="Nenhuma visita por compartilhamento no período." />
         </Card>
         <Card title="Posts com mais engajamento" subtitle="Favoritos + compartilhamentos + visitas por compartilhamento">
@@ -232,25 +232,39 @@ function Engagement({ data }) {
   );
 }
 
+// Timeout do axios vem como ECONNABORTED/ETIMEDOUT, sem resposta do servidor
+const failureMessage = (err) =>
+  err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT"
+    ? "As métricas demoraram demais para responder."
+    : "Não foi possível carregar as métricas.";
+
 export default function Metrics() {
   const [days, setDays] = useState("30");
   const [data, setData] = useState(null);
   const [engagement, setEngagement] = useState(null);
   const [error, setError] = useState(null);
+  const [engagementError, setEngagementError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [campaignSort, setCampaignSort] = useSortPreference("admin-metrics-campaigns-sort", CAMPAIGN_SORTS, "recent");
 
   useEffect(() => {
     let active = true;
     MetricsService.overview(Number(days))
       .then((d) => active && (setData(d), setError(null)))
-      .catch(() => active && setError("Erro ao carregar métricas."));
+      .catch((err) => active && setError(failureMessage(err)));
     MetricsService.engagement(Number(days))
-      .then((d) => active && setEngagement(d))
-      .catch(() => active && setEngagement(null));
+      .then((d) => active && (setEngagement(d), setEngagementError(false)))
+      .catch(() => active && (setEngagement(null), setEngagementError(true)));
     return () => {
       active = false;
     };
-  }, [days]);
+  }, [days, attempt]);
+
+  const retry = () => {
+    setError(null);
+    setEngagementError(false);
+    setAttempt((n) => n + 1);
+  };
 
   const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
@@ -262,14 +276,19 @@ export default function Metrics() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Métricas</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-300">Assinantes, emails e o engajamento dos leitores com os posts.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-300">Assinantes, emails e o engajamento dos leitores com os posts.{" "}
+              <Link to="/admin/desempenho" className="underline">Ver desempenho no Google</Link>.
+            </p>
           </div>
           <FilterChips options={PERIODS} selected={days} onChange={setDays} multiSelect={false} showAll={false} />
         </div>
 
         {error && (
-          <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
-            <AlertCircle size={16} className="shrink-0" /> {error}
+          <div role="alert" className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+            <AlertCircle size={16} className="shrink-0" /> <span className="flex-1">{error}</span>
+            <button type="button" onClick={retry} className="shrink-0 px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-700 font-medium hover:bg-red-100 dark:hover:bg-red-900/40">
+              Tentar de novo
+            </button>
           </div>
         )}
 
@@ -415,6 +434,14 @@ export default function Metrics() {
             <ContentPerformance />
 
             {engagement && <Engagement data={engagement} />}
+            {!engagement && engagementError && (
+              <div role="alert" className="flex items-center gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-sm">
+                <AlertCircle size={16} className="shrink-0" /> <span className="flex-1">Não foi possível carregar o engajamento dos leitores.</span>
+                <button type="button" onClick={retry} className="shrink-0 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/40">
+                  Tentar de novo
+                </button>
+              </div>
+            )}
 
             <p className="text-xs text-gray-500 dark:text-gray-300">
               Abertura depende de imagens carregadas (Apple Mail pode marcar sozinho; quem bloqueia imagens só conta

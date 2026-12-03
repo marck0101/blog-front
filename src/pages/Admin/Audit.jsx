@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ScrollText } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import Pagination from "../../components/Pagination";
 import DateRangePicker from "../../components/DateRangePicker";
@@ -28,7 +29,7 @@ function Target({ entry }) {
       </Link>
     );
   }
-  if (label) return <span className="break-words">{label}</span>;
+  if (label) return <span className="wrap-break-word">{label}</span>;
   return <span className="text-gray-400">{type === "subscriber" ? "Assinante (só o id)" : "—"}</span>;
 }
 
@@ -38,7 +39,7 @@ function Meta({ meta }) {
   return (
     <span className="flex flex-wrap gap-1 mt-1">
       {items.map((m) => (
-        <span key={m.key} className="text-xs rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-1.5 py-0.5">
+        <span key={m.key} className="text-xs rounded-sm bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-1.5 py-0.5">
           {m.text}
         </span>
       ))}
@@ -88,7 +89,7 @@ export default function Audit() {
       <Header />
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ScrollText size={22} /> Auditoria</h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><ScrollText size={22} /> Auditoria <PageHelp page="audit" /></h1>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
             Quem fez o quê no painel e quando. O registro guarda a ação, nunca o conteúdo, e some sozinho depois de 365 dias.
           </p>
@@ -103,7 +104,7 @@ export default function Audit() {
               setAction(e.target.value);
               setPage(1);
             }}
-            className="input !w-auto max-w-full"
+            className="input w-auto! max-w-full"
           >
             <option value="">Todas as ações</option>
             {AUDIT_ACTIONS.map((a) => (

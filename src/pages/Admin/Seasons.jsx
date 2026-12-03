@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Layers, Pencil, Trash2, Plus, ExternalLink, ArrowUp, ArrowDown } from "lucide-react";
 import Header from "../../components/Header";
+import PageHelp from "../../components/Admin/PageHelp";
 import { SkeletonCards } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -226,7 +227,7 @@ export default function AdminSeasons() {
       <main className="admin-content max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2"><Layers size={22} /> Seasons</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2"><Layers size={22} /> Seasons <PageHelp page="seasons" /></h1>
             <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 max-w-2xl">
               Séries de posts que se complementam. O leitor só vê a season depois que ela tiver pelo menos
               um post publicado. A ordem dos episódios é o campo &quot;Nº do episódio&quot; de cada post; a ordem das
@@ -284,12 +285,12 @@ export default function AdminSeasons() {
                     <span className="flex items-center">
                       <button type="button" disabled={reordering || index === 0} onClick={() => move(index, -1)}
                         aria-label={`Subir "${season.title}"`} title="Subir"
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                        className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                         <ArrowUp size={16} />
                       </button>
                       <button type="button" disabled={reordering || index === seasons.length - 1} onClick={() => move(index, 1)}
                         aria-label={`Descer "${season.title}"`} title="Descer"
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
+                        className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30">
                         <ArrowDown size={16} />
                       </button>
                     </span>

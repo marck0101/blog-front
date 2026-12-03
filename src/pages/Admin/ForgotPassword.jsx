@@ -54,13 +54,13 @@ export default function ForgotPassword() {
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="border p-2 rounded"
+              className="border p-2 rounded-sm"
               required
             />
 
             <button
               disabled={loading}
-              className="bg-black text-white p-2 rounded disabled:opacity-60"
+              className="bg-black text-white p-2 rounded-sm disabled:opacity-60"
             >
               {loading ? "Enviando..." : "Enviar link"}
             </button>

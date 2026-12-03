@@ -2,6 +2,61 @@
 
 Formato livre, mais recente primeiro.
 
+## 02/12/2026 · P-28 · Personalizador de leitura (skins)
+
+- **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
+
+## 02/12/2026 · Relatório de campo padrão, UTM 1.2, sitemaps, entidade única e dependências
+
+- Relatório de campo vira o visual padrão do blog (`atual` passa a ser o Relatório; Jornal e Terminal continuam) (PR #54).
+- Botões de compartilhar usam o Padrão de UTM 1.2: `utm_medium=social` (e-mail: `email`), `utm_content=topo|fim`; links antigos com `share` continuam contando (PR #53).
+- Rewrites dos sitemaps filhos e `dateModified` pela data de conteúdo (`contentUpdatedAt`) (PR #55; par: backend #64).
+- Entidade única do negócio (`#negocio`, `ProfessionalService`) no JSON-LD (PR #57). `PERFIL_EMPRESA_URL` segue vazio.
+- Dependências: `lucide-react` 1.82.0 com ícones de marca próprios (PR #62); Tailwind CSS 3.4 para 4.3 (PR #63); grupo "menores" e `jsdom` 31. Teste instável do `useExperiment` corrigido (PR #64).
+
+## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+
+- Rodapé com a coluna "Temas" e o link "Pré-diagnóstico gratuito do seu site"; o prerender da home e de `/sobre` linka o pré-diagnóstico e os temas (PR #56).
+
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (front)
+
+- Novo: componente `Poll` e `PostPolls`. O texto do post com `<div data-poll="chave"></div>` ganha a enquete, montada por portal, sem mexer no HTML. O JS (import preguiçoso) e a chamada à API só acontecem quando a enquete chega perto da tela (IntersectionObserver). Altura reservada por CSS (só com JavaScript), então o resultado não empurra o texto.
+- Voto: botões num grupo (`fieldset`/`legend`), resultado em `aria-live="polite"`, texto "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Depois do voto: "Você está entre os X% que responderam ‘opção’" (com 20 votos ou mais) ou "Obrigado! O resultado aparece quando houver mais votos." O navegador guarda só a opção escolhida em `localStorage` (`poll:<chave>`), e quem já votou vê o resultado direto. Evento `poll_vote` (`poll_id`, `opcao`) só para quem aceitou os cookies.
+- Sem JavaScript: o post não mostra nada no lugar da enquete (o marcador vazio não ocupa espaço). Decisão registrada: a pergunta não entra no prerender.
+- Recurso novo "Enquetes" em Liga/desliga do blog (`polls`, padrão ligado).
+- Admin: página `/admin/enquetes` (grupo Audiência): cria, edita, liga/desliga e exclui, com total e % por opção, e botão para copiar o código do post.
+- Editor do post: botão "Inserir enquete" (nó TipTap `pollBlock`). Sem ele, o TipTap apagaria o `div` ao salvar um post com enquete.
+- **Depende do backend (`feat/lab-enquete`, vai antes).** Testes: componente, página do admin, serviço e nó do editor.
+
+## 30/11/2026 · P-32 · WhatsApp correto e origem discreta no pré-diagnóstico
+
+- **WhatsApp corrigido:** o número estava com dígitos trocados (`5555963370494`); o certo é `5555996337049`, ou (55) 99633-7049. Agora vem de uma fonte única, `src/config/contato.js`, usada pelo pré-diagnóstico (React e prerender) e pelo rodapé. O teste `src/config/contato.test.js` trava o número e falha se o errado voltar em `src/`, `api/`, `public/` ou `index.html`.
+- **Pré-diagnóstico:** sai da tela o campo "Referência que vai no fim da mensagem". A origem continua indo sozinha, na última linha do WhatsApp e do e-mail, em texto simples: "(vim pelo blog)" ou "(vim pelo blog: como aparecer no google)". O evento `pre_diagnostico_cta` no GA4 continua com `origin_path`. Saem `cleanRef` e `refLine`, e entra `originNote`.
+- O Placar do Cockpit passa a descrever o formato novo da linha.
+
+## 29/11/2026 · P-27 A · Admin organizado: 4 grupos, ajuda e Comece aqui
+
+- Menu do admin em 4 grupos: Conteúdo (Posts, Calendário, Séries, Mapa de links, Destaques da home, Lixeira), Audiência (Assinantes, Listas de envio, E-mails, Comentários, Sugestões), Resultados (Hoje, Visão do blog, Métricas) e Operação (Liga/desliga, Segurança, Auditoria). Cada item ganha uma linha de descrição (também no `title`). Rotas inalteradas.
+- Rótulos novos: "Séries (Seasons)", "Mapa de links", "Destaques da home", "Listas de envio", "E-mails", "Hoje (Cockpit)", "Visão do blog", "Liga/desliga do blog".
+- Botão "?" ao lado do título das telas (`components/Admin/PageHelp`): "Para que serve" e "Quando usar", acessível (`aria-expanded`/`aria-controls`). Textos do menu, da ajuda e do "Comece aqui" em `config/adminPages.js`, fonte única.
+- Nova tela `/admin/comece-aqui` (privada, noindex), primeiro item do menu: mapa do painel e o caminho de um post, do rascunho ao acompanhamento.
+- Posts, Lixeira e Assinantes ganham uma linha de apoio sob o título.
+- Pendente: o "?" em Hoje (`Cockpit.jsx`) e em Métricas (`Metrics.jsx`), que estavam em outras branches.
+
+
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- Rotina que nunca mandou sinal (`neverRan`) deixa de aparecer como "Atrasada" em Hoje e "Nunca rodou" em Automações: as duas telas usam o mesmo rótulo (`jobLabel`, `utils/cockpit.js`), "Não conectada", em tom neutro, com a nota "Ainda não mandou nenhum sinal. Ligar esta rotina é o item C1.". "Atrasada" fica só para quem já deu sinal e parou; "Falhou", "Rodando" e "OK" não mudam.
+- Cada rotina mostra "último sinal: há X" (ou "nunca"), "esperado a cada: 15 min / 1 h / 24 h" (`expectedEverySec`, que a API já devolve em Hoje e em Automações) e o link "ver histórico", que abre `/admin/cockpit/automacoes?job=<rotina>`; a aba destaca e foca a rotina do link.
+- O resumo do tile conta só o que está ligado: "1 de 4 conectadas · 0 com problema". Rotina não conectada não entra em "com problema".
+- Sem mudança no backend. Testes novos em `utils/cockpit.test.js`, `Cockpit.test.jsx` e `CockpitAutomacoesPlacar.test.jsx`.
+
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- Painel Métricas: as chamadas de visão geral e de engajamento têm limite de 20 s (só elas; o resto do app e os uploads seguem como antes). Se falhar ou demorar, aparece o erro em português com o botão "Tentar de novo" em vez de "Carregando métricas…" para sempre.
+- Engajamento que falha deixa de sumir em silêncio: aparece o aviso "Não foi possível carregar o engajamento dos leitores." com o mesmo botão, e a visão geral continua na tela.
+- Testes: `src/pages/Admin/Metrics.test.jsx` (erro, timeout, nova tentativa, falha só do engajamento) e `src/services/metrics.service.test.js` (timeout só nas duas chamadas). Par do backend (cache de 60 s e consultas sem carregar destinatários). **Backend antes do front.**
+
 ## 29/11/2026 · P-28 · Laboratório de experiências: fichas da fase 1
 
 - Novo: `docs/laboratorio/`, com o framework de experimento e 5 fichas (skins de leitura, leitura em caminhos, mapa de leitura, enquetes anônimas e calculadoras). Cada ficha traz hipótese, métricas e eventos, como medir, custo de desempenho, riscos, critério de sucesso e esforço.

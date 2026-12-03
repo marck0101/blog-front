@@ -234,7 +234,7 @@ export default function BlogHeader({ activeNav }) {
             </Link>
           )}
 
-          <SuggestTopicChip location="header" className="hidden lg:inline-flex" />
+          <SuggestTopicChip location="header" className="max-lg:hidden" />
 
           <ThemeToggle />
           <SkinToggle />
