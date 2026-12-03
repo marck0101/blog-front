@@ -9,6 +9,8 @@ import { WHATSAPP_NUMBER } from "../config/contato.js";
 export const PORTFOLIO_URL = "https://marck0101.com.br/";
 export const SERVICES_SITE_URL = "https://servicos.marck0101.com.br/";
 export const BLOG_URL = "https://blog.marck0101.com.br/";
+// Blog satélite no Blogger (02/12/2026): mesmo autor, usa o @id #person no JSON-LD dele
+export const BLOG_SATELITE_URL = "https://marck0101.blogspot.com/";
 
 export const PERSON_ID = `${PORTFOLIO_URL}#person`;
 export const NEGOCIO_ID = `${PORTFOLIO_URL}#negocio`;
@@ -37,6 +39,7 @@ export const PESSOA_SAME_AS = [
   PORTFOLIO_URL,
   BLOG_URL,
   SERVICES_SITE_URL,
+  BLOG_SATELITE_URL,
   ...perfil,
 ];
 

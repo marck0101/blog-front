@@ -63,6 +63,7 @@ describe("Person schema", () => {
       "https://marck0101.com.br/",
       "https://blog.marck0101.com.br/",
       "https://servicos.marck0101.com.br/",
+      "https://marck0101.blogspot.com/",
     ]);
     expect(PERSON.worksFor).toEqual({ "@id": "https://marck0101.com.br/#negocio" });
   });
