@@ -107,29 +107,13 @@ decidir. Comparar sempre pela mediana de 3 execuções.
 
 ## Baixa — Cockpit: Automações e Placar (C5 e C3, front)
 
-Feitos em 27/11/2026: páginas `/admin/cockpit/automacoes` e `/admin/cockpit/placar`. Pendências:
-gráfico de linha das 13 semanas (hoje é tabela, acessível) e edição da agenda esperada das rotinas.
-Atualização de 01/12/2026: sem PR nem commit novo para essas duas pendências.
+Feitos em 27/11/2026: páginas `/admin/cockpit/automacoes` e `/admin/cockpit/placar`. Pendência:
+gráfico de linha das 13 semanas (hoje é tabela, acessível). A edição da agenda das rotinas e da
+meta mensal entrou em 03/12/2026 ("Editar agenda" em Automações e "Editar meta" em Hoje).
 
-## Média — Cockpit: editar meta e rotinas pelo painel
+## Média — Em PR, aguardando merge (atualizado em 03/12/2026)
 
-**O que é:** a C0 entregou a página Hoje (só leitura). A API já tem `GET/PUT /api/cockpit/meta`
-e `GET/POST/PUT /api/cockpit/jobs`, mas o painel ainda não tem tela para mudar a meta mensal
-nem a agenda esperada de cada rotina (hoje só por chamada direta à API).
-
-**Caminho sugerido:** seção "Configurar" no próprio `/admin/cockpit`, no padrão de
-`Features.jsx` (confirmação + aviso de resultado).
-
-
-## Média — Em PR, aguardando merge (levantamento de 01/12/2026, atualizado em 02/12/2026)
-
-Ordem de merge: backend primeiro quando houver par (a API muda antes do front).
-
-- **Laboratório de experiências (P-28):** leitura em caminhos nos posts, PR #47 (par: blog-backend #55); fichas da fase 1,
-  PR #43 (docs). A enquete (PR #48) e o personalizador de leitura (PR #65) já estão na main.
-- **Modo tutorial do painel como recurso opcional (P-30):** PR #49 (par: blog-backend #57).
-- **Desempenho no painel:** PR #59 (página, PERF-03), #60 ("Quase lá no Google" e funil, PERF-04) e #61 (saúde técnica,
-  PERF-05); pares no backend: #67, #68 e #69. Botão "Atualizar agora" (PERF-02) em PR à parte, 03/12/2026.
+Nenhum: os PRs listados aqui em 01 e 02/12 (#43, #47, #49, #59, #60, #61 e o "Atualizar agora", #67) já estão na main.
 
 ## Baixa — Feito desde 24/11/2026 (registro, com PR)
 

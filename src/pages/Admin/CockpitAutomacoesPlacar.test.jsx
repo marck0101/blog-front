@@ -7,7 +7,7 @@ vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../components/SEO", () => ({ default: () => null }));
 vi.mock("../../hooks/useToast", () => ({ useToast: () => toast }));
 vi.mock("../../services/cockpit.service", () => ({
-  default: { getAutomacoes: vi.fn(), getPlacar: vi.fn(), savePlacarMetas: vi.fn() },
+  default: { getAutomacoes: vi.fn(), getPlacar: vi.fn(), savePlacarMetas: vi.fn(), updateJob: vi.fn() },
 }));
 
 import CockpitService from "../../services/cockpit.service";
@@ -119,5 +119,59 @@ describe("Cockpit: Placar", () => {
     fireEvent.click(button);
     await waitFor(() => expect(CockpitService.savePlacarMetas).toHaveBeenCalledWith({ contatos_semana: null, receita_mes: 2500.5 }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("Metas salvas", "success"));
+  });
+});
+
+describe("Cockpit: Automações, editar agenda", () => {
+  const openEditor = async () => {
+    CockpitService.getAutomacoes.mockResolvedValue({ jobs: [job({ job: "a", label: "Rotina A" })] });
+    render(<MemoryRouter><CockpitAutomacoes /></MemoryRouter>);
+    const card = within(await screen.findByLabelText("Rotina A"));
+    fireEvent.click(card.getByRole("button", { name: "Editar agenda de Rotina A" }));
+    return within(card.getByRole("form", { name: "Agenda de Rotina A" }));
+  };
+
+  it("abre com a agenda atual nas unidades certas", async () => {
+    const form = await openEditor();
+    expect(form.getByLabelText("Nome").value).toBe("Rotina A");
+    expect(form.getByLabelText("Esperado a cada: quantidade").value).toBe("1");
+    expect(form.getByLabelText("Esperado a cada: unidade").value).toBe("d");
+    expect(form.getByLabelText("Folga: quantidade").value).toBe("1");
+    expect(form.getByLabelText("Folga: unidade").value).toBe("h");
+  });
+
+  it("confirma o antes → depois e manda só o que mudou", async () => {
+    CockpitService.updateJob.mockResolvedValue({});
+    const form = await openEditor();
+    fireEvent.change(form.getByLabelText("Esperado a cada: quantidade"), { target: { value: "12" } });
+    fireEvent.change(form.getByLabelText("Esperado a cada: unidade"), { target: { value: "h" } });
+    fireEvent.click(form.getByRole("button", { name: "Salvar" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    expect(dialog.getByText("Esperado a cada")).toBeTruthy();
+    expect(dialog.getByText("24 h")).toBeTruthy();
+    expect(dialog.getByText("12 h")).toBeTruthy();
+    expect(dialog.queryByText("Folga")).toBeNull();
+    fireEvent.click(dialog.getByRole("button", { name: "Salvar rotina" }));
+    await waitFor(() => expect(CockpitService.updateJob).toHaveBeenCalledWith("a", { expectedEverySec: 43200 }));
+    await waitFor(() => expect(CockpitService.getAutomacoes).toHaveBeenCalledTimes(2));
+    expect(toast).toHaveBeenCalledWith("Agenda da rotina salva", "success");
+  });
+
+  it("sem mudança avisa; fora do limite mostra o erro no campo", async () => {
+    const form = await openEditor();
+    fireEvent.click(form.getByRole("button", { name: "Salvar" }));
+    expect(form.getByRole("status").textContent).toBe("Nada mudou.");
+    fireEvent.change(form.getByLabelText("Esperado a cada: quantidade"), { target: { value: "0" } });
+    fireEvent.click(form.getByRole("button", { name: "Salvar" }));
+    expect(form.getByRole("alert").textContent).toMatch(/1 minuto e 31 dias/);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(CockpitService.updateJob).not.toHaveBeenCalled();
+  });
+
+  it("Cancelar fecha o formulário sem salvar", async () => {
+    const form = await openEditor();
+    fireEvent.click(form.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("form", { name: "Agenda de Rotina A" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Editar agenda de Rotina A" })).toBeTruthy();
   });
 });

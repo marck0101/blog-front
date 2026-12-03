@@ -24,6 +24,18 @@ const CockpitService = {
     return data.metas;
   },
 
+  // Meta mensal de receita (tile Receita da página Hoje)
+  async saveMeta(valor) {
+    const { data } = await api.put("/cockpit/meta", { valor });
+    return data.valor;
+  },
+
+  // Agenda de uma rotina: só os campos que mudaram (label, expectedEverySec, graceSec)
+  async updateJob(job, body) {
+    const { data } = await api.put(`/cockpit/jobs/${encodeURIComponent(job)}`, body);
+    return data.job;
+  },
+
   // ===== Experimentos =====
   async listExperiments(params = {}) {
     const { data } = await api.get("/cockpit/experiments", { params });
