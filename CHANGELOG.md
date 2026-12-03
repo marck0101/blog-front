@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 03/12/2026 · Redirecionador /r e blog satélite
+
+- **`/r/:token`** vai para o redirecionador do backend (`api.blog.marck0101.com.br/r/:token`) com `X-Robots-Tag: noindex, nofollow` (PR #70; par: blog-backend #85).
+  - Os links precisam usar `blog.marck0101.com.br/r/...`: o domínio raiz é outro projeto.
+- **HTML pré-renderizado:** o rodapé do post e o `<noscript>` das listas ganham a navegação do blog (artigos, temas, seasons, sobre, pré-diagnóstico) (PR #69).
+  - Na auditoria de 02/12, `/sobre`, `/seasons/*`, `/temas/*` e `/pre-diagnostico` tinham só 1 ou 2 links internos no HTML bruto.
+- **Blog satélite** (`marck0101.blogspot.com`) no `sameAs` da entidade `Person`, sem mudar o `@id` (PR #69).
+
 ## 03/12/2026 · TEST-08 · Teste de ponta a ponta do agendamento
 
 - `npm run test:e2e` (Playwright, local e opcional): login → criar e agendar no editor → a data chega → rotina diária → post no ar → aviso pendente no Dashboard e em Envios, contra o backend real com MongoDB em memória (`e2e/servidor.mjs`). Instruções no README.
