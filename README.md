@@ -42,6 +42,25 @@ npm run lint          # ESLint: zero erros e zero avisos (a CI barra o PR se apa
 npm run build         # build de produção em dist/
 ```
 
+### Ponta a ponta (opcional, só local)
+
+```powershell
+npx playwright install chromium   # uma vez por PC
+npm run test:e2e                  # Playwright: painel + backend de verdade
+```
+
+`e2e/agendamento.spec.js` faz o caminho inteiro de um post agendado: login → criar e
+agendar no editor → a data chega → rotina diária (`/api/cron/daily`) → post no ar →
+aviso por email pendente no Dashboard e em Envios.
+
+- Sobe sozinho o backend (`e2e/servidor.mjs`) com **MongoDB em memória** (nunca DEV nem
+  PROD), sem email, LinkedIn, Firebase nem Google, e o Vite na 5174. Portas próprias
+  (API 3334, controle 3335): roda com o `npm run dev` aberto.
+- Precisa do `blog-backend` na pasta irmã com `npm install` feito. Em worktree, aponte:
+  `$env:BACKEND_DIR="C:\devloglog-backend"; npm run test:e2e`.
+- Não roda na CI (precisa dos dois repositórios). Falhou? `npx playwright show-trace`
+  no `trace.zip` que ele indica.
+
 ## Variáveis de ambiente
 
 | Variável | Para quê |

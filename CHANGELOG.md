@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro.
 
+## 03/12/2026 · TEST-08 · Teste de ponta a ponta do agendamento
+
+- `npm run test:e2e` (Playwright, local e opcional): login → criar e agendar no editor → a data chega → rotina diária → post no ar → aviso pendente no Dashboard e em Envios, contra o backend real com MongoDB em memória (`e2e/servidor.mjs`). Instruções no README.
+
 ## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
 
 - Botão "Atualizar agora" na página Desempenho: roda na hora a coleta do GA4 e do Search Console (`POST /api/dashboard/performance/refresh`, par no blog-backend) e recarrega as seções. Mensagens para Google não configurado (409), limite de 3 por hora (429, com os minutos que faltam) e falha parcial. Testes em `Performance.test.jsx`.
