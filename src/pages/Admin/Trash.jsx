@@ -371,7 +371,7 @@ function PostsTrash() {
                   <div className="flex-1 min-w-0">
                     <h2 className="text-lg font-semibold">{post.title}</h2>
                     <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-300">
-                      <span title="Status antes de ir para a lixeira" className={`text-xs px-1.5 py-0.5 rounded font-medium ${prev.style}`}>
+                      <span title="Status antes de ir para a lixeira" className={`text-xs px-1.5 py-0.5 rounded-sm font-medium ${prev.style}`}>
                         era {prev.label}
                       </span>
                       <span>{categoryLabel(post.category)}</span>

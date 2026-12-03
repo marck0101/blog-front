@@ -45,7 +45,7 @@ function ListCard({ post, coverSrc, date, categoryLabel, seasonLabel, reading })
               <ReadChip entry={reading} />
             </div>
           )}
-          <h2 className="mt-1 font-semibold text-base sm:text-xl leading-snug text-gray-900 dark:text-gray-100 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <h2 className="mt-1 font-semibold text-base sm:text-xl leading-snug sm:leading-7 text-gray-900 dark:text-gray-100 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
             {post.title}
           </h2>
           {post.excerpt && (

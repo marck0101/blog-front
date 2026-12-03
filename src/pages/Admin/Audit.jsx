@@ -29,7 +29,7 @@ function Target({ entry }) {
       </Link>
     );
   }
-  if (label) return <span className="break-words">{label}</span>;
+  if (label) return <span className="wrap-break-word">{label}</span>;
   return <span className="text-gray-400">{type === "subscriber" ? "Assinante (só o id)" : "—"}</span>;
 }
 
@@ -39,7 +39,7 @@ function Meta({ meta }) {
   return (
     <span className="flex flex-wrap gap-1 mt-1">
       {items.map((m) => (
-        <span key={m.key} className="text-xs rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-1.5 py-0.5">
+        <span key={m.key} className="text-xs rounded-sm bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-1.5 py-0.5">
           {m.text}
         </span>
       ))}
@@ -104,7 +104,7 @@ export default function Audit() {
               setAction(e.target.value);
               setPage(1);
             }}
-            className="input !w-auto max-w-full"
+            className="input w-auto! max-w-full"
           >
             <option value="">Todas as ações</option>
             {AUDIT_ACTIONS.map((a) => (

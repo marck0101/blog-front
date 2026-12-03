@@ -5,6 +5,7 @@ import {
   BookMarked,
   CheckCircle2,
   CircleOff,
+  BarChart3,
   Lightbulb,
   ListOrdered,
   Loader2,
@@ -28,8 +29,8 @@ const FEATURES = [
     icon: Newspaper,
     title: "Estilos de época",
     subtitle: "Jornal e Terminal",
-    on: "O leitor escolhe Atual, Jornal ou Terminal no ícone de estilo do topo.",
-    off: "Todo mundo vê o visual atual. A escolha de cada leitor volta quando religar.",
+    on: "O leitor escolhe Relatório de campo, Jornal ou Terminal no ícone de estilo do topo.",
+    off: "Todo mundo vê o Relatório de campo (visual padrão). A escolha de cada leitor volta quando religar.",
   },
   {
     name: "terminalOffer",
@@ -72,6 +73,14 @@ const FEATURES = [
     on: "Leitor sugere tema ou pede para participar de um conteúdo. Chega em Sugestões, no painel, e fica privado.",
     off: "A página mostra a caixinha fechada e o link some do rodapé. As sugestões já recebidas continuam no painel.",
   },
+  {
+    name: "polls",
+    icon: BarChart3,
+    title: "Enquetes",
+    subtitle: "Pergunta de 1 clique no post",
+    on: "Posts com uma enquete mostram a pergunta e o leitor vota com 1 clique. Voto anônimo: só a contagem fica guardada.",
+    off: "As enquetes somem dos posts e a votação fecha. As contagens já guardadas continuam em Enquetes, no painel.",
+  },
 ];
 
 function StatusPill({ on }) {
@@ -94,13 +103,13 @@ function Switch({ on, onClick, label }) {
       aria-checked={on}
       aria-label={label}
       onClick={onClick}
-      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
         on ? "bg-green-600" : "bg-gray-300 dark:bg-gray-700"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
+        className={`inline-block h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
       />
     </button>
   );

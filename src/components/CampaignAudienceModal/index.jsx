@@ -85,7 +85,7 @@ export default function CampaignAudienceModal({ campaignId, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="p-1.5 rounded-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
             title="Fechar"
           >
             <X size={18} />

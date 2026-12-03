@@ -127,7 +127,7 @@ export default function PublicationHeatmap({ data = {}, year, onYearChange }) {
               <div
                 key={`${wi}-${di}`}
                 title={label}
-                className="aspect-square rounded-sm cursor-default"
+                className="aspect-square rounded-xs cursor-default"
                 style={{ backgroundColor: getColor(count) }}
               />
             );
@@ -141,7 +141,7 @@ export default function PublicationHeatmap({ data = {}, year, onYearChange }) {
         {[0, 1, 2, 3].map((v) => (
           <div
             key={v}
-            className="w-3 h-3 rounded-sm"
+            className="w-3 h-3 rounded-xs"
             style={{ backgroundColor: getColor(v) }}
           />
         ))}

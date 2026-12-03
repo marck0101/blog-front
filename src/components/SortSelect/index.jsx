@@ -30,7 +30,7 @@ export default function SortSelect({ options, value, onChange, label = "Ordenar 
         title={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="input !pl-9 py-1.5 text-sm sm:!w-auto"
+        className="input pl-9! py-1.5 text-sm sm:w-auto!"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

@@ -105,7 +105,7 @@ export default function Security() {
                 aria-label="Código de 6 dígitos do app autenticador"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="input !w-40 font-mono text-center tracking-widest"
+                className="input w-40! font-mono text-center tracking-widest"
               />
               <button disabled={busy || code.length !== 6} className="px-4 py-2 rounded-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-sm font-medium disabled:opacity-50">
                 {busy ? "Gerando..." : "Gerar novos códigos"}
