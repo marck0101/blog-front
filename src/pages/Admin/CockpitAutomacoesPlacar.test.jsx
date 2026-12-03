@@ -88,8 +88,14 @@ describe("Cockpit: Placar", () => {
     expect(table.getByText("Abaixo da meta")).toBeTruthy();
     expect(table.getByText("Sem meta")).toBeTruthy();
     expect(screen.getByLabelText("Meta semanal de Contatos").value).toBe("20");
-    const details = screen.getByText("Contatos", { selector: "summary" }).closest("details");
+    const card = within(screen.getByRole("article", { name: "Contatos, 13 semanas" }));
+    expect(card.getByRole("img", { name: /Contatos: de 12 a 12 nas últimas 13 semanas; meta semanal 20/ })).toBeTruthy();
+    expect(card.getByText("meta 20")).toBeTruthy();
+    const details = card.getByText("Ver tabela").closest("details");
     expect(within(details).getAllByRole("row")).toHaveLength(14);
+    // Sem meta: sem linha de meta
+    const receita = within(screen.getByRole("article", { name: "Receita do mês (R$), 13 semanas" }));
+    expect(receita.queryByText(/^meta /)).toBeNull();
   });
 
   it("mostra o aviso do Search Console sem número e aceita meta nos números de e-mail", async () => {

@@ -105,12 +105,6 @@ para tirar o bloqueio; investigar o LCP no computador. Renderização completa n
 servidor é a mudança grande que atacaria Speed Index e JavaScript; medir antes de
 decidir. Comparar sempre pela mediana de 3 execuções.
 
-## Baixa — Cockpit: Automações e Placar (C5 e C3, front)
-
-Feitos em 27/11/2026: páginas `/admin/cockpit/automacoes` e `/admin/cockpit/placar`. Pendência:
-gráfico de linha das 13 semanas (hoje é tabela, acessível). A edição da agenda das rotinas e da
-meta mensal entrou em 03/12/2026 ("Editar agenda" em Automações e "Editar meta" em Hoje).
-
 ## Média — Em PR, aguardando merge (atualizado em 03/12/2026)
 
 Nenhum: os PRs listados aqui em 01 e 02/12 (#43, #47, #49, #59, #60, #61 e o "Atualizar agora", #67) já estão na main.

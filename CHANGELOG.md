@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
+
+- "Últimas 13 semanas" vira um cartão por número com uma linha das 13 semanas (cada número na sua escala), a meta semanal como linha de referência rotulada e a semana atual com ponto vazado. Semana sem dado quebra a linha.
+- Passar o mouse, tocar ou usar as setas do teclado mostra o valor, as datas e a situação da semana. A tabela continua em "Ver tabela".
+- Componente novo `WeekLineChart`. Não precisa de deploy do backend.
+
 ## 03/12/2026 · Cockpit: editar a meta mensal e a agenda das rotinas pelo painel
 
 - **Hoje:** "Editar meta" no tile Receita do mês. Aceita 15000, 15.000 ou R$ 15.000,00, pede "Tem certeza?" com o antes → depois e recarrega o ritmo da receita (`PUT /api/cockpit/meta`, que já existia).
