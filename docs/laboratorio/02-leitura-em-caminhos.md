@@ -11,6 +11,29 @@
 - **No editor do painel:** um bloco "escolha" com 2 ou 3 opções, cada uma apontando para o id de uma seção. O sanitizador do backend já aceita links com âncora, mas é preciso confirmar se ele também aceita `id` nas seções.
 - Um "mostrar tudo" no fim, para quem quer ler os outros caminhos.
 
+## Como escrever (implementado em 29/11/2026)
+
+Marcação no HTML do post. O editor do painel (TipTap) preserva estes blocos e o backend aceita os atributos (R-HTML-05).
+
+```html
+<div data-path-choice="p1" data-path-step="1"><p><strong>Qual é a sua hipótese?</strong></p><ul><li><a href="#caminho-a">O criativo cansou</a></li><li><a href="#caminho-b">O público mudou</a></li></ul></div>
+<section id="caminho-a" data-path="p1" data-path-branch="a"> ... <p><a href="#final">Ir para o que aprendemos</a></p></section>
+<section id="caminho-b" data-path="p1" data-path-branch="b"> ... </section>
+<section id="final" data-path="p1" data-path-end="final"> ... </section>
+```
+
+- `id` e `data-path-*` só aceitam `[a-z0-9-]{1,40}`; qualquer outro valor é removido ao salvar.
+- Ordem obrigatória: introdução, **bloco de escolha**, trechos. Os trechos ficam abaixo da escolha, porque é o que é escondido depois que a página carrega. Assim, o que está na tela não se mexe (sem CLS). Evite pôr acima da escolha conteúdo que dependa dos trechos.
+- Os títulos (`h2`/`h3`) dentro dos trechos ganham id automático como em qualquer post. O id escrito à mão numa seção tem prioridade: um título com o mesmo texto vira `caminho-a-2`.
+- Cada trecho começa com um `h2` ou `h3`: é para ele que o foco vai. A primeira escolha deve explicar em 1 frase como funciona.
+- Eventos (GA4, com consentimento): `path_choice` (`path_id`, `choice` = `data-path-branch`, `step` = `data-path-step` do bloco, ou o número de escolhas feitas) e `path_end` (`path_id`, `ending` = `data-path-end`, `steps`).
+
+### Como se comporta
+
+- **Sem JS, com o recurso desligado em Recursos (`paths`), no prerender (`api/prerender.js`) e nos mecanismos de busca:** todo o conteúdo, na ordem, e as escolhas são links de âncora normais.
+- **Com JS** (`src/utils/pathReading.js`, import dinâmico só em post com `[data-path-choice]`, cerca de 1 KB gzip): mostra a introdução e a escolha, e esconde os trechos com `hidden`. Escolher mostra só aquele trecho, esconde a escolha, move o foco para o primeiro título do trecho (`tabindex="-1"`) e grava a âncora no endereço, então o botão voltar devolve a escolha. Endereço com `#caminho-b`, ou âncora de um título dentro de um trecho (sumário), abre o trecho certo. O botão "Mostrar todos os caminhos" aparece depois da primeira escolha e mostra tudo.
+- Leitor de tela: trechos escondidos não são lidos; o foco vai para o título, então não precisa de `aria-live`. "Mostrar todos" restaura tudo.
+
 ## Hipótese
 
 Escolher o caminho prende a atenção (H1) e dá vontade de mandar para alguém "ver o que você escolheria" (H3).

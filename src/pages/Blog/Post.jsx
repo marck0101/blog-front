@@ -121,6 +121,21 @@ export default function Post() {
   // Tema do post: entra no breadcrumb (sem season) e no "Mais deste tema"
   const clusterData = useClusterData(post);
 
+  // Leitura em caminhos: só em post com bloco de escolha, e só com o recurso ligado
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!features.paths || !el?.querySelector("[data-path-choice]")) return undefined;
+    let stop = () => {};
+    let cancelled = false;
+    import("../../utils/pathReading").then(({ initPaths }) => {
+      if (!cancelled) stop = initPaths(el);
+    });
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, [body.html, features.paths]);
+
   useEffect(() => {
     SubscriberService.getCategories().then(setCategories).catch(() => {});
     SeasonsService.getPublic().then(setSeasons).catch(() => {});

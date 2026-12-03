@@ -75,6 +75,21 @@ describe("post no prerender", () => {
     expect(body).toContain('<h2 id="comeco">Começo</h2>');
     expect(body).not.toContain('aria-label="Sumário do post"');
   });
+
+  it("leitura em caminhos: todos os trechos e atributos saem no HTML, sem hidden, e o título não repete o id da seção", async () => {
+    const body = await render(
+      true,
+      '<p>Intro</p><div data-path-choice="p1" data-path-step="1"><p><a href="#caminho-a">A</a></p></div>' +
+        '<section id="caminho-a" data-path="p1" data-path-branch="a"><h2>Caminho A</h2><p>texto a</p></section>' +
+        '<section id="final" data-path="p1" data-path-end="final"><h2>Final</h2></section>'
+    );
+    expect(body).toContain('<div data-path-choice="p1" data-path-step="1">');
+    expect(body).toContain('<section id="caminho-a" data-path="p1" data-path-branch="a">');
+    expect(body).toContain('<section id="final" data-path="p1" data-path-end="final">');
+    expect(body).toContain("texto a");
+    expect(body).toContain('<h2 id="caminho-a-2">Caminho A</h2>');
+    expect(body).not.toMatch(/<(section|div)[^>]*\shidden/);
+  });
 });
 
 describe("política de privacidade no prerender", () => {
