@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro.
 
+## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
+
+- Botão "Atualizar agora" na página Desempenho: roda na hora a coleta do GA4 e do Search Console (`POST /api/dashboard/performance/refresh`, par no blog-backend) e recarrega as seções. Mensagens para Google não configurado (409), limite de 3 por hora (429, com os minutos que faltam) e falha parcial. Testes em `Performance.test.jsx`.
+
 ## 02/12/2026 · P-28 · Personalizador de leitura (skins)
 
 - **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
