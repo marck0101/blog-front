@@ -2,6 +2,22 @@
 
 Formato livre, mais recente primeiro.
 
+## 02/12/2026 · P-28 · Personalizador de leitura (skins)
+
+- **Post:** botão "Personalizar a leitura" com tema, tamanho do texto, largura da coluna e 5 cores de destaque AA; `?skin=` para compartilhar; salvo no navegador. Detalhes e contraste em `docs/leitura-personalizada.md`.
+
+## 02/12/2026 · Relatório de campo padrão, UTM 1.2, sitemaps, entidade única e dependências
+
+- Relatório de campo vira o visual padrão do blog (`atual` passa a ser o Relatório; Jornal e Terminal continuam) (PR #54).
+- Botões de compartilhar usam o Padrão de UTM 1.2: `utm_medium=social` (e-mail: `email`), `utm_content=topo|fim`; links antigos com `share` continuam contando (PR #53).
+- Rewrites dos sitemaps filhos e `dateModified` pela data de conteúdo (`contentUpdatedAt`) (PR #55; par: backend #64).
+- Entidade única do negócio (`#negocio`, `ProfessionalService`) no JSON-LD (PR #57). `PERFIL_EMPRESA_URL` segue vazio.
+- Dependências: `lucide-react` 1.82.0 com ícones de marca próprios (PR #62); Tailwind CSS 3.4 para 4.3 (PR #63); grupo "menores" e `jsdom` 31. Teste instável do `useExperiment` corrigido (PR #64).
+
+## 01/12/2026 · P-20261201-09 · Páginas órfãs ganham link interno
+
+- Rodapé com a coluna "Temas" e o link "Pré-diagnóstico gratuito do seu site"; o prerender da home e de `/sobre` linka o pré-diagnóstico e os temas (PR #56).
+
 ## 29/11/2026 · P-30 · Modo tutorial do painel (opcional)
 
 - A visão nova do admin (P-27 A) virou o **Modo tutorial do painel**, recurso em Recursos do blog (`/admin/recursos`), global e **desligado por padrão**. Desligado, o painel fica como antes: menu em 3 grupos com os nomes antigos (`ADMIN_MENU_CLASSICO` em `config/adminPages.js`), sem descrições, sem o botão "?", sem o link "Comece aqui" e sem os textos de apoio em Posts, Lixeira e Assinantes. Ligado, vale a visão nova.
@@ -57,6 +73,12 @@ Formato livre, mais recente primeiro.
 - Painel Métricas: as chamadas de visão geral e de engajamento têm limite de 20 s (só elas; o resto do app e os uploads seguem como antes). Se falhar ou demorar, aparece o erro em português com o botão "Tentar de novo" em vez de "Carregando métricas…" para sempre.
 - Engajamento que falha deixa de sumir em silêncio: aparece o aviso "Não foi possível carregar o engajamento dos leitores." com o mesmo botão, e a visão geral continua na tela.
 - Testes: `src/pages/Admin/Metrics.test.jsx` (erro, timeout, nova tentativa, falha só do engajamento) e `src/services/metrics.service.test.js` (timeout só nas duas chamadas). Par do backend (cache de 60 s e consultas sem carregar destinatários). **Backend antes do front.**
+
+## 29/11/2026 · P-28 · Laboratório de experiências: fichas da fase 1
+
+- Novo: `docs/laboratorio/`, com o framework de experimento e 5 fichas (skins de leitura, leitura em caminhos, mapa de leitura, enquetes anônimas e calculadoras). Cada ficha traz hipótese, métricas e eventos, como medir, custo de desempenho, riscos, critério de sucesso e esforço.
+- Recomendação para o piloto: a calculadora de custo por venda (post de 28/12) e a leitura em caminhos.
+- Sem mudança de código.
 
 ## 28/11/2026 · P-18 · Links entre blog, portfólio e catálogo
 

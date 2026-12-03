@@ -29,12 +29,12 @@ export default function PostPreview({ post, categoryLabel, onClose, actions = nu
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00` : raw;
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Pré-visualização do post">
+    <div className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Pré-visualização do post">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 shrink-0">
         <p className="text-sm text-gray-500 dark:text-gray-300 truncate">Pré-visualização · como o leitor vai ver</p>
         <div className="flex items-center gap-2 shrink-0">
           {actions}
-          <button type="button" onClick={onClose} aria-label="Fechar pré-visualização" className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+          <button type="button" onClick={onClose} aria-label="Fechar pré-visualização" className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800">
             <X size={18} />
           </button>
         </div>

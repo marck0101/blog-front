@@ -37,6 +37,7 @@ import DirectAnswer from "../../components/DirectAnswer";
 import TerminalOffer from "../../components/TerminalOffer";
 import PostToc from "../../components/PostToc";
 import ReadingProgress from "../../components/ReadingProgress";
+import Leitura from "../../components/Leitura";
 import { hashId, readingProgress, withHeadingIds } from "../../utils/headings";
 import { recordProgress } from "../../utils/readingHistory";
 import ResumeReading from "../../components/ResumeReading";
@@ -177,7 +178,7 @@ export default function Post() {
     );
     // Leitura do post (contador do blog: Vitrine, destaques, "Continue lendo")
     recordPostView(post);
-    // Chegou por link compartilhado (utm_medium=share): conta para o canal
+    // Chegou por link compartilhado (utm_medium=social/email do Padrão 1.2, ou share legado): conta para o canal
     recordShareVisit(post);
   }, [post?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -370,7 +371,7 @@ export default function Post() {
         url={`/blog/${post.slug}`}
         type="article"
         publishedAt={post.publishedAt}
-        modifiedAt={post.updatedAt}
+        modifiedAt={post.contentUpdatedAt || post.publishedAt}
       />
       <BlogPostSchema post={post} />
 
@@ -433,12 +434,14 @@ export default function Post() {
           <ShareButtons post={post} location="post_top" />
         </div>
 
+        <Leitura />
+
         {features.readingHistory && <ResumeReading key={`resume-${post.slug}`} slug={post.slug} contentRef={contentRef} />}
 
         <SeasonNav post={post} variant="badge" />
 
         {!post.coverImage && (
-          <div className="mt-6 aspect-[1200/630] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
+          <div className="mt-6 aspect-1200/630 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
             <GeneratedCover post={post} title={post.title} category={post.category} categoryLabel={categoryLabel} priority />
           </div>
         )}

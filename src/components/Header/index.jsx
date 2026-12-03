@@ -62,6 +62,7 @@ const titleFor = (tutorial, pathname) =>
 const PAGE_TITLES = [
   ["/admin/create-post", "Novo post"],
   ["/admin/posts/:id", "Editar post"],
+  ["/admin/desempenho", "Desempenho"],
   ["/admin/campaigns/new", "Novo envio"],
   ["/admin/campaigns/:id", "Envio"],
 ];
@@ -229,7 +230,7 @@ export default function Header() {
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             aria-controls="admin-mobile-menu"
-            className="p-2 rounded text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            className="p-2 rounded-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>

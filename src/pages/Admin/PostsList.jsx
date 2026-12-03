@@ -381,7 +381,7 @@ export default function PostsList() {
         )}
 
         {!loading && posts.length > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-3 min-h-[2.5rem]">
+          <div className="mb-3 flex flex-wrap items-center gap-3 min-h-10">
             <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer">
               <input type="checkbox" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-blue-600" />
               {selected.size > 0 ? `${selected.size} selecionado(s)` : "Selecionar todos da página"}
@@ -394,7 +394,7 @@ export default function PostsList() {
                 </button>
                 <span className="flex items-center gap-1">
                   <select aria-label="Season para os selecionados" value={bulkSeason} onChange={(e) => setBulkSeason(e.target.value)}
-                    className="input !w-auto !py-1.5 text-sm">
+                    className="input w-auto! py-1.5! text-sm">
                     <option value="">Sem season</option>
                     {seasons.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
                   </select>

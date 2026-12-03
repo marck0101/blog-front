@@ -30,7 +30,7 @@ const SORTS = ["total", "low", "up", "down", "peak", "peak_low", "recent", "olde
 const PAGE = 15;
 
 // Mesmo padrão dos filtros do painel (SortSelect): .input, largura do conteúdo a partir do sm
-const selectClass = "input py-1.5 text-sm sm:!w-auto";
+const selectClass = "input py-1.5 text-sm sm:w-auto!";
 
 const fmtDay = (key) => {
   const [, m, d] = key.split("-");
@@ -224,10 +224,10 @@ export default function ContentPerformance() {
             </select>
           </>
         )}
-        <div className="relative flex-1 min-w-[12rem]">
+        <div className="relative flex-1 min-w-48">
           <label className="sr-only" htmlFor="cp-search">Buscar post</label>
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input id="cp-search" className="input !pl-9" placeholder="Buscar post..." value={term} onChange={(e) => setTerm(e.target.value)} autoComplete="off" />
+          <input id="cp-search" className="input pl-9!" placeholder="Buscar post..." value={term} onChange={(e) => setTerm(e.target.value)} autoComplete="off" />
         </div>
       </div>
 
@@ -246,7 +246,7 @@ export default function ContentPerformance() {
             )}
           </p>
           <label className="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 cursor-pointer select-none">
-            <input type="checkbox" checked={sharedScale} onChange={(e) => setSharedScale(e.target.checked)} className="rounded" />
+            <input type="checkbox" checked={sharedScale} onChange={(e) => setSharedScale(e.target.checked)} className="rounded-sm" />
             Mesma escala para todos
             <span className="text-gray-400">({sharedScale ? "compara tamanho" : "mostra o formato de cada post"})</span>
           </label>
@@ -294,7 +294,7 @@ export default function ContentPerformance() {
                   return (
                     <Fragment key={r.id}>
                       <tr className="border-t border-gray-100 dark:border-gray-800 align-middle">
-                        <td className="px-5 py-2 min-w-[14rem]">
+                        <td className="px-5 py-2 min-w-56">
                           <a href={`/blog/${r.slug}`} target="_blank" rel="noreferrer" className="text-gray-900 dark:text-gray-100 hover:underline line-clamp-2">
                             {r.title}
                           </a>
@@ -303,7 +303,7 @@ export default function ContentPerformance() {
                             {r.season && <> · {seasonLabel(r.season)}</>}
                           </p>
                         </td>
-                        <td className="px-3 py-2 w-44 min-w-[9rem]">
+                        <td className="px-3 py-2 w-44 min-w-36">
                           <Sparkline
                             series={r.m.series}
                             dayKeys={data.dayKeys}
@@ -330,7 +330,7 @@ export default function ContentPerformance() {
                             aria-expanded={isOpen}
                             aria-label={isOpen ? "Esconder dias" : "Ver dias em tabela"}
                             title={isOpen ? "Esconder dias" : "Ver dias em tabela"}
-                            className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500"
+                            className="p-1 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500"
                           >
                             <ChevronDown size={16} className={`transition ${isOpen ? "rotate-180" : ""}`} />
                           </button>

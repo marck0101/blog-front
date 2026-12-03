@@ -1,6 +1,50 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@config '../../tailwind.config.js';
+
+/* Tailwind 4 trocou o line-height fixo dos text-* por uma proporção do tamanho. Os skins
+   (public/skins/raiz.css) trocam o font-size sem mexer no line-height, então a proporção
+   mudava a altura das linhas. Volta aos valores fixos do v3. */
+@theme {
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: rgb(var(--g-200, 229 231 235));
+  }
+
+  /* Compatibilidade v3: o Preflight do v4 tirou o cursor de mão dos botões
+     e mudou a cor do placeholder (agora currentcolor a 50%). */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--g-400, 156 163 175));
+  }
+}
 
 /* Background global do app */
 html,
@@ -21,7 +65,7 @@ html {
   .dark *,
   .dark ::before,
   .dark ::after {
-    border-color: rgb(31 41 55); /* gray-800 */
+    border-color: rgb(var(--g-800, 31 41 55)); /* gray-800 */
   }
 }
 
@@ -206,9 +250,9 @@ html.dark .text-gray-700 { color: rgb(209 213 219) !important; }
 html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
 
 .input {
-  @apply w-full px-3 py-2 rounded border
+  @apply w-full px-3 py-2 rounded-sm border
     bg-white text-gray-900 border-gray-300
-    focus:outline-none focus:ring-2 focus:ring-blue-500;
+    focus:outline-hidden focus:ring-2 focus:ring-blue-500;
 }
 
 .dark .input {
@@ -351,13 +395,13 @@ html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
 .poll-box {
   min-height: 11rem;
   padding: 1.25rem;
-  border: 1px solid rgb(209 213 219);
+  border: 1px solid rgb(var(--g-300, 209 213 219));
   border-radius: 0.75rem;
-  background: rgb(249 250 251);
+  background: rgb(var(--g-50, 249 250 251));
 }
 .dark .poll-box {
-  border-color: rgb(55 65 81);
-  background: rgb(17 24 39);
+  border-color: rgb(var(--g-700, 55 65 81));
+  background: rgb(var(--g-900, 17 24 39));
 }
 .poll-fieldset {
   border: 0;
@@ -380,19 +424,19 @@ html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
 .poll-option {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border: 1px solid rgb(37 99 235);
+  border: 1px solid rgb(var(--b-600, 37 99 235));
   border-radius: 0.5rem;
   background: transparent;
-  color: rgb(29 78 216);
+  color: rgb(var(--b-700, 29 78 216));
   font-weight: 500;
   cursor: pointer;
 }
 .poll-option:hover:not(:disabled) {
-  background: rgb(37 99 235);
+  background: rgb(var(--b-600, 37 99 235));
   color: #fff;
 }
 .poll-option:focus-visible {
-  outline: 2px solid rgb(37 99 235);
+  outline: 2px solid rgb(var(--b-600, 37 99 235));
   outline-offset: 2px;
 }
 .poll-option:disabled {
@@ -400,8 +444,8 @@ html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
   cursor: wait;
 }
 .dark .poll-option {
-  border-color: rgb(96 165 250);
-  color: rgb(147 197 253);
+  border-color: rgb(var(--b-400, 96 165 250));
+  color: rgb(var(--b-300, 147 197 253));
 }
 .poll-result {
   margin-top: 1rem;
@@ -418,16 +462,16 @@ html.dark .text-gray-900 { color: rgb(255 255 255) !important; }
 .poll-note {
   margin-top: 0.75rem;
   font-size: 0.8125rem;
-  color: rgb(75 85 99);
+  color: rgb(var(--g-600, 75 85 99));
 }
 .dark .poll-note {
-  color: rgb(156 163 175);
+  color: rgb(var(--g-400, 156 163 175));
 }
 /* Bloco da enquete no editor do admin (TipTap): só mostra a chave */
 .tiptap div[data-poll] {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border: 2px dashed rgb(37 99 235);
+  border: 2px dashed rgb(var(--b-600, 37 99 235));
   border-radius: 0.5rem;
   font-size: 0.875rem;
 }

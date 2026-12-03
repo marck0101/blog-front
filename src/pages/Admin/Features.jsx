@@ -32,8 +32,8 @@ const FEATURES = [
     icon: Newspaper,
     title: "Estilos de época",
     subtitle: "Jornal e Terminal",
-    on: "O leitor escolhe Atual, Jornal ou Terminal no ícone de estilo do topo.",
-    off: "Todo mundo vê o visual atual. A escolha de cada leitor volta quando religar.",
+    on: "O leitor escolhe Relatório de campo, Jornal ou Terminal no ícone de estilo do topo.",
+    off: "Todo mundo vê o Relatório de campo (visual padrão). A escolha de cada leitor volta quando religar.",
   },
   {
     name: "terminalOffer",
@@ -122,13 +122,13 @@ function Switch({ on, onClick, label }) {
       aria-checked={on}
       aria-label={label}
       onClick={onClick}
-      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+      className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
         on ? "bg-green-600" : "bg-gray-300 dark:bg-gray-700"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
+        className={`inline-block h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${on ? "translate-x-7" : "translate-x-1"}`}
       />
     </button>
   );

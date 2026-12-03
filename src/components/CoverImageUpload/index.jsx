@@ -47,7 +47,7 @@ export default function CoverImageUpload({ existingUrl, onFileSelect, alt = "", 
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="absolute bottom-2 right-2 bg-black/60 hover:bg-black/80 text-white text-xs px-3 py-1 rounded"
+            className="absolute bottom-2 right-2 bg-black/60 hover:bg-black/80 text-white text-xs px-3 py-1 rounded-sm"
           >
             Trocar
           </button>
