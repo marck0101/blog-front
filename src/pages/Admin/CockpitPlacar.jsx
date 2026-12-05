@@ -7,6 +7,7 @@ import { Loading, Skeleton } from "../../components/Skeleton";
 import CockpitService from "../../services/cockpit.service";
 import { errorText } from "../../utils/apiError";
 import { useToast } from "../../hooks/useToast";
+import WeekLineChart from "../../components/WeekLineChart";
 import { BRICK, NOTE, PLACAR_STATUS, dayMonth, placarValue } from "../../utils/cockpit";
 
 function Status({ kind }) {
@@ -139,32 +140,58 @@ export default function CockpitPlacar() {
               </p>
             </section>
 
-            <section aria-label="Últimas 13 semanas" className="space-y-2">
+            <section aria-label="Últimas 13 semanas" className="space-y-3">
               <h2 className="font-semibold">Últimas 13 semanas</h2>
-              {data.numeros.map((n) => (
-                <details key={n.key} className="rounded-xl border bg-white dark:bg-gray-900 p-4">
-                  <summary className="cursor-pointer font-medium">{n.label}</summary>
-                  <table className="w-full text-sm mt-3">
-                    <caption className="sr-only">{n.label}, semana a semana</caption>
-                    <thead>
-                      <tr className={`text-left text-xs ${NOTE}`}>
-                        <th scope="col" className="py-1 font-medium">Semana</th>
-                        <th scope="col" className="py-1 font-medium text-right">Valor</th>
-                        <th scope="col" className="py-1 pl-4 font-medium">Situação</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y dark:divide-gray-800">
-                      {[...n.serie].reverse().map((w) => (
-                        <tr key={w.week}>
-                          <td className="py-1 tabular-nums">{dayMonth(w.start)} a {dayMonth(w.end)}{w.current ? " (atual)" : ""}</td>
-                          <td className="py-1 text-right tabular-nums">{placarValue(w.value, n.unit)}</td>
-                          <td className="py-1 pl-4"><Status kind={w.status} /></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </details>
-              ))}
+              <p className={`text-sm ${NOTE}`}>
+                Uma linha por número, cada um na sua escala. A linha cinza é a meta semanal; o ponto vazado é a semana atual, ainda em andamento.
+              </p>
+              <div className="grid gap-4 md:grid-cols-2">
+                {data.numeros.map((n) => (
+                  <article key={n.key} aria-label={`${n.label}, 13 semanas`} className="rounded-xl border bg-white dark:bg-gray-900 p-4 space-y-3">
+                    <header className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-medium">{n.label}</h3>
+                      <span className="text-sm tabular-nums">
+                        <span className="font-semibold">{placarValue(n.current.value, n.unit)}</span> <span className={NOTE}>esta semana</span>
+                      </span>
+                    </header>
+                    <WeekLineChart
+                      label={n.label}
+                      meta={n.meta}
+                      formatValue={(v) => placarValue(v, n.unit)}
+                      points={n.serie.map((w) => ({
+                        label: `${dayMonth(w.start)} a ${dayMonth(w.end)}`,
+                        value: w.value,
+                        current: w.current,
+                        statusText: (PLACAR_STATUS[w.status] || PLACAR_STATUS.sem_dados).label,
+                      }))}
+                    />
+                    <details>
+                      <summary className={`cursor-pointer text-sm ${NOTE}`}>
+                        Ver tabela<span className="sr-only"> de {n.label}</span>
+                      </summary>
+                      <table className="w-full text-sm mt-3">
+                        <caption className="sr-only">{n.label}, semana a semana</caption>
+                        <thead>
+                          <tr className={`text-left text-xs ${NOTE}`}>
+                            <th scope="col" className="py-1 font-medium">Semana</th>
+                            <th scope="col" className="py-1 font-medium text-right">Valor</th>
+                            <th scope="col" className="py-1 pl-4 font-medium">Situação</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y dark:divide-gray-800">
+                          {[...n.serie].reverse().map((w) => (
+                            <tr key={w.week}>
+                              <td className="py-1 tabular-nums">{dayMonth(w.start)} a {dayMonth(w.end)}{w.current ? " (atual)" : ""}</td>
+                              <td className="py-1 text-right tabular-nums">{placarValue(w.value, n.unit)}</td>
+                              <td className="py-1 pl-4"><Status kind={w.status} /></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </details>
+                  </article>
+                ))}
+              </div>
             </section>
           </form>
         )}
