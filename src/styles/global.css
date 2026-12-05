@@ -130,6 +130,32 @@ body {
   overflow-x: auto;
 }
 
+/* Tabela do editor (TipTap): a linha de cabeçalho vem como th dentro do
+   tbody, sem thead, e cada célula tem um <p>. Usa as variáveis do prose, que
+   as skins (public/skins/raiz.css) já trocam. */
+.post-content tbody th {
+  text-align: start;
+  font-weight: 600;
+  color: var(--tw-prose-headings);
+  border-bottom: 1px solid var(--tw-prose-th-borders);
+  padding: 0.5em 0.75em;
+  vertical-align: bottom;
+}
+
+/* Mesmo recuo das células: o prose tira o da primeira e o da última coluna */
+.post-content tbody th:first-child {
+  padding-inline-start: 0;
+}
+
+.post-content tbody th:last-child {
+  padding-inline-end: 0;
+}
+
+.post-content th > p,
+.post-content td > p {
+  margin: 0;
+}
+
 .post-content iframe,
 .post-content video {
   max-width: 100%;
