@@ -44,6 +44,23 @@ da API ficam em `node-express-mongodb/docs/OPERACAO.md`.
   endereço. Essas regras precisam ficar **antes** da regra final que manda
   tudo para o `index.html`.
 
+## Medição pelo GTM único (`VITE_GTM_ID`)
+
+Padrão do cofre: [[Medição e eventos]] (um contêiner GTM web para todos os sites, uma propriedade GA4, Clarity por site, Consent Mode v2 padrão negado).
+
+- **Sem `VITE_GTM_ID` (hoje):** o blog carrega GA4, Clarity e Meta Pixel direto, depois do aceite. Nada muda.
+- **Com `VITE_GTM_ID` válido (`GTM-XXXXXXX`):** GA4, Clarity e Pixel direto não carregam mais. Só entra `googletagmanager.com/gtm.js?id=...`, com as mesmas regras de antes: só depois de Aceitar, só em `blog.marck0101.com.br`, fora de `/admin` e `/cancelar-inscricao`, sem o navegador do autor (opt-out). ID fora do formato `GTM-[A-Z0-9]+` é tratado como ausente.
+- **Consent Mode v2:** antes do `gtm.js`, `consent default` com `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` negados. No aceite, `consent update` libera só `analytics_storage`; anúncios continuam negados (decisão do Marcos). Na recusa ou revogação, `update` nega de novo.
+- **Eventos:** `trackEvent(nome, params)` e os Core Web Vitals vão ao `dataLayer` como `{ event: nome, ...params }` (mesmos nomes e parâmetros do `gtag('event')`). Eventos do primeiro render ficam em fila até o GTM carregar.
+- **CSP:** `script-src` já permite `https://www.googletagmanager.com` e o `connect-src` já cobre Google Analytics e doubleclick; nada novo foi aberto. As tags do contêiner ainda precisam dos hosts que usam (Clarity e `connect.facebook.net` já estão liberados).
+
+### Passo do Marcos (nesta ordem)
+
+1. No contêiner GTM único, montar as tags: GA4 (propriedade 558294100, com gatilho de mudança de histórico para as rotas do React Router), Clarity do blog (`yv1fb9k675`, só no hostname do blog) e Meta Pixel (`1042435387262327`).
+2. Tags com consentimento: GA4 e Clarity exigem `analytics_storage`; o Pixel exige `ad_storage`, que segue negado, então ele fica sem disparar por enquanto.
+3. Conferir no Preview do GTM e no Tag Assistant, com o banner aceito, e **publicar o contêiner**.
+4. Só depois, definir `VITE_GTM_ID` na Vercel (Production) e fazer novo deploy. Para voltar ao modo direto, apague a variável e refaça o deploy.
+
 ## Padrões de interface do painel
 
 - **Modo tutorial do painel** (Recursos do blog, global, **desligado por padrão**): desligado = menu clássico em 3 grupos (`ADMIN_MENU_CLASSICO`), sem "?", sem "Comece aqui" no menu e sem textos de apoio; ligado = o menu e a ajuda abaixo. Quem lê é `useAdminTutorial()` (`utils/features.js`); telas novas só mostram "?" e apoio sob essa condição. `/admin/comece-aqui` abre pelo endereço nos dois modos.
