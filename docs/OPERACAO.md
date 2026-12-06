@@ -57,8 +57,13 @@ Padrão do cofre: [[Medição e eventos]] (um contêiner GTM web para todos os s
 ### Passo do Marcos (nesta ordem)
 
 1. No contêiner GTM único, montar as tags: GA4 (propriedade 558294100, com gatilho de mudança de histórico para as rotas do React Router), Clarity do blog (`yv1fb9k675`, só no hostname do blog) e Meta Pixel (`1042435387262327`).
-2. Tags com consentimento: GA4 e Clarity exigem `analytics_storage`; o Pixel exige `ad_storage`, que segue negado, então ele fica sem disparar por enquanto.
+2. Tags com consentimento: GA4 e Clarity exigem `analytics_storage`; o Pixel exige `ad_storage`, que segue negado, então ele fica sem disparar por enquanto. Use "Exigir consentimento adicional" em todas as tags, e não só a verificação embutida. O `gtm.js` continua carregado depois de uma revogação ou ao entrar no `/admin`. Sem essa opção, o GA4 do contêiner mandaria pings sem cookie (modo avançado), e no modo direto nada sai.
 3. Conferir no Preview do GTM e no Tag Assistant, com o banner aceito, e **publicar o contêiner**.
+**O que muda em relação a hoje (decidir antes do passo 4):**
+- **Meta Pixel:** hoje dispara depois do aceite. No GTM, fica parado enquanto o consentimento de anúncios seguir negado.
+- **Clarity:** o `setPageContext` e a tag `ai_source` (`window.clarity`) deixam de funcionar no modo GTM. Para manter, mandar esses dados pelo `dataLayer` e montar no contêiner.
+- **`page_view` por rota:** passa a depender do gatilho de mudança de histórico no contêiner.
+
 4. Só depois, definir `VITE_GTM_ID` na Vercel (Production) e fazer novo deploy. Para voltar ao modo direto, apague a variável e refaça o deploy.
 
 ## Padrões de interface do painel
