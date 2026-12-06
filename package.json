@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:publico": "playwright test -c playwright.publico.config.js"
   },
   "dependencies": {
     "@tiptap/extension-image": "^3.35.0",
