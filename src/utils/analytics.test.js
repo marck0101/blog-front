@@ -130,7 +130,8 @@ describe("GTM único", () => {
     expect(gtmScripts()).toEqual(["https://www.googletagmanager.com/gtm.js?id=GTM-ABC123"]);
     expect(directScripts()).toHaveLength(0);
     expect(window.fbq).toBeUndefined();
-    expect(window.clarity).toBeUndefined();
+    // só a fila do Clarity (para a tag do contêiner), sem o script clarity.ms
+    expect(typeof window.clarity).toBe("function");
     const [def, upd] = cmds();
     expect(def[0]).toBe("default");
     expect(def[1]).toMatchObject({ ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
@@ -146,6 +147,7 @@ describe("GTM único", () => {
     liberar();
     expect(gtmScripts()).toHaveLength(0);
     expect(window.dataLayer).toBeUndefined();
+    expect(window.clarity).toBeUndefined();
   });
 
   it("fora do host de produção: nada carrega", async () => {
@@ -176,6 +178,28 @@ describe("GTM único", () => {
     expect(_pendingGA()).toHaveLength(0);
     trackEvent("poll_vote", { post_slug: "b" });
     expect(window.dataLayer).toContainEqual({ event: "poll_vote", post_slug: "b" });
+  });
+
+  it("Clarity no GTM: contexto da página e eventos entram na fila que a tag do contêiner reaproveita", async () => {
+    const { trackEvent, setPageContext } = await run("GTM-ABC123");
+    liberar();
+    setPageContext({ page_type: "post", post_category: "trafego", vazio: "" });
+    trackEvent("share", { post_slug: "a" });
+    const q = window.clarity.q.map((a) => [...a]);
+    expect(q).toContainEqual(["set", "page_type", "post"]);
+    expect(q).toContainEqual(["set", "post_category", "trafego"]);
+    expect(q).toContainEqual(["event", "share"]);
+    expect(q.some((a) => a[1] === "vazio")).toBe(false);
+  });
+
+  it("Clarity no GTM: depois da revogação, nada mais entra na fila", async () => {
+    const { setPageContext, syncAnalytics } = await run("GTM-ABC123");
+    liberar();
+    localStorage.setItem(CONSENT_KEY, "essential");
+    syncAnalytics("/blog");
+    const antes = (window.clarity.q || []).length;
+    setPageContext({ page_type: "post" });
+    expect((window.clarity.q || []).length).toBe(antes);
   });
 
   it("revogação: consent update denied e eventos deixam de ir ao dataLayer", async () => {

@@ -61,7 +61,7 @@ Padrão do cofre: [[Medição e eventos]] (um contêiner GTM web para todos os s
 3. Conferir no Preview do GTM e no Tag Assistant, com o banner aceito, e **publicar o contêiner**.
 **O que muda em relação a hoje (decidir antes do passo 4):**
 - **Meta Pixel:** hoje dispara depois do aceite. No GTM, fica parado enquanto o consentimento de anúncios seguir negado.
-- **Clarity:** o `setPageContext` e a tag `ai_source` (`window.clarity`) deixam de funcionar no modo GTM. Para manter, mandar esses dados pelo `dataLayer` e montar no contêiner.
+- **Clarity:** o blog cria a fila `window.clarity` depois do aceite, e `ai_source`, contexto da página e eventos entram nela. A tag do Clarity no contêiner precisa usar o snippet oficial, que reaproveita a fila (`c[a] = c[a] || ...`).
 - **`page_view` por rota:** passa a depender do gatilho de mudança de histórico no contêiner.
 
 4. Só depois, definir `VITE_GTM_ID` na Vercel (Production) e fazer novo deploy. Para voltar ao modo direto, apague a variável e refaça o deploy.

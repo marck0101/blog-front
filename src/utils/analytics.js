@@ -178,7 +178,20 @@ function loadGtm(id) {
   gtmLoaded = true;
 }
 
+// Fila do Clarity no modo GTM: a tag do Clarity no contêiner usa o snippet oficial
+// (`c[a] = c[a] || function…`), que reaproveita esta fila. Assim ai_source, contexto da
+// página e eventos do primeiro render não se perdem enquanto a tag não carregou. Se a tag
+// não disparar (sem consentimento), a fila fica só na memória e nada é enviado.
+function clarityQueue() {
+  window.clarity =
+    window.clarity ||
+    function clarity() {
+      (window.clarity.q = window.clarity.q || []).push(arguments);
+    };
+}
+
 function syncGtm(id, enabled) {
+  if (enabled) clarityQueue();
   if (enabled && !gtmLoaded) loadGtm(id);
   if (enabled !== gtmEnabled && (gtmLoaded || enabled)) {
     gtagCmd("consent", "update", consentState(enabled));
@@ -268,7 +281,7 @@ function trackAiReferral() {
   const attribution = getAttribution();
   const source = aiSource(attribution);
   if (!source) return;
-  if (clarityRunning) window.clarity("set", "ai_source", source);
+  if (clarityActive()) window.clarity("set", "ai_source", source);
   try {
     if (sessionStorage.getItem(AI_SENT_KEY)) return;
     sessionStorage.setItem(AI_SENT_KEY, "1");
@@ -283,6 +296,9 @@ function trackAiReferral() {
 const gaActive = () => gaLoaded && !window[`ga-disable-${GA_ID}`];
 // Medição ativa por qualquer caminho (GTM ou gtag direto)
 const measureActive = () => (gtmId() ? gtmLoaded && gtmEnabled : gaActive());
+// Clarity ativo: direto (carregado aqui) ou, no GTM, a fila/tag do contêiner
+const clarityActive = () =>
+  gtmId() ? measureActive() && typeof window.clarity === "function" : clarityRunning;
 
 /**
  * Envia um evento para as três ferramentas ativas:
@@ -299,8 +315,10 @@ export const _pendingGA = () => pendingGA.slice();
 export function trackEvent(name, params = {}, { pixel, pixelParams } = {}) {
   if (gtmId()) {
     // GTM: o evento vai para o dataLayer com o mesmo nome e parâmetros do gtag('event')
-    if (measureActive()) window.dataLayer.push({ event: name, ...params });
-    else if (!gtmLoaded && canQueueGA() && pendingGA.length < PENDING_MAX) pendingGA.push([name, params]);
+    if (measureActive()) {
+      window.dataLayer.push({ event: name, ...params });
+      if (clarityActive()) window.clarity("event", name);
+    } else if (!gtmLoaded && canQueueGA() && pendingGA.length < PENDING_MAX) pendingGA.push([name, params]);
     return;
   }
   if (gaActive()) window.gtag("event", name, params);
@@ -323,7 +341,7 @@ export function contactMethod(href = "") {
  * (ex.: { page_type: "post", post_category: "trafego" }).
  */
 export function setPageContext(tags) {
-  if (!clarityRunning) return;
+  if (!clarityActive()) return;
   Object.entries(tags).forEach(([key, value]) => {
     if (value) window.clarity("set", key, String(value));
   });
