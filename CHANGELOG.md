@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro.
 
+## 06/12/2026 · Acessibilidade das páginas públicas
+
+- Auditoria com axe-core (WCAG 2 A/AA e boas práticas) em home, post, /seasons, season, tema, busca, /sobre, /privacidade e /sugestoes, no claro e no escuro, com a API simulada. Resultado: de 18 violações em 8 regras para 0.
+- **/sobre e /privacidade no escuro:** o texto ficava tinta sobre tinta (contraste 1,1:1). A regra do relatório (`html.relatorio .prose`) vencia o `prose-invert`; ganhou `html.relatorio.dark .prose`. Nenhuma cor da marca mudou.
+- Rodapé: títulos das colunas de h3 para h2 (mesma aparência), sem pular nível depois do h1.
+- Menu das categorias e trilhas "Você está em" ganharam nome (`aria-label`), sem landmarks repetidos.
+- Botão de compartilhar no X: ícone em SVG no lugar da letra, o nome acessível agora bate com o visível.
+- Home: o bloco de abertura virou região nomeada pelo H1.
+- Não há botão flutuante de WhatsApp no blog; os links de WhatsApp (rodapé, compartilhar) já têm nome. Não precisa de deploy do backend.
+
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
 - "Últimas 13 semanas" vira um cartão por número com uma linha das 13 semanas (cada número na sua escala), a meta semanal como linha de referência rotulada e a semana atual com ponto vazado. Semana sem dado quebra a linha.
