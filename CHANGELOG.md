@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 06/12/2026 · Testes: cobertura dos módulos menos testados
+
+- Testes novos, sem mudança de código da app:
+  - `utils/analytics.load.test.js`: carregamento adiado (3 s ou 1ª interação), GA4/Clarity/Pixel ligando e desligando por rota e consentimento, fila do GA4, `?notrack`, evento `ai_referral`, Core Web Vitals;
+  - `services/posts.service.test.js`, `services/comments.service.test.js`, `services/api.test.js` (interceptors: `_ts`, `cacheable`, 401 no painel);
+  - `utils/attribution.test.js`, `utils/memo.test.js`, `utils/readingTime.test.js`, `utils/sidebarBadges.test.jsx` (selos de comentários pendentes e sugestões novas).
+- Linhas: `analytics` 32% → 99%, `posts.service` 5% → 100%, `comments.service` 8% → 100%, `attribution` 11% → 100%, `memo` 0% → 100%, `readingTime` 38% → 100%, `pendingComments` 8% → 100%, `newSuggestions` 15% → 100%, `api` 61% → 100%. Total de linhas 42,9% → 46,3%.
+
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
 - "Últimas 13 semanas" vira um cartão por número com uma linha das 13 semanas (cada número na sua escala), a meta semanal como linha de referência rotulada e a semana atual com ponto vazado. Semana sem dado quebra a linha.
