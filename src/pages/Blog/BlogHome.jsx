@@ -285,10 +285,10 @@ export default function BlogHome() {
       <BlogSchema posts={posts} faq={siteFaq.blog} />
 
       {/* Hero */}
-      <section className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
+      <section aria-labelledby="hero-titulo" className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
         <div className="max-w-5xl mx-auto px-6 py-16 md:py-20 flex flex-col md:flex-row items-center gap-10">
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight md:leading-10">
+            <h1 id="hero-titulo" className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight md:leading-10">
               Marketing que converte.
               <br />
               Conteúdo que cresce.
