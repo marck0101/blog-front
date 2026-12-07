@@ -10,6 +10,11 @@ Formato livre, mais recente primeiro.
 - **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
 - Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
 - Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
+## 06/12/2026 · Medição pelo GTM único (preparado, desligado)
+
+- Nova variável `VITE_GTM_ID`. Sem ela, nada muda (GA4, Clarity e Pixel direto). Com ela, só o `gtm.js` carrega, depois do aceite, com Consent Mode v2 padrão negado e só `analytics_storage` liberado no aceite; anúncios seguem negados.
+- Eventos e Core Web Vitals vão ao `dataLayer` com os mesmos nomes e parâmetros. ID fora do formato `GTM-[A-Z0-9]+` é ignorado.
+- CSP sem mudança. Passo do Marcos (montar e publicar o contêiner antes de pôr a variável na Vercel) em `docs/OPERACAO.md`.
 
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
