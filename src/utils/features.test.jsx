@@ -1,14 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { FEATURE_DEFAULTS, getFeatures, isFeatureOn, saveFeatures } from "./features";
+import {
+  FEATURE_DEFAULTS,
+  NEWSLETTER_BOX_DEFAULT,
+  getFeatures,
+  getNewsletterBox,
+  isFeatureOn,
+  saveFeatures,
+  saveNewsletterBox,
+} from "./features";
 import { getSkin, setSkin } from "./skin";
 import SkinToggle from "../components/SkinToggle";
 import TerminalOffer from "../components/TerminalOffer";
 
 vi.mock("../services/settings.service", () => ({
   default: {
-    getFeatures: vi.fn(async () => ({ features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, adminTutorial: false }, updatedAt: null })),
+    getFeatures: vi.fn(async () => ({
+      features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, adminTutorial: false, newsletterMidPost: false },
+      newsletterBox: { promessa: "1 e-mail por semana com o que funcionou em anúncios e medição para negócios locais. Sem spam.", isca: "", iscaUrl: "" },
+      updatedAt: null,
+    })),
+    setNewsletterBox: vi.fn(async (box) => ({ newsletterBox: box })),
     setFeature: vi.fn(async (name, on) => ({
       features: { skins: true, terminalOffer: true, toc: true, readingProgress: true, adminTutorial: false, [name]: on },
       updatedAt: "2026-11-13T18:00:00Z",
@@ -88,7 +101,11 @@ describe("recursos do blog (leitor)", () => {
 });
 
 describe("página Recursos do blog (painel)", () => {
-  beforeEach(() => SettingsService.setFeature.mockClear());
+  beforeEach(() => {
+    SettingsService.setFeature.mockClear();
+    SettingsService.setNewsletterBox.mockClear();
+    act(() => saveNewsletterBox(NEWSLETTER_BOX_DEFAULT));
+  });
 
   const openDialog = async (name) => {
     render(<MemoryRouter><Features /></MemoryRouter>);
@@ -140,5 +157,56 @@ describe("página Recursos do blog (painel)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(SettingsService.setFeature).not.toHaveBeenCalled();
+  });
+
+  it("inscrição no meio do post nasce desligada e liga pelo painel", async () => {
+    expect(FEATURE_DEFAULTS.newsletterMidPost).toBe(false);
+    render(<MemoryRouter><Features /></MemoryRouter>);
+    const sw = await screen.findByRole("switch", { name: "Inscrição no meio do post" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    fireEvent.click(screen.getByRole("button", { name: "Sim, ligar" }));
+    expect(SettingsService.setFeature).toHaveBeenCalledWith("newsletterMidPost", true);
+  });
+
+  it("editor do texto da caixa salva promessa, isca e link e atualiza o navegador", async () => {
+    render(<MemoryRouter><Features /></MemoryRouter>);
+    const promessa = await screen.findByLabelText("Promessa");
+    expect(promessa.value).toBe(NEWSLETTER_BOX_DEFAULT.promessa);
+    fireEvent.change(promessa, { target: { value: "Toda sexta, 3 links que funcionaram." } });
+    fireEvent.change(screen.getByLabelText("Isca (opcional)"), { target: { value: "Checklist (PDF)" } });
+    fireEvent.change(screen.getByLabelText("Link da isca"), { target: { value: "https://exemplo.com/c.pdf" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar texto" }));
+    await waitFor(() =>
+      expect(SettingsService.setNewsletterBox).toHaveBeenCalledWith({
+        promessa: "Toda sexta, 3 links que funcionaram.",
+        isca: "Checklist (PDF)",
+        iscaUrl: "https://exemplo.com/c.pdf",
+      })
+    );
+    await waitFor(() => expect(getNewsletterBox().isca).toBe("Checklist (PDF)"));
+  });
+
+  it("editor mostra o erro do backend e não muda o navegador", async () => {
+    SettingsService.setNewsletterBox.mockRejectedValueOnce(new Error("rede"));
+    render(<MemoryRouter><Features /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: "Salvar texto" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(getNewsletterBox()).toEqual(NEWSLETTER_BOX_DEFAULT);
+  });
+});
+
+describe("texto da caixa de inscrição (navegador)", () => {
+  it("aceita só link https e campos conhecidos", () => {
+    act(() => saveNewsletterBox({ promessa: "Uma promessa boa.", isca: "PDF", iscaUrl: "javascript:alert(1)", hack: 1 }));
+    expect(getNewsletterBox()).toEqual({ promessa: "Uma promessa boa.", isca: "PDF", iscaUrl: "" });
+    expect(JSON.parse(localStorage.getItem("site-newsletter-box"))).toEqual(getNewsletterBox());
+  });
+
+  it("sem promessa não troca o texto", () => {
+    const antes = getNewsletterBox();
+    act(() => saveNewsletterBox({ promessa: "  ", isca: "PDF" }));
+    act(() => saveNewsletterBox(null));
+    expect(getNewsletterBox()).toBe(antes);
   });
 });

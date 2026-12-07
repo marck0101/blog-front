@@ -7,7 +7,21 @@ import { Loading, Skeleton } from "../Skeleton";
 // location: onde o formulário está ("home" | "post"), para comparar conversão por página
 // postSlug: post em que a pessoa assinou (métrica "posts que mais geram assinantes")
 // compact: uma linha (email + botão, todos os temas); "Escolher temas" abre o completo
-export default function SubscribeForm({ location = "home", postCategory, postSlug, compact = false }) {
+// posicao: onde no post ("meio" | "fim"); vai no evento newsletter_subscribe
+// title/promessa/isca/iscaUrl: texto da caixa do meio do post (Recursos, no painel)
+// anchorId: id da seção (a do fim é "assinar", o link do topo leva até ela)
+export default function SubscribeForm({
+  location = "home",
+  postCategory,
+  postSlug,
+  compact = false,
+  posicao,
+  title,
+  promessa,
+  isca,
+  iscaUrl,
+  anchorId = "assinar",
+}) {
   const [expanded, setExpanded] = useState(!compact);
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
@@ -50,7 +64,7 @@ export default function SubscribeForm({ location = "home", postCategory, postSlu
     setStatus(null);
 
     try {
-      await SubscriberService.subscribe({
+      const { status: httpStatus } = await SubscriberService.subscribeWithStatus({
         email,
         name: name.trim() || undefined,
         categories: selected,
@@ -74,6 +88,11 @@ export default function SubscribeForm({ location = "home", postCategory, postSlu
         { pixel: "Lead", pixelParams: { content_name: "newsletter", content_category: postCategory } }
       );
 
+      // Inscrição confirmada pelo backend (200/201): só aqui, nunca no clique
+      if (postSlug && posicao && httpStatus >= 200 && httpStatus < 300) {
+        trackEvent("newsletter_subscribe", { post_slug: postSlug, posicao });
+      }
+
       setStatus("success");
       setName("");
       setEmail("");
@@ -91,14 +110,21 @@ export default function SubscribeForm({ location = "home", postCategory, postSlu
 
   if (status === "success") {
     return (
-      <section id="assinar" className="scroll-mt-20 border rounded-xl p-8 bg-white dark:bg-gray-900 text-center">
-        <p className="text-2xl mb-2">✅</p>
-        <p className="font-semibold text-gray-900 dark:text-gray-100">
+      <section id={anchorId} className="scroll-mt-20 border rounded-xl p-8 bg-white dark:bg-gray-900 text-center">
+        <p className="text-2xl mb-2" aria-hidden="true">✅</p>
+        <p className="font-semibold text-gray-900 dark:text-gray-100" role="status">
           Inscrição realizada! Obrigado por assinar.
         </p>
         <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
           Você receberá os próximos artigos no seu email.
         </p>
+        {isca && iscaUrl && (
+          <p className="text-sm mt-3">
+            <a href={iscaUrl} target="_blank" rel="noopener" className="font-semibold text-blue-700 dark:text-blue-300 underline">
+              Baixar: {isca}
+            </a>
+          </p>
+        )}
       </section>
     );
   }
@@ -120,8 +146,10 @@ export default function SubscribeForm({ location = "home", postCategory, postSlu
 
   if (!expanded) {
     return (
-      <section id="assinar" className="scroll-mt-20 border rounded-xl p-5 bg-white dark:bg-gray-900">
-        <h2 className="font-bold text-gray-900 dark:text-gray-100">Gostou? Receba os próximos artigos por email</h2>
+      <section id={anchorId} className="scroll-mt-20 border rounded-xl p-5 bg-white dark:bg-gray-900">
+        <h2 className="font-bold text-gray-900 dark:text-gray-100">{title || "Gostou? Receba os próximos artigos por email"}</h2>
+        {promessa && <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{promessa}</p>}
+        {isca && <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">De presente na inscrição: <strong>{isca}</strong>.</p>}
         <form onSubmit={handleSubmit} onFocus={handleFormStart} className="mt-3 flex flex-col sm:flex-row gap-2" noValidate>
           <input name="email" autoComplete="email"
             type="email"
@@ -153,7 +181,7 @@ export default function SubscribeForm({ location = "home", postCategory, postSlu
   }
 
   return (
-    <section id="assinar" className="scroll-mt-20 border rounded-xl p-8 bg-white dark:bg-gray-900">
+    <section id={anchorId} className="scroll-mt-20 border rounded-xl p-8 bg-white dark:bg-gray-900">
       <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
         Receba novidades no seu email
       </h2>

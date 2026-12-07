@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 07/12/2026 · Inscrição no meio do post
+
+- Caixa de inscrição compacta logo depois da Resposta direta, com promessa concreta e isca opcional (material entregue na hora da inscrição). Liga e desliga em **Recursos** ("Inscrição no meio do post"); nasce desligada.
+- Texto editável em Recursos (promessa, isca e link https da isca), salvo em `PATCH /settings/newsletter-box`. Depende do backend PR #101.
+- Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
+- Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
+
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
 - "Últimas 13 semanas" vira um cartão por número com uma linha das 13 semanas (cada número na sua escala), a meta semanal como linha de referência rotulada e a semana atual com ponto vazado. Semana sem dado quebra a linha.
