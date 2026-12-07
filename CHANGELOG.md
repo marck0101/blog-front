@@ -30,6 +30,10 @@ Formato livre, mais recente primeiro.
 - Botão de compartilhar no X: ícone em SVG no lugar da letra, o nome acessível agora bate com o visível.
 - Home: o bloco de abertura virou região nomeada pelo H1.
 - Não há botão flutuante de WhatsApp no blog; os links de WhatsApp (rodapé, compartilhar) já têm nome. Não precisa de deploy do backend.
+## 06/12/2026 · Dependências: corrige vulnerabilidade crítica do cross-spawn
+
+- `cross-spawn` 7.0.6 → 7.1.2 (injeção de comando no Windows) e `minimatch` 11.0.8 → 11.0.10, só no lockfile via `npm audit fix`. `npm audit`: 1 crítica + 1 baixa → 0.
+- Dependência de desenvolvimento, sem mudança de comportamento no site. Não precisa de deploy do backend.
 
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
