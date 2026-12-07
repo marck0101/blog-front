@@ -8,7 +8,7 @@
 
 import { AUTHOR_NAME, NEGOCIO, PERSON, PORTFOLIO_URL, SITE_URL, WEBSITE_ID } from "./site.js";
 
-export const ABOUT_TITLE = `Sobre ${AUTHOR_NAME} | Gestor de tráfego e desenvolvedor no RS`;
+export const ABOUT_TITLE = `Sobre ${AUTHOR_NAME} | Gestor de tráfego no RS`;
 export const ABOUT_DESCRIPTION =
   "Gestor de tráfego e desenvolvedor full stack no noroeste do RS. Tráfego pago, tracking, dashboards e SEO para negócios locais e agências.";
 export const ABOUT_REGION = "noroeste do Rio Grande do Sul";
