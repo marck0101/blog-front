@@ -15,6 +15,12 @@ Formato livre, mais recente primeiro.
 - Nova variável `VITE_GTM_ID`. Sem ela, nada muda (GA4, Clarity e Pixel direto). Com ela, só o `gtm.js` carrega, depois do aceite, com Consent Mode v2 padrão negado e só `analytics_storage` liberado no aceite; anúncios seguem negados.
 - Eventos e Core Web Vitals vão ao `dataLayer` com os mesmos nomes e parâmetros. ID fora do formato `GTM-[A-Z0-9]+` é ignorado.
 - CSP sem mudança. Passo do Marcos (montar e publicar o contêiner antes de pôr a variável na Vercel) em `docs/OPERACAO.md`.
+## 06/12/2026 · TEST-08 · E2E das rotas públicas com a API simulada
+
+- `npm run test:e2e:publico` (Playwright, roda na CI): home, post, season, tema, busca, envio de comentário (confere o corpo do POST e o aviso de aprovação), assinatura da newsletter (payload, duplicado e sucesso) e o aviso de cookies (Aceitar e Recusar).
+- API toda simulada com `page.route` (`e2e/fixtures/`, formatos dos serviços de `src/services`): sem backend, banco nem rede. O que sai para fora do app é bloqueado e registrado.
+- Cookies: sem resposta, ao recusar e no `/admin`, nenhuma requisição para googletagmanager, google-analytics, clarity.ms ou connect.facebook.net; ao aceitar, GA4, Clarity e Pixel são pedidos.
+- Host de produção sem mexer no app: o Chromium resolve `blog.marck0101.com.br` para a máquina local (`--host-resolver-rules`) e o Vite do teste libera o host. Mudança só em testes e CI; não precisa de deploy.
 
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 

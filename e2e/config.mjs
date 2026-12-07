@@ -15,3 +15,13 @@ export const E2E = {
   email: "admin@e2e.test",
   password: "senha-do-e2e-123",
 };
+
+// Rotas públicas com a API simulada (e2e/publico): sem backend, sem rede.
+// O host é o de produção porque o GA4, o Clarity e o Pixel só ligam nele
+// (PROD_HOSTS em src/utils/analytics.js). O navegador do teste resolve esse nome
+// para a máquina local (ver playwright.publico.config.js): nenhuma requisição sai de verdade.
+export const PUBLICO = {
+  host: "blog.marck0101.com.br",
+  frontPort: 5175,
+  frontUrl: "http://blog.marck0101.com.br:5175",
+};
