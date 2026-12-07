@@ -2,14 +2,6 @@
 
 Formato livre, mais recente primeiro.
 
-## 05/12/2026 · Tabela no editor do post
-
-- **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.
-- Tabela salva pela API (thead/tbody, scope, style) abre com linhas e colunas, não mais como "células coladas".
-- O HTML do editor sai **sem style e sem colgroup**, igual ao que o backend guarda: salvar e abrir de novo não muda nada e não acusa "alterações não salvas". Por isso não há como redimensionar coluna.
-- **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
-- Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
-- Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
 ## 06/12/2026 · Medição pelo GTM único (preparado, desligado)
 
 - Nova variável `VITE_GTM_ID`. Sem ela, nada muda (GA4, Clarity e Pixel direto). Com ela, só o `gtm.js` carrega, depois do aceite, com Consent Mode v2 padrão negado e só `analytics_storage` liberado no aceite; anúncios seguem negados.
@@ -35,6 +27,14 @@ Formato livre, mais recente primeiro.
 - `cross-spawn` 7.0.6 → 7.1.2 (injeção de comando no Windows) e `minimatch` 11.0.8 → 11.0.10, só no lockfile via `npm audit fix`. `npm audit`: 1 crítica + 1 baixa → 0.
 - Dependência de desenvolvimento, sem mudança de comportamento no site. Não precisa de deploy do backend.
 
+## 05/12/2026 · Tabela no editor do post
+
+- **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.
+- Tabela salva pela API (thead/tbody, scope, style) abre com linhas e colunas, não mais como "células coladas".
+- O HTML do editor sai **sem style e sem colgroup**, igual ao que o backend guarda: salvar e abrir de novo não muda nada e não acusa "alterações não salvas". Por isso não há como redimensionar coluna.
+- **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
+- Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
+- Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
 - "Últimas 13 semanas" vira um cartão por número com uma linha das 13 semanas (cada número na sua escala), a meta semanal como linha de referência rotulada e a semana atual com ponto vazado. Semana sem dado quebra a linha.
