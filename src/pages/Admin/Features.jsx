@@ -21,6 +21,7 @@ import Header from "../../components/Header";
 import PageHelp from "../../components/Admin/PageHelp";
 import SEO from "../../components/SEO";
 import FeaturePreview from "../../components/FeaturePreview";
+import NewsletterModeEditor from "../../components/Admin/NewsletterModeEditor";
 import SettingsService from "../../services/settings.service";
 import { useToast } from "../../hooks/useToast";
 import { errorText } from "../../utils/apiError";
@@ -426,6 +427,8 @@ export default function Features() {
         )}
 
         {newsletterBox && <NewsletterBoxEditor initial={newsletterBox} />}
+
+        {features && <NewsletterModeEditor />}
 
         {updatedAt && (
           <p className="text-xs text-gray-400">

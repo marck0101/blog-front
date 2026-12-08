@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro.
 
+## 07/12/2026 · Modo semanal da newsletter no painel
+
+- Bloco novo em **Recursos**, "Como a newsletter sai": escolhe entre "Um aviso a cada post" e "Resumo semanal". No semanal, também se escolhe o dia, o número de links (2 ou 3) e o assunto, que aceita `{titulo}`.
+- Ao trocar de modo, a tela diz o que muda antes de salvar, e o botão diz a ação ("Passar para o resumo semanal"). Só os campos alterados vão para `PATCH /newsletter/settings` (backend PR #102, já na main).
+
 ## 07/12/2026 · Inscrição no meio do post
 
 - Caixa de inscrição compacta logo depois da Resposta direta, com promessa concreta e isca opcional (material entregue na hora da inscrição). Liga e desliga em **Recursos** ("Inscrição no meio do post"); nasce desligada.
