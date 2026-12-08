@@ -10,6 +10,7 @@ import {
   Lightbulb,
   ListOrdered,
   Loader2,
+  Mail,
   Route,
   Newspaper,
   SquareTerminal,
@@ -23,7 +24,7 @@ import FeaturePreview from "../../components/FeaturePreview";
 import SettingsService from "../../services/settings.service";
 import { useToast } from "../../hooks/useToast";
 import { errorText } from "../../utils/apiError";
-import { saveFeatures } from "../../utils/features";
+import { saveFeatures, saveNewsletterBox } from "../../utils/features";
 
 // Mesmos nomes do backend (app/config/features.js) e de src/utils/features.js
 const FEATURES = [
@@ -91,6 +92,14 @@ const FEATURES = [
     subtitle: "Pergunta de 1 clique no post",
     on: "Posts com uma enquete mostram a pergunta e o leitor vota com 1 clique. Voto anônimo: só a contagem fica guardada.",
     off: "As enquetes somem dos posts e a votação fecha. As contagens já guardadas continuam em Enquetes, no painel.",
+  },
+  {
+    name: "newsletterMidPost",
+    icon: Mail,
+    title: "Inscrição no meio do post",
+    subtitle: "Depois da Resposta direta",
+    on: "Caixa curta de inscrição logo depois da Resposta direta, com a promessa e a isca escritas abaixo. A do fim do post continua.",
+    off: "Só a caixa de inscrição do fim do post.",
   },
   {
     name: "adminTutorial",
@@ -295,9 +304,74 @@ function ConfirmChange({ feature, next, onCancel, onDone }) {
 
 // Liga e desliga recursos do blog. Toda mudança pede confirmação ("Tem
 // certeza?"); chega aos leitores em até ~1 minuto (cache curto da API).
+// Texto da caixa de inscrição do meio do post (backend: PATCH /settings/newsletter-box)
+function NewsletterBoxEditor({ initial }) {
+  const showToast = useToast();
+  const [box, setBox] = useState({ promessa: initial?.promessa || "", isca: initial?.isca || "", iscaUrl: initial?.iscaUrl || "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const ids = { promessa: useId(), isca: useId(), iscaUrl: useId() };
+  const set = (k) => (e) => setBox((b) => ({ ...b, [k]: e.target.value }));
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const data = await SettingsService.setNewsletterBox(box);
+      saveNewsletterBox(data.newsletterBox);
+      showToast("Texto da caixa de inscrição salvo");
+    } catch (err) {
+      setError(errorText(err) || "Não foi possível salvar");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const input = "input w-full";
+  return (
+    <section aria-labelledby="caixa-inscricao" className="rounded-xl border bg-white dark:bg-gray-900 p-5 space-y-4">
+      <div>
+        <h2 id="caixa-inscricao" className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+          <Mail size={18} aria-hidden="true" /> Texto da inscrição no meio do post
+        </h2>
+        <p className="text-sm text-gray-500 dark:text-gray-300 mt-1 max-w-2xl">
+          Promessa concreta: o que a pessoa recebe e com que frequência. A isca é opcional (um material entregue na
+          hora da inscrição) e precisa de um link https.
+        </p>
+      </div>
+      <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
+        <label htmlFor={ids.promessa} className="sm:col-span-2 text-sm font-medium">
+          Promessa
+          <input id={ids.promessa} className={input} maxLength={160} value={box.promessa} onChange={set("promessa")} />
+        </label>
+        <label htmlFor={ids.isca} className="text-sm font-medium">
+          Isca (opcional)
+          <input id={ids.isca} className={input} maxLength={120} placeholder="ex.: Checklist do Perfil no Google (PDF)" value={box.isca} onChange={set("isca")} />
+        </label>
+        <label htmlFor={ids.iscaUrl} className="text-sm font-medium">
+          Link da isca
+          <input id={ids.iscaUrl} className={input} type="url" placeholder="https://" value={box.iscaUrl} onChange={set("iscaUrl")} />
+        </label>
+        {error && <p className="sm:col-span-2 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
+        <div className="sm:col-span-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+          >
+            {saving ? "Salvando..." : "Salvar texto"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 export default function Features() {
   const showToast = useToast();
   const [features, setFeatures] = useState(null);
+  const [newsletterBox, setNewsletterBox] = useState(null);
   const [updatedAt, setUpdatedAt] = useState(null);
   const [pending, setPending] = useState(null); // { feature, next }
   const [loadError, setLoadError] = useState("");
@@ -306,6 +380,7 @@ export default function Features() {
     SettingsService.getFeatures()
       .then((d) => {
         setFeatures(d.features);
+        setNewsletterBox(d.newsletterBox || {});
         setUpdatedAt(d.updatedAt);
       })
       .catch((err) => setLoadError(errorText(err) || "Não foi possível carregar os recursos"));
@@ -349,6 +424,8 @@ export default function Features() {
             ))}
           </div>
         )}
+
+        {newsletterBox && <NewsletterBoxEditor initial={newsletterBox} />}
 
         {updatedAt && (
           <p className="text-xs text-gray-400">

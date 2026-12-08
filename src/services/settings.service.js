@@ -11,6 +11,12 @@ const SettingsService = {
     const { data } = await api.patch("/settings/features", { [name]: on });
     return data;
   },
+
+  // Texto da caixa de inscrição do meio do post ({ promessa, isca, iscaUrl })
+  async setNewsletterBox(box) {
+    const { data } = await api.patch("/settings/newsletter-box", box);
+    return data;
+  },
 };
 
 export default SettingsService;

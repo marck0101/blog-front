@@ -17,8 +17,56 @@ export const FEATURE_DEFAULTS = {
   suggestions: true,
   paths: true,
   polls: true,
+  newsletterMidPost: false, // Caixa de inscrição no meio do post (nasce desligada)
   adminTutorial: false, // Modo tutorial do painel: menu em grupos, "?" e Comece aqui
 };
+
+// Texto da caixa do meio do post (backend: newsletterBox em /settings/features).
+// Sem resposta da API: a promessa padrão, sem isca.
+export const NEWSLETTER_BOX_DEFAULT = {
+  promessa: "1 e-mail por semana com o que funcionou em anúncios e medição para negócios locais. Sem spam.",
+  isca: "",
+  iscaUrl: "",
+};
+const BOX_KEY = "site-newsletter-box";
+const BOX_EVENT = "newsletter-box-change";
+// A última resposta fica no navegador: o texto da próxima visita já abre certo (sem pulo de layout)
+// null = inválido (sem promessa). Só campos conhecidos; só link https (vai para um href)
+function normalizeBox(box) {
+  if (!box || typeof box.promessa !== "string" || !box.promessa.trim()) return null;
+  return {
+    promessa: box.promessa,
+    isca: typeof box.isca === "string" ? box.isca : "",
+    iscaUrl: typeof box.iscaUrl === "string" && /^https:\/\//.test(box.iscaUrl) ? box.iscaUrl : "",
+  };
+}
+let newsletterBox = (() => {
+  try {
+    return normalizeBox(JSON.parse(localStorage.getItem(BOX_KEY) || "null")) || NEWSLETTER_BOX_DEFAULT;
+  } catch {
+    return NEWSLETTER_BOX_DEFAULT;
+  }
+})();
+
+export function saveNewsletterBox(box) {
+  const next = normalizeBox(box);
+  if (!next) return;
+  if (JSON.stringify(next) === JSON.stringify(newsletterBox)) return;
+  newsletterBox = next;
+  try {
+    localStorage.setItem(BOX_KEY, JSON.stringify(next));
+  } catch {
+    /* sem localStorage: fica na memória */
+  }
+  window.dispatchEvent(new Event(BOX_EVENT));
+}
+
+export const getNewsletterBox = () => newsletterBox;
+function subscribeBox(onChange) {
+  window.addEventListener(BOX_EVENT, onChange);
+  return () => window.removeEventListener(BOX_EVENT, onChange);
+}
+export const useNewsletterBox = () => useSyncExternalStore(subscribeBox, getNewsletterBox, () => NEWSLETTER_BOX_DEFAULT);
 
 const KEY = "site-features";
 export const FEATURES_EVENT = "features-change";
@@ -78,7 +126,10 @@ export function loadFeatures() {
   if (!loading) {
     loading = api
       .get("/settings/features", { cacheable: true })
-      .then(({ data }) => saveFeatures(data?.features))
+      .then(({ data }) => {
+        saveFeatures(data?.features);
+        saveNewsletterBox(data?.newsletterBox);
+      })
       .catch(() => {
         /* API fora: fica a última resposta (ou o padrão) */
       });

@@ -8,6 +8,12 @@ const SubscriberService = {
     return data;
   },
 
+  // Igual ao subscribe, com o código HTTP: o evento newsletter_subscribe só sai com 2xx
+  async subscribeWithStatus(payload) {
+    const { data, status } = await api.post("/subscribers", payload);
+    return { data, status };
+  },
+
   // c = envio de onde veio o link (atribui a saída a ele nas métricas)
   async unsubscribe(token, campaignId) {
     const { data } = await api.post(`/subscribers/unsubscribe/${encodeURIComponent(token)}`, campaignId ? { c: campaignId } : {});

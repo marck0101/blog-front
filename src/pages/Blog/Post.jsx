@@ -41,7 +41,7 @@ import Leitura from "../../components/Leitura";
 import { hashId, readingProgress, withHeadingIds } from "../../utils/headings";
 import { recordProgress } from "../../utils/readingHistory";
 import ResumeReading from "../../components/ResumeReading";
-import { useFeatures } from "../../utils/features";
+import { useFeatures, useNewsletterBox } from "../../utils/features";
 import { prerendered, readBlock } from "../../utils/prerendered";
 import { safeHtml } from "../../utils/safeHtml";
 import { Loading, Skeleton } from "../../components/Skeleton";
@@ -112,6 +112,11 @@ export default function Post() {
   const contentRef = useRef(null);
   // Sumário e barra de leitura podem ser desligados no painel (Recursos do blog)
   const features = useFeatures();
+  // Caixa de inscrição do meio do post: vale o estado de quando a página abriu.
+  // Ligar no painel aparece a partir da próxima página, para a caixa não surgir
+  // no meio da leitura empurrando o texto (CLS no PageSpeed).
+  const [midPostBox] = useState(() => features.newsletterMidPost === true);
+  const newsletterBox = useNewsletterBox();
   // Texto com âncoras nos intertítulos (h2/h3) e a lista deles para o sumário
   const body = useMemo(() => withHeadingIds(safeHtml(post?.content)), [post?.content]);
   // Nomes para exibir: "Negócios" em vez do slug, título da season no breadcrumb
@@ -448,6 +453,23 @@ export default function Post() {
 
         <DirectAnswer text={post.directAnswer} />
 
+        {midPostBox && features.newsletterMidPost && (
+          <div className="mt-8" data-testid="newsletter-meio">
+            <SubscribeForm
+              location="post_meio"
+              postCategory={post.category}
+              postSlug={post.slug}
+              compact
+              posicao="meio"
+              anchorId="assinar-meio"
+              title="Receba o próximo por e-mail"
+              promessa={newsletterBox.promessa}
+              isca={newsletterBox.isca}
+              iscaUrl={newsletterBox.iscaUrl}
+            />
+          </div>
+        )}
+
         {features.toc && <PostToc key={`toc-${post._id}`} headings={body.headings} postSlug={post.slug} />}
 
         <div
@@ -478,7 +500,7 @@ export default function Post() {
         <SuggestTopicCard location="post" compact className="mt-12" />
 
         <div className="mt-12">
-          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact />
+          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact posicao="fim" />
         </div>
 
         <Suspense fallback={null}>
