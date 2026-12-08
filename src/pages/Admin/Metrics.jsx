@@ -6,12 +6,14 @@ import { Loading, Skeleton } from "../../components/Skeleton";
 import SEO from "../../components/SEO";
 import BarList from "../../components/BarList";
 import ContentPerformance from "../../components/ContentPerformance";
+import MonthlyBalance from "../../components/MonthlyBalance";
 import FilterChips from "../../components/FilterChips";
 import SortableTh from "../../components/SortableTh";
 import useSortPreference from "../../hooks/useSortPreference";
 import MetricsService from "../../services/metrics.service";
 import { formatRate, shortUrl } from "../../utils/metrics";
 import { SHARE_CHANNELS } from "../../utils/share";
+import { UNSUB_REASON_LABELS } from "../../utils/subscriberReasons";
 
 const PERIODS = [
   { value: "30", label: "30 dias" },
@@ -316,6 +318,10 @@ export default function Metrics() {
               />
             </div>
 
+            <Card title="Saldo mensal da newsletter" subtitle="Entradas menos saídas, mês a mês, nos últimos 12 meses (não muda com o período acima)">
+              <MonthlyBalance />
+            </Card>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Card title="Novos assinantes por semana">
                 <WeeklyBars weekly={data.audience.weekly} />
@@ -362,6 +368,25 @@ export default function Metrics() {
                     <p className="text-sm font-medium text-gray-700 dark:text-gray-300 pt-2">Campanhas (utm_campaign)</p>
                     <BarList items={data.sources.byUtmCampaign.map((c) => ({ key: c.key, label: c.key, value: c.count }))} />
                   </>
+                )}
+              </Card>
+
+              <Card title="Origem / meio da visita (UTM)" subtitle="utm_source / utm_medium de quem se inscreveu, como no GA4">
+                <BarList
+                  items={(data.sources.byUtmSourceMedium || []).map((c) => ({ key: c.key, label: c.key, value: c.count }))}
+                  empty="Nenhuma inscrição com UTM no período."
+                />
+              </Card>
+
+              <Card title="Por que saíram" subtitle="Cancelamentos no período, pelo caminho de saída">
+                <BarList
+                  items={Object.entries(data.audience.unsubscribedByReason || {})
+                    .filter(([, n]) => n > 0)
+                    .map(([key, n]) => ({ key, label: UNSUB_REASON_LABELS[key] || key, value: n }))}
+                  empty="Nenhum cancelamento no período."
+                />
+                {data.audience.unsubscribedByReason?.["sem-registro"] > 0 && (
+                  <p className="text-xs text-gray-500 dark:text-gray-300">"Sem registro" = cancelamentos anteriores à gravação do motivo (07/12/2026).</p>
                 )}
               </Card>
             </div>

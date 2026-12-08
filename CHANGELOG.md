@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro.
 
+## 07/12/2026 · Métricas: saldo mensal da newsletter
+
+- Cartão novo em **Métricas**, "Saldo mensal da newsletter": entradas menos saídas nos últimos 12 meses. A barra verde mostra crescimento e a vermelha mostra queda. A tabela traz o motivo das saídas: link do e-mail, painel, limpeza ou sem registro. Não depende do período escolhido no topo. Backend: `GET /metrics/subscribers/monthly` (PR #103).
+- Dois cartões novos na origem dos assinantes: "Origem / meio da visita (UTM)" (`byUtmSourceMedium`) e "Por que saíram" no período (`unsubscribedByReason`). Uma resposta antiga sem esses campos mostra "sem dados" em vez de quebrar.
+
 ## 07/12/2026 · Modo semanal da newsletter no painel
 
 - Bloco novo em **Recursos**, "Como a newsletter sai": escolhe entre "Um aviso a cada post" e "Resumo semanal". No semanal, também se escolhe o dia, o número de links (2 ou 3) e o assunto, que aceita `{titulo}`.

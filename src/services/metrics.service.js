@@ -27,6 +27,12 @@ const MetricsService = {
     return data;
   },
 
+  // Saldo líquido mensal da newsletter: { months: [{ month: "AAAA-MM", new, unsubscribed, byReason, net }] }
+  async monthly(months = 12) {
+    const { data } = await api.get("/metrics/subscribers/monthly", { params: { months }, timeout: METRICS_TIMEOUT_MS });
+    return data;
+  },
+
   // { links: [{ url, clicks, uniqueClicks }], timeline: [{ day, opens }], automated }
   async campaign(id) {
     const { data } = await api.get(`/metrics/campaigns/${id}`);
