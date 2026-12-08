@@ -28,6 +28,12 @@ vi.mock("../services/settings.service", () => ({
     })),
   },
 }));
+vi.mock("../services/newsletter.service", () => ({
+  default: {
+    getSettings: vi.fn(async () => ({ mode: "post", digestSubject: "O que saiu no blog esta semana | marck0101", digestWeekday: 5, digestLinks: 3 })),
+    saveSettings: vi.fn(),
+  },
+}));
 vi.mock("../hooks/useToast", () => ({ useToast: () => vi.fn() }));
 vi.mock("../components/Header", () => ({ default: () => null }));
 
