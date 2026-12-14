@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Check, ExternalLink, SearchCheck } from "lucide-react";
 import Header from "../../components/Header";
 import PageHelp from "../../components/Admin/PageHelp";
@@ -16,16 +16,22 @@ export default function SearchConsole() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
-  const load = useCallback(() => {
-    setError("");
-    return SearchConsoleService.pendentes()
-      .then((data) => setPosts(data.posts || []))
-      .catch((err) => setError(errorText(err) || "Não foi possível carregar a lista."));
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let alive = true;
+    SearchConsoleService.pendentes()
+      .then((data) => alive && (setError(""), setPosts(data.posts || [])))
+      .catch((err) => alive && setError(errorText(err) || "Não foi possível carregar a lista."));
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
+
+  const retry = () => {
+    setError("");
+    setAttempt((n) => n + 1);
+  };
 
   const mark = async (post) => {
     if (busyId) return;
@@ -63,7 +69,7 @@ export default function SearchConsole() {
           <div role="alert" className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/20 p-4 flex flex-wrap items-center gap-3 text-sm text-red-700 dark:text-red-300">
             <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
             <span>{error}</span>
-            <button type="button" onClick={load} className="underline">
+            <button type="button" onClick={retry} className="underline">
               Tentar de novo
             </button>
           </div>
