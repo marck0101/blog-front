@@ -27,6 +27,24 @@ Formato livre, mais recente primeiro.
 - **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
 - Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
 - Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
+## 06/12/2026 · TEST-08 · E2E das rotas públicas com a API simulada
+
+- `npm run test:e2e:publico` (Playwright, roda na CI): home, post, season, tema, busca, envio de comentário (confere o corpo do POST e o aviso de aprovação), assinatura da newsletter (payload, duplicado e sucesso) e o aviso de cookies (Aceitar e Recusar).
+- API toda simulada com `page.route` (`e2e/fixtures/`, formatos dos serviços de `src/services`): sem backend, banco nem rede. O que sai para fora do app é bloqueado e registrado.
+- Cookies: sem resposta, ao recusar e no `/admin`, nenhuma requisição para googletagmanager, google-analytics, clarity.ms ou connect.facebook.net; ao aceitar, GA4, Clarity e Pixel são pedidos.
+- Host de produção sem mexer no app: o Chromium resolve `blog.marck0101.com.br` para a máquina local (`--host-resolver-rules`) e o Vite do teste libera o host. Mudança só em testes e CI; não precisa de deploy.
+## 06/12/2026 · Dependências: corrige vulnerabilidade crítica do cross-spawn
+
+- `cross-spawn` 7.0.6 → 7.1.2 (injeção de comando no Windows) e `minimatch` 11.0.8 → 11.0.10, só no lockfile via `npm audit fix`. `npm audit`: 1 crítica + 1 baixa → 0.
+- Dependência de desenvolvimento, sem mudança de comportamento no site. Não precisa de deploy do backend.
+
+## 06/12/2026 · Testes: cobertura dos módulos menos testados
+
+- Testes novos, sem mudança de código da app:
+  - `utils/analytics.load.test.js`: carregamento adiado (3 s ou 1ª interação), GA4/Clarity/Pixel ligando e desligando por rota e consentimento, fila do GA4, `?notrack`, evento `ai_referral`, Core Web Vitals;
+  - `services/posts.service.test.js`, `services/comments.service.test.js`, `services/api.test.js` (interceptors: `_ts`, `cacheable`, 401 no painel);
+  - `utils/attribution.test.js`, `utils/memo.test.js`, `utils/readingTime.test.js`, `utils/sidebarBadges.test.jsx` (selos de comentários pendentes e sugestões novas).
+- Linhas: `analytics` 32% → 99%, `posts.service` 5% → 100%, `comments.service` 8% → 100%, `attribution` 11% → 100%, `memo` 0% → 100%, `readingTime` 38% → 100%, `pendingComments` 8% → 100%, `newSuggestions` 15% → 100%, `api` 61% → 100%. Total de linhas 42,9% → 46,3%.
 
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 
