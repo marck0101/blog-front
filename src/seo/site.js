@@ -13,9 +13,19 @@ export const API_URL = "https://api.blog.marck0101.com.br/api";
 // Imagem de compartilhamento do post (og:image, JSON-LD). Capa própria sempre ganha;
 // sem capa, usa a capa automática 1200x630 gerada pela API (Sprint R6, docs/CAPAS.md).
 // ?v= (data da última edição) só serve para CDN e redes sociais renovarem o cache.
+// Capa em WebP (formato em que o painel salva) vai pela API como JPEG 1200x630: o LinkedIn
+// não gera prévia com og:image em WebP (Featured > Adicionar link fica sem imagem).
 export function postImage(post) {
-  if (post?.coverImage) return post.coverImage;
+  if (post?.coverImage) return isWebp(post.coverImage) && post.slug ? ogJpegUrl(post) : post.coverImage;
   return autoCoverUrl(post) || DEFAULT_IMAGE;
+}
+
+const isWebp = (url) => /\.webp(\?|#|$)/i.test(String(url));
+
+// JPEG 1200x630 da capa do post (GET /api/posts/slug/:slug/og.jpg). ?v= como em autoCoverUrl.
+export function ogJpegUrl(post) {
+  const v = post.updatedAt ? new Date(post.updatedAt).getTime() : NaN;
+  return `${API_URL}/posts/slug/${encodeURIComponent(post.slug)}/og.jpg${Number.isNaN(v) ? "" : `?v=${v}`}`;
 }
 
 // URL da capa automática (PNG 1200x630, padrão Relatório) ou "" sem slug.

@@ -214,6 +214,14 @@ function headTags({ title, description, url, image, type, robots, extra = "", sc
     `<meta data-prerender property="og:title" content="${t}" />`,
     `<meta data-prerender property="og:description" content="${d}" />`,
     `<meta data-prerender property="og:image" content="${esc(image)}" />`,
+    // Dimensões e tipo só para a capa JPEG 1200x630 da API (og.jpg): o LinkedIn usa para montar a prévia
+    ...(/\/og\.jpg(\?|$)/.test(image)
+      ? [
+          `<meta data-prerender property="og:image:type" content="image/jpeg" />`,
+          `<meta data-prerender property="og:image:width" content="1200" />`,
+          `<meta data-prerender property="og:image:height" content="630" />`,
+        ]
+      : []),
     `<meta data-prerender property="og:url" content="${esc(url)}" />`,
     `<meta data-prerender name="twitter:card" content="summary_large_image" />`,
     `<meta data-prerender name="twitter:title" content="${t}" />`,
