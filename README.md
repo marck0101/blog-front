@@ -61,6 +61,28 @@ aviso por email pendente no Dashboard e em Envios.
 - Não roda na CI (precisa dos dois repositórios). Falhou? `npx playwright show-trace`
   no `trace.zip` que ele indica.
 
+### Ponta a ponta das rotas públicas (API simulada, roda na CI)
+
+```powershell
+npx playwright install chromium   # uma vez por PC
+npm run test:e2e:publico          # home, post, season, tema, busca, comentário, newsletter, cookies
+```
+
+`e2e/publico/*.spec.js` com a API 100% simulada por `page.route` (`e2e/fixtures/`): sem
+backend, banco nem rede (~40 s). Qualquer requisição para fora do host do app (Firebase,
+GA4, Clarity, Pixel...) é bloqueada e registrada.
+
+- **Host de produção sem tocar na produção:** GA4, Clarity e Pixel só ligam em
+  `blog.marck0101.com.br` (`PROD_HOSTS` em `src/utils/analytics.js`). O Chromium do teste
+  recebe `--host-resolver-rules=MAP blog.marck0101.com.br 127.0.0.1` e o Vite local
+  (porta 5175, `e2e/vite.publico.config.mjs` libera o host) responde por esse nome. O
+  código do app não muda.
+- Cookies: antes de responder, ao recusar e no `/admin`, nenhuma requisição de
+  googletagmanager, google-analytics, clarity.ms ou connect.facebook.net; ao aceitar, as
+  três ferramentas são pedidas. O `gtag.js` real é trocado por um script vazio, então o
+  `google-analytics.com` (que só o `gtag.js` real chamaria) não aparece nem ao aceitar.
+- O `npm run test:e2e` (backend real) ignora esta pasta.
+
 ## Variáveis de ambiente
 
 | Variável | Para quê |

@@ -11,7 +11,7 @@ import { seasonStatus, useSeasonProgress } from "../../utils/seasonProgress";
 import GeneratedCover from "../../components/GeneratedCover";
 import { SeasonProgressBar } from "../../components/SeasonCard";
 import { setPageContext } from "../../utils/analytics";
-import { AUTHOR_NAME } from "../../seo/site";
+import { seasonDescription, seasonTitle } from "../../seo/site";
 import PostFaq from "../../components/PostFaq";
 import { SeasonSchema } from "../../components/StructuredData";
 import { Loading, Skeleton } from "../../components/Skeleton";
@@ -94,8 +94,8 @@ export default function SeasonPage() {
   return (
     <BlogLayout>
       <SEO
-        title={`${season.title} | Season | ${AUTHOR_NAME}`}
-        description={season.description || `Season com ${posts.length} artigos sobre ${season.title}.`}
+        title={seasonTitle(season)}
+        description={seasonDescription(season, posts)}
         image={first?.coverImage}
         url={`/seasons/${season.slug}`}
       />
