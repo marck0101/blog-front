@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 14/12/2026 · Painel: posts publicados ainda não conferidos no Search Console
+
+- **Tela nova** `/admin/search-console` (menu Resultados / Audiência): lista os posts publicados sem conferência, com botão "Abrir" e "Marcar como conferido". Marcar tira o post da lista.
+- Usa `GET /api/posts/search-console/pendentes` e `PATCH /api/posts/:id/search-console` (par: blog-backend, mesmo nome de branch). Sem o backend no ar a tela mostra erro com "Tentar de novo".
+- **Testes:** `src/pages/Admin/SearchConsole.test.jsx`.
+
 ## 07/12/2026 · Métricas: saldo mensal da newsletter
 
 - Cartão novo em **Métricas**, "Saldo mensal da newsletter": entradas menos saídas nos últimos 12 meses. A barra verde mostra crescimento e a vermelha mostra queda. A tabela traz o motivo das saídas: link do e-mail, painel, limpeza ou sem registro. Não depende do período escolhido no topo. Backend: `GET /metrics/subscribers/monthly` (PR #103).
