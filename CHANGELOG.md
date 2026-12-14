@@ -2,6 +2,23 @@
 
 Formato livre, mais recente primeiro.
 
+## 07/12/2026 · Métricas: saldo mensal da newsletter
+
+- Cartão novo em **Métricas**, "Saldo mensal da newsletter": entradas menos saídas nos últimos 12 meses. A barra verde mostra crescimento e a vermelha mostra queda. A tabela traz o motivo das saídas: link do e-mail, painel, limpeza ou sem registro. Não depende do período escolhido no topo. Backend: `GET /metrics/subscribers/monthly` (PR #103).
+- Dois cartões novos na origem dos assinantes: "Origem / meio da visita (UTM)" (`byUtmSourceMedium`) e "Por que saíram" no período (`unsubscribedByReason`). Uma resposta antiga sem esses campos mostra "sem dados" em vez de quebrar.
+
+## 07/12/2026 · Modo semanal da newsletter no painel
+
+- Bloco novo em **Recursos**, "Como a newsletter sai": escolhe entre "Um aviso a cada post" e "Resumo semanal". No semanal, também se escolhe o dia, o número de links (2 ou 3) e o assunto, que aceita `{titulo}`.
+- Ao trocar de modo, a tela diz o que muda antes de salvar, e o botão diz a ação ("Passar para o resumo semanal"). Só os campos alterados vão para `PATCH /newsletter/settings` (backend PR #102, já na main).
+
+## 07/12/2026 · Inscrição no meio do post
+
+- Caixa de inscrição compacta logo depois da Resposta direta, com promessa concreta e isca opcional (material entregue na hora da inscrição). Liga e desliga em **Recursos** ("Inscrição no meio do post"); nasce desligada.
+- Texto editável em Recursos (promessa, isca e link https da isca), salvo em `PATCH /settings/newsletter-box`. Depende do backend PR #101.
+- Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
+- Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
+
 ## 05/12/2026 · Tabela no editor do post
 
 - **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.

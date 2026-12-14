@@ -312,8 +312,10 @@ describe("Desempenho: funil da newsletter", () => {
   it("usa o seletor de período da página", async () => {
     PerformanceService.funilNewsletter.mockImplementation(async (d) => funil({ days: d }));
     renderPage();
+    // O funil monta junto com a visão geral e busca num efeito: "Visitantes" pode aparecer
+    // antes do efeito rodar (CI lento). Espera a própria chamada, não o texto.
     await screen.findByText("Visitantes");
-    expect(PerformanceService.funilNewsletter).toHaveBeenLastCalledWith(30);
+    await waitFor(() => expect(PerformanceService.funilNewsletter).toHaveBeenLastCalledWith(30));
     fireEvent.click(screen.getByRole("button", { name: "90 dias" }));
     await waitFor(() => expect(PerformanceService.funilNewsletter).toHaveBeenLastCalledWith(90));
     fireEvent.click(screen.getByRole("button", { name: "12 meses" }));
