@@ -101,6 +101,14 @@ export const ADMIN_PAGES = {
     purpose: "Cria perguntas de 1 clique para colocar no meio do post e mostra quantas pessoas escolheram cada opção. O voto é anônimo: só a contagem fica guardada.",
     when: "Ao criar uma enquete, copiar o código para o post ou ver o resultado.",
   },
+  searchConsole: {
+    to: "/admin/search-console",
+    match: "exact",
+    label: "Search Console",
+    description: "Posts publicados ainda não conferidos",
+    purpose: "Lista os posts publicados que você ainda não conferiu no Search Console e deixa marcar cada um como conferido.",
+    when: "Depois de publicar, para checar a indexação do post na inspeção de URL.",
+  },
   cockpit: {
     to: "/admin/cockpit",
     match: "prefix",
@@ -154,7 +162,7 @@ export const ADMIN_PAGES = {
 export const ADMIN_GROUPS_CONFIG = [
   { label: "Conteúdo", keys: ["posts", "calendar", "seasons", "map", "showcase", "trash"] },
   { label: "Audiência", keys: ["subscribers", "audiences", "campaigns", "comments", "suggestions", "polls"] },
-  { label: "Resultados", keys: ["cockpit", "dashboard", "metrics"] },
+  { label: "Resultados", keys: ["cockpit", "dashboard", "metrics", "searchConsole"] },
   { label: "Operação", keys: ["features", "security", "audit"] },
 ];
 
@@ -185,6 +193,7 @@ export const ADMIN_MENU_CLASSICO = [
       { key: "suggestions", to: "/admin/sugestoes", label: "Sugestões", match: "exact", badge: "newSuggestions" },
       { key: "polls", to: "/admin/enquetes", label: "Enquetes", match: "exact" },
       { key: "metrics", to: "/admin/metrics", label: "Métricas", match: "exact" },
+      { key: "searchConsole", to: "/admin/search-console", label: "Search Console", match: "exact" },
     ],
   },
   {

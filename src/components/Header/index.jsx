@@ -25,6 +25,7 @@ import {
   MessageSquare,
   Lightbulb,
   Vote,
+  SearchCheck,
   ListChecks,
   Network,
   Pin,
@@ -40,7 +41,7 @@ import {
 const ICONS = {
   posts: FileText, calendar: CalendarDays, seasons: Layers, map: Network, showcase: Pin, trash: Trash,
   subscribers: Users, audiences: ListChecks, campaigns: Mail, comments: MessageSquare, suggestions: Lightbulb, polls: Vote,
-  cockpit: Gauge, dashboard: LayoutDashboard, metrics: BarChart3,
+  cockpit: Gauge, dashboard: LayoutDashboard, metrics: BarChart3, searchConsole: SearchCheck,
   features: ToggleRight, security: ShieldCheck, audit: ScrollText,
 };
 const ADMIN_GROUPS = ADMIN_GROUPS_CONFIG.map((group) => ({

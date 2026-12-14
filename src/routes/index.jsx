@@ -53,6 +53,7 @@ const Dashboard = lazyPage(() => import("../pages/Admin/Dashboard"));
 const PostsList = lazyPage(() => import("../pages/Admin/PostsList"));
 const CreatePost = lazyPage(() => import("../pages/Admin/CreatePost"));
 const EditPost = lazyPage(() => import("../pages/Admin/EditPost"));
+const SearchConsole = lazyPage(() => import("../pages/Admin/SearchConsole"));
 const Trash = lazyPage(() => import("../pages/Admin/Trash"));
 const Subscribers = lazyPage(() => import("../pages/Admin/Subscribers"));
 const Campaigns = lazyPage(() => import("../pages/Admin/Campaigns"));
@@ -274,6 +275,15 @@ const router = createBrowserRouter(
           element={
             <PrivateRoute>
               <AdminSuggestions />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/admin/search-console"
+          element={
+            <PrivateRoute>
+              <SearchConsole />
             </PrivateRoute>
           }
         />
