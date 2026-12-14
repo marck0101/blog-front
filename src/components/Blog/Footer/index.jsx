@@ -94,9 +94,9 @@ export default function BlogFooter() {
 
         {/* Coluna central — links rápidos */}
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Navegação
-          </h3>
+          </h2>
           <ul className="space-y-2">
             {QUICK_LINKS.map((link) => (
               <li key={link.label}>
@@ -167,9 +167,9 @@ export default function BlogFooter() {
 
         {/* Temas do blog */}
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Temas
-          </h3>
+          </h2>
           <ul className="space-y-2">
             {TEMAS.map((t) => (
               <li key={t.slug}>
@@ -186,9 +186,9 @@ export default function BlogFooter() {
 
         {/* Coluna direita — redes sociais */}
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Redes sociais
-          </h3>
+          </h2>
           <ul className="space-y-3">
             {SOCIAL_LINKS.map(({ label, url, icon: Icon, hoverColor }) => (
               <li key={label}>

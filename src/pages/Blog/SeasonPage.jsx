@@ -102,7 +102,7 @@ export default function SeasonPage() {
       <SeasonSchema season={season} posts={posts} />
 
       <main className="max-w-3xl mx-auto px-6 py-10">
-        <nav className="text-sm text-gray-500 dark:text-gray-300 mb-6">
+        <nav aria-label="Você está em" className="text-sm text-gray-500 dark:text-gray-300 mb-6">
           <Link to="/blog" className="hover:underline dark:hover:text-gray-100">Blog</Link>
           <span className="mx-2">/</span>
           <Link to="/seasons" className="hover:underline dark:hover:text-gray-100">Seasons</Link>

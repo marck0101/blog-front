@@ -230,3 +230,23 @@ html.relatorio .prose {
   --tw-prose-invert-th-borders: rgb(var(--g-700));
   --tw-prose-invert-td-borders: rgb(var(--g-700));
 }
+
+/* No escuro, "html.relatorio .prose" (acima) vence o prose-invert do Tailwind e
+   deixava o texto de /sobre e /privacidade tinta sobre tinta (contraste 1,1:1).
+   Aqui o escuro volta a usar os tons invertidos. */
+html.relatorio.dark .prose {
+  --tw-prose-body: var(--tw-prose-invert-body);
+  --tw-prose-headings: var(--tw-prose-invert-headings);
+  --tw-prose-lead: var(--tw-prose-invert-lead);
+  --tw-prose-links: var(--tw-prose-invert-links);
+  --tw-prose-bold: var(--tw-prose-invert-bold);
+  --tw-prose-counters: var(--tw-prose-invert-counters);
+  --tw-prose-bullets: var(--tw-prose-invert-bullets);
+  --tw-prose-hr: var(--tw-prose-invert-hr);
+  --tw-prose-quotes: var(--tw-prose-invert-quotes);
+  --tw-prose-quote-borders: var(--tw-prose-invert-quote-borders);
+  --tw-prose-captions: var(--tw-prose-invert-captions);
+  --tw-prose-code: var(--tw-prose-invert-code);
+  --tw-prose-th-borders: var(--tw-prose-invert-th-borders);
+  --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
+}
