@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../components/SEO", () => ({ default: () => null }));
 vi.mock("../../components/ContentPerformance", () => ({ default: () => null }));
 vi.mock("../../services/metrics.service", () => ({
-  default: { overview: vi.fn(), engagement: vi.fn() },
+  default: { overview: vi.fn(), engagement: vi.fn(), monthly: vi.fn(async () => ({ months: [] })) },
   METRICS_TIMEOUT_MS: 20000,
 }));
 
@@ -36,6 +36,10 @@ const timeout = () => Object.assign(new Error("timeout of 20000ms exceeded"), { 
 const renderPage = () => render(<MemoryRouter><Metrics /></MemoryRouter>);
 
 describe("Admin: Métricas", () => {
+  beforeEach(() => {
+    MetricsService.monthly.mockResolvedValue({ months: [] });
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -83,5 +87,30 @@ describe("Admin: Métricas", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(screen.queryByText("Não foi possível carregar o engajamento dos leitores.")).toBeNull());
     expect(MetricsService.engagement).toHaveBeenCalledTimes(2);
+  });
+
+  it("mostra motivo das saídas e origem/meio da UTM do período", async () => {
+    MetricsService.overview.mockResolvedValue({
+      ...overview,
+      audience: { ...overview.audience, unsubscribedByReason: { email: 3, painel: 1, limpeza: 0, "sem-registro": 2 } },
+      sources: { ...overview.sources, byUtmSourceMedium: [{ key: "linkedin / social", count: 4 }] },
+    });
+    MetricsService.engagement.mockResolvedValue(engagement);
+    renderPage();
+    expect(await screen.findByText("Por que saíram")).toBeTruthy();
+    expect(screen.getByText("Link do e-mail")).toBeTruthy();
+    expect(screen.getByText("Pelo painel")).toBeTruthy();
+    expect(screen.queryByText("Limpeza da base")).toBeNull();
+    expect(screen.getByText(/anteriores à gravação do motivo/)).toBeTruthy();
+    expect(screen.getByText("linkedin / social")).toBeTruthy();
+    expect(MetricsService.monthly).toHaveBeenCalledWith(12);
+  });
+
+  it("resposta antiga sem os campos novos não quebra a página", async () => {
+    MetricsService.overview.mockResolvedValue(overview);
+    MetricsService.engagement.mockResolvedValue(engagement);
+    renderPage();
+    expect(await screen.findByText("Nenhum cancelamento no período.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma inscrição com UTM no período.")).toBeTruthy();
   });
 });
