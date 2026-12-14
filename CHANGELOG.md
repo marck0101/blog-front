@@ -19,6 +19,12 @@ Formato livre, mais recente primeiro.
 - Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
 - Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
 
+## 06/12/2026 · TEST-08 · E2E das rotas públicas com a API simulada
+
+- `npm run test:e2e:publico` (Playwright, roda na CI): home, post, season, tema, busca, envio de comentário (confere o corpo do POST e o aviso de aprovação), assinatura da newsletter (payload, duplicado e sucesso) e o aviso de cookies (Aceitar e Recusar).
+- API toda simulada com `page.route` (`e2e/fixtures/`, formatos dos serviços de `src/services`): sem backend, banco nem rede. O que sai para fora do app é bloqueado e registrado.
+- Cookies: sem resposta, ao recusar e no `/admin`, nenhuma requisição para googletagmanager, google-analytics, clarity.ms ou connect.facebook.net; ao aceitar, GA4, Clarity e Pixel são pedidos.
+- Host de produção sem mexer no app: o Chromium resolve `blog.marck0101.com.br` para a máquina local (`--host-resolver-rules`) e o Vite do teste libera o host. Mudança só em testes e CI; não precisa de deploy.
 ## 06/12/2026 · Dependências: corrige vulnerabilidade crítica do cross-spawn
 
 - `cross-spawn` 7.0.6 → 7.1.2 (injeção de comando no Windows) e `minimatch` 11.0.8 → 11.0.10, só no lockfile via `npm audit fix`. `npm audit`: 1 crítica + 1 baixa → 0.

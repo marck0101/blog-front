@@ -6,6 +6,7 @@ import { E2E } from "./e2e/config.mjs";
 // Precisa do blog-backend na pasta irmã (ou BACKEND_DIR) com npm install feito.
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "publico/**", // rotas públicas: playwright.publico.config.js (API simulada)
   timeout: 60_000,
   workers: 1,
   reporter: [["list"]],

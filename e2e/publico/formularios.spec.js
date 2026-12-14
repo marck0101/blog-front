@@ -1,0 +1,91 @@
+import { expect, test } from "../fixtures/publico.mjs";
+import { CATEGORIAS, LEITOR, POST } from "../fixtures/dados.mjs";
+
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => localStorage.setItem("cookiesAccepted", "essential"));
+});
+
+test.afterEach(async ({ api, externos }) => {
+  expect(api.semMock).toEqual([]);
+  expect(externos.requisicoes).toEqual([]);
+});
+
+test.describe("comentário", () => {
+  test("leitor logado envia, o app manda o corpo certo e mostra o aviso de aprovação", async ({ page, api }) => {
+    await page.goto(`/blog/${POST.slug}`);
+    await expect(page.getByText(`Comentando como`)).toContainText(LEITOR.name);
+
+    const enviar = page.getByRole("button", { name: "Enviar comentário" });
+    await expect(enviar).toBeDisabled(); // comentário vazio não envia
+    await page.getByLabel("Seu comentário").fill("  Muito bom, obrigada!  ");
+    await enviar.click();
+
+    await expect(page.getByRole("status").filter({ hasText: "Recebido! Seu comentário aparece para todos depois de aprovado." })).toBeVisible();
+    await expect(page.getByLabel("Seu comentário")).toHaveValue("");
+
+    const envios = api.doMetodo("POST", `/comments/post/${POST._id}`);
+    expect(envios).toHaveLength(1);
+    expect(envios[0].corpo).toEqual({ body: "Muito bom, obrigada!", parentId: null });
+  });
+
+  test("erro da API aparece para o leitor e não esvazia o texto", async ({ page, api }) => {
+    api.respostas[`POST /comments/post/${POST._id}`] = { status: 429, body: { error: "Muitos comentários. Aguarde um pouco." } };
+    await page.goto(`/blog/${POST.slug}`);
+    await page.getByLabel("Seu comentário").fill("Meu comentário");
+    await page.getByRole("button", { name: "Enviar comentário" }).click();
+    const aviso = page.locator("p[role=status]");
+    await expect(aviso).toContainText("Muitos comentários. Aguarde um pouco.");
+    await expect(aviso).not.toContainText("Recebido!");
+    await expect(page.getByLabel("Seu comentário")).toHaveValue("Meu comentário");
+  });
+
+  test("sem login, pede para entrar com o Google e não mostra o campo", async ({ page, api }) => {
+    api.leitor = null;
+    await page.goto(`/blog/${POST.slug}`);
+    await expect(page.getByRole("button", { name: "Entrar com Google" })).toBeVisible();
+    await expect(page.getByLabel("Seu comentário")).toHaveCount(0);
+  });
+});
+
+test.describe("newsletter", () => {
+  test("formulário compacto do post: assina com todos os temas e mostra a confirmação", async ({ page, api }) => {
+    await page.goto(`/blog/${POST.slug}`);
+    const email = page.getByLabel("Seu email");
+    await email.scrollIntoViewIfNeeded();
+    await email.fill("leitora@exemplo.test");
+    await expect(page.getByRole("button", { name: "Assinar" })).toBeEnabled();
+    await page.getByRole("button", { name: "Assinar" }).click();
+
+    await expect(page.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+
+    const envios = api.doMetodo("POST", "/subscribers");
+    expect(envios).toHaveLength(1);
+    expect(envios[0].corpo).toMatchObject({
+      email: "leitora@exemplo.test",
+      categories: CATEGORIAS.map((c) => c.slug),
+      source: { location: "post", path: `/blog/${POST.slug}`, post: POST.slug },
+    });
+    expect(envios[0].corpo.name).toBeUndefined();
+  });
+
+  test("formulário completo (tema): nome opcional e temas desmarcados", async ({ page, api }) => {
+    await page.goto("/temas/medicao");
+    await page.getByPlaceholder("Seu nome (opcional)").fill("Leitora");
+    await page.getByPlaceholder("seu@email.com").fill("leitora@exemplo.test");
+    await page.locator("#assinar").getByText("Tecnologia", { exact: true }).click(); // desmarca
+    await page.getByRole("button", { name: "Assinar" }).click();
+    await expect(page.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+
+    const [envio] = api.doMetodo("POST", "/subscribers");
+    expect(envio.corpo).toMatchObject({ name: "Leitora", email: "leitora@exemplo.test", categories: ["negocios"], source: { location: "home" } });
+  });
+
+  test("email já inscrito (409) avisa sem mostrar sucesso", async ({ page, api }) => {
+    api.respostas["POST /subscribers"] = { status: 409, body: { error: "duplicado" } };
+    await page.goto("/temas/medicao");
+    await page.getByPlaceholder("seu@email.com").fill("leitora@exemplo.test");
+    await page.getByRole("button", { name: "Assinar" }).click();
+    await expect(page.getByText("Você já está inscrito com este email.")).toBeVisible();
+    await expect(page.getByText("Inscrição realizada!")).toHaveCount(0);
+  });
+});
