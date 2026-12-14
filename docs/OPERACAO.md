@@ -4,6 +4,41 @@ Regras que não aparecem no código e que, se esquecidas, quebram algo em
 produção. Vale para quem mexe no projeto (pessoa ou agente de IA). As regras
 da API ficam em `node-express-mongodb/docs/OPERACAO.md`.
 
+## Merges e deploys pendentes (07/12/2026)
+
+Passo a passo do que ficou pronto entre 05 e 06/12 e espera o Marcos. Índice de todos os
+repositórios: `C:\dev\saidas\MERGES-PENDENTES-2026-12-07.md`.
+
+**Antes de tudo:** a API (blog-backend) sobe primeiro. O #74 (tabela no editor) depende do
+sanitizador do blog-backend #90; sem ele, a tabela salva perde a formatação.
+
+**Ordem dos PRs:** #74 → #75 → #76 → #77 → #78 → este runbook. Cada um tem CI verde sozinho, mas
+todos mexem no topo do `CHANGELOG.md`.
+
+**Caminho curto (recomendado):** o branch `trem/merges-2026-12-07` tem os 5 PRs mesclados nessa
+ordem, com o CHANGELOG resolvido. Testes do trem: lint, 698 testes e build ok, em 06/12.
+
+1. Olhe o preview do #77 na Vercel no **tema escuro**: um post e a página /sobre. O texto do post
+   no escuro passa a usar os tons invertidos do `.prose` (era quase invisível em /sobre e
+   /privacidade). Se não gostar, tire o #77 do trem (veja "Como desfazer").
+2. `git fetch origin`; se a `main` andou desde 06/12, mescle a `main` no trem.
+3. Abra um PR de `trem/merges-2026-12-07` para a `main` e mescle com **"Create a merge commit"**:
+   os PRs #74 a #78 ficam marcados como mesclados.
+4. Push na `main` publica o blog. Recarregue uma vez (arquivos antigos em cache) e confira a home,
+   um post, /sobre no escuro e o editor de post com uma tabela.
+
+**Variáveis que faltam:** só `VITE_GTM_ID` (#75), e **só depois** de montar e publicar o contêiner
+do GTM (passo a passo na seção "Medição pelo GTM único"). Sem ela, o blog carrega GA4, Clarity e
+Pixel direto, como hoje. Decisão pendente: qual contêiner é o "único" (o portfólio usa um, a LP
+outro).
+
+**O que muda no CI:** o #76 cria o job `e2e-publico` (20 testes com a API simulada). Ele roda em
+todo PR a partir daí.
+
+**Como desfazer:** `git revert -m 1 <commit do merge do trem>` e push, ou "Instant Rollback" na
+Vercel e depois o revert. Para tirar um PR só (ex.: #77), `git revert -m 1 <merge do #77 dentro
+do trem>`. Nenhum PR muda dado nem a API.
+
 ## Deploy
 
 - Push na `main` publica sozinho (Vercel, projeto `blog-front`, domínio
