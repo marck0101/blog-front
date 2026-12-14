@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 14/12/2026 · Search Console: conferência automática de indexação
+
+- `/admin/search-console` agora mostra todos os posts publicados com estado (indexado, detectado, rastreado, erro, outro ou não checado), última checagem, último rastreio e origem do conferido (automático ou manual).
+- Seção "Não indexados há mais de 7 dias" com 3 a 5 sugestões de link interno (post de origem e âncora; só sugestão, nada é editado).
+- Botão "Conferir agora (próximo lote)"; avisos de carregamento, erro, conta de serviço não configurada e cota esgotada. "Marcar como conferido" continua como sobrescrita manual.
+- Usa `GET /api/posts/search-console/status` e `POST /api/posts/search-console/conferir-agora` (par: blog-backend, mesma branch; publicar o backend primeiro).
+- **Testes:** `src/pages/Admin/SearchConsole.test.jsx` (serviço mockado).
+
 ## 14/12/2026 · P-20261214-39 · "quem escreve" sem "full stack" na home e no FAQ
 
 - `HOME_DESCRIPTION` (e o `<meta name="description">` do `index.html`) passa a "gestor de tráfego e desenvolvedor". Resposta "Quem escreve os artigos?" da reserva do FAQ: "gestor de tráfego com base em desenvolvimento, de Santa Rosa/RS".

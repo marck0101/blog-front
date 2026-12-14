@@ -105,9 +105,9 @@ export const ADMIN_PAGES = {
     to: "/admin/search-console",
     match: "exact",
     label: "Search Console",
-    description: "Posts publicados ainda não conferidos",
-    purpose: "Lista os posts publicados que você ainda não conferiu no Search Console e deixa marcar cada um como conferido.",
-    when: "Depois de publicar, para checar a indexação do post na inspeção de URL.",
+    description: "Indexação dos posts, conferida sozinha",
+    purpose: "Mostra se cada post publicado está indexado no Google (conferido sozinho todo dia pela inspeção de URL), a data da última checagem e os posts não indexados há mais de 7 dias, com sugestões de link interno.",
+    when: "Depois de publicar, para acompanhar a indexação; use \"Conferir agora\" para rodar o próximo lote na hora.",
   },
   cockpit: {
     to: "/admin/cockpit",
