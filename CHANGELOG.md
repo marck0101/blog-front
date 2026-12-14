@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 14/12/2026 · P-20261214-39 · "quem escreve" sem "full stack" na home e no FAQ
+
+- `HOME_DESCRIPTION` (e o `<meta name="description">` do `index.html`) passa a "gestor de tráfego e desenvolvedor". Resposta "Quem escreve os artigos?" da reserva do FAQ: "gestor de tráfego com base em desenvolvimento, de Santa Rosa/RS".
+- `FAQ_HASH` atualizado em `src/seo/site.test.js` (mesmo valor de `tests/site/faq.test.mjs` do blog-backend). A fonte do FAQ é a API (`app/config/siteFaq.js` do backend): a resposta nova só aparece em produção depois do deploy do backend; até lá a reserva e a API divergem.
+- `/sobre` (`src/seo/about.js`) não foi tocada: a menção à GH segue em aberto.
+
 ## 14/12/2026 · Painel: posts publicados ainda não conferidos no Search Console
 
 - **Tela nova** `/admin/search-console` (menu Resultados / Audiência): lista os posts publicados sem conferência, com botão "Abrir" e "Marcar como conferido". Marcar tira o post da lista.
