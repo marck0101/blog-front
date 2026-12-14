@@ -24,6 +24,47 @@ Formato livre, mais recente primeiro.
 - Nova variável `VITE_GTM_ID`. Sem ela, nada muda (GA4, Clarity e Pixel direto). Com ela, só o `gtm.js` carrega, depois do aceite, com Consent Mode v2 padrão negado e só `analytics_storage` liberado no aceite; anúncios seguem negados.
 - Eventos e Core Web Vitals vão ao `dataLayer` com os mesmos nomes e parâmetros. ID fora do formato `GTM-[A-Z0-9]+` é ignorado.
 - CSP sem mudança. Passo do Marcos (montar e publicar o contêiner antes de pôr a variável na Vercel) em `docs/OPERACAO.md`.
+## 06/12/2026 · Acessibilidade das páginas públicas
+
+- Auditoria com axe-core (WCAG 2 A/AA e boas práticas) em home, post, /seasons, season, tema, busca, /sobre, /privacidade e /sugestoes, no claro e no escuro, com a API simulada. Resultado: de 18 violações em 8 regras para 0.
+- **/sobre e /privacidade no escuro:** o texto ficava tinta sobre tinta (contraste 1,1:1). A regra do relatório (`html.relatorio .prose`) vencia o `prose-invert`; ganhou `html.relatorio.dark .prose`. Nenhuma cor da marca mudou.
+- Rodapé: títulos das colunas de h3 para h2 (mesma aparência), sem pular nível depois do h1.
+- Menu das categorias e trilhas "Você está em" ganharam nome (`aria-label`), sem landmarks repetidos.
+- Botão de compartilhar no X: ícone em SVG no lugar da letra, o nome acessível agora bate com o visível.
+- Home: o bloco de abertura virou região nomeada pelo H1.
+- Não há botão flutuante de WhatsApp no blog; os links de WhatsApp (rodapé, compartilhar) já têm nome. Não precisa de deploy do backend.
+## 06/12/2026 · SEO: títulos de tema/season em até 60 caracteres
+
+- Achado da varredura de 06/12: títulos de tema e season ("… | Tema | autor", "… | Season | autor") e o da página Sobre passavam de 60 caracteres; a meta description da season vinha inteira do painel (até 207).
+- `fitTitle` usa o sufixo mais longo que cabe (`| Tipo | autor` → `| autor` → só o título), a mesma regra que o post já tinha. `seasonTitle`/`seasonDescription` servem o React e o prerender.
+- A meta description da season é cortada em 160; o texto visível na página continua inteiro.
+- Título da Sobre: "Sobre Marcos Henrique Corrêa | Gestor de tráfego no RS".
+## 05/12/2026 · Tabela no editor do post
+
+- **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.
+- Tabela salva pela API (thead/tbody, scope, style) abre com linhas e colunas, não mais como "células coladas".
+- O HTML do editor sai **sem style e sem colgroup**, igual ao que o backend guarda: salvar e abrir de novo não muda nada e não acusa "alterações não salvas". Por isso não há como redimensionar coluna.
+- **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
+- Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
+- Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
+## 06/12/2026 · TEST-08 · E2E das rotas públicas com a API simulada
+
+- `npm run test:e2e:publico` (Playwright, roda na CI): home, post, season, tema, busca, envio de comentário (confere o corpo do POST e o aviso de aprovação), assinatura da newsletter (payload, duplicado e sucesso) e o aviso de cookies (Aceitar e Recusar).
+- API toda simulada com `page.route` (`e2e/fixtures/`, formatos dos serviços de `src/services`): sem backend, banco nem rede. O que sai para fora do app é bloqueado e registrado.
+- Cookies: sem resposta, ao recusar e no `/admin`, nenhuma requisição para googletagmanager, google-analytics, clarity.ms ou connect.facebook.net; ao aceitar, GA4, Clarity e Pixel são pedidos.
+- Host de produção sem mexer no app: o Chromium resolve `blog.marck0101.com.br` para a máquina local (`--host-resolver-rules`) e o Vite do teste libera o host. Mudança só em testes e CI; não precisa de deploy.
+## 06/12/2026 · Dependências: corrige vulnerabilidade crítica do cross-spawn
+
+- `cross-spawn` 7.0.6 → 7.1.2 (injeção de comando no Windows) e `minimatch` 11.0.8 → 11.0.10, só no lockfile via `npm audit fix`. `npm audit`: 1 crítica + 1 baixa → 0.
+- Dependência de desenvolvimento, sem mudança de comportamento no site. Não precisa de deploy do backend.
+
+## 06/12/2026 · Testes: cobertura dos módulos menos testados
+
+- Testes novos, sem mudança de código da app:
+  - `utils/analytics.load.test.js`: carregamento adiado (3 s ou 1ª interação), GA4/Clarity/Pixel ligando e desligando por rota e consentimento, fila do GA4, `?notrack`, evento `ai_referral`, Core Web Vitals;
+  - `services/posts.service.test.js`, `services/comments.service.test.js`, `services/api.test.js` (interceptors: `_ts`, `cacheable`, 401 no painel);
+  - `utils/attribution.test.js`, `utils/memo.test.js`, `utils/readingTime.test.js`, `utils/sidebarBadges.test.jsx` (selos de comentários pendentes e sugestões novas).
+- Linhas: `analytics` 32% → 99%, `posts.service` 5% → 100%, `comments.service` 8% → 100%, `attribution` 11% → 100%, `memo` 0% → 100%, `readingTime` 38% → 100%, `pendingComments` 8% → 100%, `newSuggestions` 15% → 100%, `api` 61% → 100%. Total de linhas 42,9% → 46,3%.
 
 ## 03/12/2026 · Cockpit: gráfico das 13 semanas no Placar
 

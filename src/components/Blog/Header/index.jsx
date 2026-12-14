@@ -122,7 +122,7 @@ export default function BlogHeader({ activeNav }) {
         </Link>
 
         {/* Desktop nav — todas as categorias com scroll horizontal */}
-        <nav className="hidden md:flex items-center flex-1 min-w-0 overflow-x-auto no-scrollbar">
+        <nav aria-label="Categorias" className="hidden md:flex items-center flex-1 min-w-0 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1">
             <Link
               to="/blog"

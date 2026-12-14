@@ -30,6 +30,8 @@ import {
   seasonSchema,
   clusterUrl,
   clusterTitle,
+  seasonTitle,
+  seasonDescription,
   clusterSchema,
   cleanFaq,
   ROBOTS_INDEX,
@@ -500,9 +502,9 @@ export function privacyPage() {
 }
 
 function seasonPage({ season, posts }) {
-  const description = season.description || `Season com ${posts.length} artigos sobre ${season.title}.`;
+  const description = seasonDescription(season, posts);
   const head = headTags({
-    title: `${season.title} | Season | ${AUTHOR_NAME}`,
+    title: seasonTitle(season),
     description,
     url: seasonUrl(season),
     image: posts[0]?.coverImage || DEFAULT_IMAGE,
