@@ -55,7 +55,14 @@
     { "source": "/feed", "destination": "/rss.xml", "permanent": true },
     { "source": "/feed.xml", "destination": "/rss.xml", "permanent": true },
     { "source": "/rss", "destination": "/rss.xml", "permanent": true },
-    { "source": "/politica-de-privacidade", "destination": "/privacidade", "permanent": true }
+    { "source": "/politica-de-privacidade", "destination": "/privacidade", "permanent": true },
+    { "source": "/blog/", "destination": "/blog", "permanent": true },
+    { "source": "/blog/:slug/", "destination": "/blog/:slug", "permanent": true },
+    { "source": "/seasons/", "destination": "/seasons", "permanent": true },
+    { "source": "/seasons/:slug/", "destination": "/seasons/:slug", "permanent": true },
+    { "source": "/temas/:slug/", "destination": "/temas/:slug", "permanent": true },
+    { "source": "/sobre/", "destination": "/sobre", "permanent": true },
+    { "source": "/pre-diagnostico/", "destination": "/pre-diagnostico", "permanent": true }
   ],
   "rewrites": [
     { "source": "/r/:token", "destination": "https://api.blog.marck0101.com.br/r/:token" },
