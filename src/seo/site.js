@@ -158,8 +158,22 @@ export const DESCRIPTION_MAX = 160;
 
 export function postTitle(post) {
   if (post.seo?.title) return post.seo.title;
-  const withAuthor = `${post.title} | ${AUTHOR_NAME}`;
-  return withAuthor.length <= TITLE_MAX ? withAuthor : post.title;
+  return fitTitle(post.title);
+}
+
+// Monta o título com o sufixo mais longo que caiba em TITLE_MAX:
+// "Título | Tipo | Autor" → "Título | Autor" → "Título".
+export function fitTitle(title, kind) {
+  const candidates = [
+    kind && `${title} | ${kind} | ${AUTHOR_NAME}`,
+    `${title} | ${AUTHOR_NAME}`,
+  ].filter(Boolean);
+  return candidates.find((t) => t.length <= TITLE_MAX) || title;
+}
+
+// Meta description cortada em DESCRIPTION_MAX (o texto visível da página segue inteiro).
+export function fitDescription(text) {
+  return truncate(text || "", DESCRIPTION_MAX);
 }
 
 export function postDescription(post) {
@@ -297,7 +311,16 @@ export function clusterUrl(cluster) {
 
 // Título da página de um tema (o mesmo no React e no prerender)
 export function clusterTitle(cluster) {
-  return `${cluster.title} | Tema | ${AUTHOR_NAME}`;
+  return fitTitle(cluster.title, "Tema");
+}
+
+// Título e meta description da página de uma season (o mesmo no React e no prerender)
+export function seasonTitle(season) {
+  return fitTitle(season.title, "Season");
+}
+
+export function seasonDescription(season, posts = []) {
+  return fitDescription(season.description || `Season com ${posts.length} artigos sobre ${season.title}.`);
 }
 
 // Página de um tema (cluster): o artigo principal (pilar) primeiro, depois os

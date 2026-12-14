@@ -19,6 +19,12 @@ Formato livre, mais recente primeiro.
 - Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
 - Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
 
+## 06/12/2026 · SEO: títulos de tema/season em até 60 caracteres
+
+- Achado da varredura de 06/12: títulos de tema e season ("… | Tema | autor", "… | Season | autor") e o da página Sobre passavam de 60 caracteres; a meta description da season vinha inteira do painel (até 207).
+- `fitTitle` usa o sufixo mais longo que cabe (`| Tipo | autor` → `| autor` → só o título), a mesma regra que o post já tinha. `seasonTitle`/`seasonDescription` servem o React e o prerender.
+- A meta description da season é cortada em 160; o texto visível na página continua inteiro.
+- Título da Sobre: "Sobre Marcos Henrique Corrêa | Gestor de tráfego no RS".
 ## 05/12/2026 · Tabela no editor do post
 
 - **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.
