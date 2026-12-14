@@ -8,6 +8,14 @@ const GA_ID = "G-YMX46P4H2P";
 const PIXEL_ID = "1042435387262327";
 const PROD_HOSTS = ["blog.marck0101.com.br"];
 
+// GTM único (docs/OPERACAO.md, "Medição pelo GTM único"). Lido na hora, não no import, para
+// os testes poderem trocar a variável. ID ausente ou fora do formato = trata como ausente.
+export const GTM_ID_RE = /^GTM-[A-Z0-9]+$/;
+export const gtmId = () => {
+  const id = import.meta.env.VITE_GTM_ID;
+  return typeof id === "string" && GTM_ID_RE.test(id) ? id : null;
+};
+
 export const CONSENT_EVENT = "cookie-consent";
 
 const isProdHost = () => PROD_HOSTS.includes(window.location.hostname);
@@ -139,6 +147,59 @@ function syncPixel(enabled, pathname) {
   }
 }
 
+/* ================= GOOGLE TAG MANAGER (contêiner único) ================= */
+
+// Com VITE_GTM_ID válido, só o GTM carrega aqui; GA4, Clarity e Pixel passam a ser tags do
+// contêiner. Consent Mode v2: tudo negado por padrão antes do gtm.js; o aceite libera só
+// analytics_storage (anúncios continuam negados, decisão do Marcos); recusa/revogação nega de novo.
+let gtmLoaded = false;
+let gtmEnabled = false;
+
+function gtagCmd() {
+  window.dataLayer = window.dataLayer || [];
+  // O GTM só reconhece o objeto `arguments`, não um array
+  window.dataLayer.push(arguments);
+}
+
+const consentState = (analytics) => ({
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  analytics_storage: analytics ? "granted" : "denied",
+});
+
+function loadGtm(id) {
+  gtagCmd("consent", "default", { ...consentState(false), wait_for_update: 500 });
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
+  document.head.appendChild(script);
+  gtmLoaded = true;
+}
+
+// Fila do Clarity no modo GTM: a tag do Clarity no contêiner usa o snippet oficial
+// (`c[a] = c[a] || function…`), que reaproveita esta fila. Assim ai_source, contexto da
+// página e eventos do primeiro render não se perdem enquanto a tag não carregou. Se a tag
+// não disparar (sem consentimento), a fila fica só na memória e nada é enviado.
+function clarityQueue() {
+  window.clarity =
+    window.clarity ||
+    function clarity() {
+      (window.clarity.q = window.clarity.q || []).push(arguments);
+    };
+}
+
+function syncGtm(id, enabled) {
+  if (enabled) clarityQueue();
+  if (enabled && !gtmLoaded) loadGtm(id);
+  if (enabled !== gtmEnabled && (gtmLoaded || enabled)) {
+    gtagCmd("consent", "update", consentState(enabled));
+  }
+  gtmEnabled = enabled;
+  if (enabled) pendingGA.splice(0).forEach(([n, p]) => window.dataLayer.push({ event: n, ...p }));
+}
+
 /* ================= CARREGAMENTO ADIADO ================= */
 
 // GA4 + Pixel + Clarity somam ~400 KB e, baixados junto com a página, disputam a
@@ -191,9 +252,14 @@ export const isPrivatePath = (pathname) => PRIVATE_PATHS.some((p) => pathname.st
 function applyAnalytics(pathname) {
   const enabled = !isPrivatePath(pathname) && analyticsAllowed() && !isAuthorBrowser();
 
-  syncClarity(enabled);
-  syncGA(enabled);
-  syncPixel(enabled, pathname);
+  const gtm = gtmId();
+  if (gtm) {
+    syncGtm(gtm, enabled);
+  } else {
+    syncClarity(enabled);
+    syncGA(enabled);
+    syncPixel(enabled, pathname);
+  }
   if (enabled) {
     startWebVitals();
     trackAiReferral();
@@ -215,7 +281,7 @@ function trackAiReferral() {
   const attribution = getAttribution();
   const source = aiSource(attribution);
   if (!source) return;
-  if (clarityRunning) window.clarity("set", "ai_source", source);
+  if (clarityActive()) window.clarity("set", "ai_source", source);
   try {
     if (sessionStorage.getItem(AI_SENT_KEY)) return;
     sessionStorage.setItem(AI_SENT_KEY, "1");
@@ -228,6 +294,11 @@ function trackAiReferral() {
 /* ================= EVENTOS ================= */
 
 const gaActive = () => gaLoaded && !window[`ga-disable-${GA_ID}`];
+// Medição ativa por qualquer caminho (GTM ou gtag direto)
+const measureActive = () => (gtmId() ? gtmLoaded && gtmEnabled : gaActive());
+// Clarity ativo: direto (carregado aqui) ou, no GTM, a fila/tag do contêiner
+const clarityActive = () =>
+  gtmId() ? measureActive() && typeof window.clarity === "function" : clarityRunning;
 
 /**
  * Envia um evento para as três ferramentas ativas:
@@ -242,6 +313,14 @@ const canQueueGA = () =>
 export const _pendingGA = () => pendingGA.slice();
 
 export function trackEvent(name, params = {}, { pixel, pixelParams } = {}) {
+  if (gtmId()) {
+    // GTM: o evento vai para o dataLayer com o mesmo nome e parâmetros do gtag('event')
+    if (measureActive()) {
+      window.dataLayer.push({ event: name, ...params });
+      if (clarityActive()) window.clarity("event", name);
+    } else if (!gtmLoaded && canQueueGA() && pendingGA.length < PENDING_MAX) pendingGA.push([name, params]);
+    return;
+  }
   if (gaActive()) window.gtag("event", name, params);
   else if (!gaLoaded && canQueueGA()) {
     if (pendingGA.length < PENDING_MAX) pendingGA.push([name, params]);
@@ -262,7 +341,7 @@ export function contactMethod(href = "") {
  * (ex.: { page_type: "post", post_category: "trafego" }).
  */
 export function setPageContext(tags) {
-  if (!clarityRunning) return;
+  if (!clarityActive()) return;
   Object.entries(tags).forEach(([key, value]) => {
     if (value) window.clarity("set", key, String(value));
   });
@@ -279,15 +358,17 @@ async function startWebVitals() {
   vitalsStarted = true;
   const { onCLS, onINP, onLCP, onFCP, onTTFB } = await import("web-vitals");
   const send = ({ name, value, rating, id, navigationType }) => {
-    if (!gaActive()) return;
-    window.gtag("event", name, {
+    if (!measureActive()) return;
+    const params = {
       value: Math.round(name === "CLS" ? value * 1000 : value),
       metric_value: value,
       metric_rating: rating, // good | needs-improvement | poor
       metric_id: id,
       navigation_type: navigationType,
       non_interaction: true,
-    });
+    };
+    if (gtmId()) window.dataLayer.push({ event: name, ...params });
+    else window.gtag("event", name, params);
   };
   onLCP(send);
   onINP(send);

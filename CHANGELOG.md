@@ -19,6 +19,11 @@ Formato livre, mais recente primeiro.
 - Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
 - Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
 
+## 06/12/2026 · Medição pelo GTM único (preparado, desligado)
+
+- Nova variável `VITE_GTM_ID`. Sem ela, nada muda (GA4, Clarity e Pixel direto). Com ela, só o `gtm.js` carrega, depois do aceite, com Consent Mode v2 padrão negado e só `analytics_storage` liberado no aceite; anúncios seguem negados.
+- Eventos e Core Web Vitals vão ao `dataLayer` com os mesmos nomes e parâmetros. ID fora do formato `GTM-[A-Z0-9]+` é ignorado.
+- CSP sem mudança. Passo do Marcos (montar e publicar o contêiner antes de pôr a variável na Vercel) em `docs/OPERACAO.md`.
 ## 06/12/2026 · Acessibilidade das páginas públicas
 
 - Auditoria com axe-core (WCAG 2 A/AA e boas práticas) em home, post, /seasons, season, tema, busca, /sobre, /privacidade e /sugestoes, no claro e no escuro, com a API simulada. Resultado: de 18 violações em 8 regras para 0.
