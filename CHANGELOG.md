@@ -19,6 +19,14 @@ Formato livre, mais recente primeiro.
 - Evento GA4 `newsletter_subscribe` com `post_slug` e `posicao` (`meio` ou `fim`), disparado só depois da resposta 2xx do backend. Recusa (409) ou erro não disparam.
 - Sem pulo de layout: o recurso é lido uma vez ao abrir o post, e o texto da última resposta fica no navegador.
 
+## 05/12/2026 · Tabela no editor do post
+
+- **Editor (TipTap) com tabela** (P-20261203-06): botão "Inserir tabela" (3 x 3, primeira linha de cabeçalho). Com o cursor na tabela aparecem linha abaixo, coluna à direita, apagar linha/coluna, cabeçalho liga/desliga e remover tabela. Tab anda de célula em célula.
+- Tabela salva pela API (thead/tbody, scope, style) abre com linhas e colunas, não mais como "células coladas".
+- O HTML do editor sai **sem style e sem colgroup**, igual ao que o backend guarda: salvar e abrir de novo não muda nada e não acusa "alterações não salvas". Por isso não há como redimensionar coluna.
+- **Post publicado:** cabeçalho em negrito com linha embaixo, sem margem do `<p>` nas células, com as cores das skins. A rolagem lateral no celular já existia.
+- Precisa do blog-backend com a sanitização da tabela (PR par). Deploy: backend antes do front.
+- Testes: `tableExtensions.test.js` (unidade) e `e2e/tabela.spec.js` (painel + backend real).
 ## 06/12/2026 · TEST-08 · E2E das rotas públicas com a API simulada
 
 - `npm run test:e2e:publico` (Playwright, roda na CI): home, post, season, tema, busca, envio de comentário (confere o corpo do POST e o aviso de aprovação), assinatura da newsletter (payload, duplicado e sucesso) e o aviso de cookies (Aceitar e Recusar).
