@@ -6,6 +6,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { useEffect, useState, useCallback } from "react";
 import { HeadingId, PathChoice, PathSection } from "./pathExtensions";
 import PollBlock, { POLL_KEY_RE } from "./pollBlock";
+import { NEW_TABLE, TableExtensions } from "./tableExtensions";
 import {
   Bold,
   Italic,
@@ -25,6 +26,13 @@ import {
   Quote,
   Code,
   BarChart3,
+  Table as TableIcon,
+  BetweenHorizontalEnd,
+  BetweenVerticalEnd,
+  Rows3,
+  Columns3,
+  PanelTop,
+  Grid2x2X,
   Undo,
   Redo,
 } from "lucide-react";
@@ -124,6 +132,7 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
       PathChoice,
       HeadingId,
       PollBlock,
+      ...TableExtensions,
       Placeholder.configure({ placeholder: "Comece a escrever o conteúdo do post..." }),
     ],
     content: value || "",
@@ -260,6 +269,20 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
         <Btn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title="Citação"><Quote size={14} /></Btn>
         <Btn onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")} title="Bloco de código"><Code size={14} /></Btn>
         <Btn onClick={handlePoll} active={editor.isActive("pollBlock")} title="Inserir enquete"><BarChart3 size={14} /></Btn>
+        <Btn onClick={() => editor.chain().focus().insertTable(NEW_TABLE).run()} active={editor.isActive("table")} title="Inserir tabela (3 x 3, primeira linha de cabeçalho)"><TableIcon size={14} /></Btn>
+
+        {/* Tabela: só aparece com o cursor dentro de uma */}
+        {editor.isActive("table") && (
+          <>
+            <Sep />
+            <Btn onClick={() => editor.chain().focus().addRowAfter().run()} title="Linha abaixo"><BetweenHorizontalEnd size={14} /></Btn>
+            <Btn onClick={() => editor.chain().focus().addColumnAfter().run()} title="Coluna à direita"><BetweenVerticalEnd size={14} /></Btn>
+            <Btn onClick={() => editor.chain().focus().deleteRow().run()} title="Apagar linha"><Rows3 size={14} /></Btn>
+            <Btn onClick={() => editor.chain().focus().deleteColumn().run()} title="Apagar coluna"><Columns3 size={14} /></Btn>
+            <Btn onClick={() => editor.chain().focus().toggleHeaderRow().run()} title="Primeira linha como cabeçalho (liga/desliga)"><PanelTop size={14} /></Btn>
+            <Btn onClick={() => editor.chain().focus().deleteTable().run()} title="Remover tabela"><Grid2x2X size={14} /></Btn>
+          </>
+        )}
 
         <Sep />
 
@@ -282,6 +305,11 @@ export default function RichTextEditor({ value, onChange, postId, tags }) {
           [&_.tiptap]:prose-sm
           [&_.tiptap]:max-w-none
           dark:[&_.tiptap]:prose-invert
+          [&_.tiptap_table]:my-4
+          [&_.tiptap_th]:border [&_.tiptap_th]:border-gray-300 dark:[&_.tiptap_th]:border-gray-600 [&_.tiptap_th]:bg-gray-100 dark:[&_.tiptap_th]:bg-gray-800 [&_.tiptap_th]:px-2
+          [&_.tiptap_td]:border [&_.tiptap_td]:border-gray-300 dark:[&_.tiptap_td]:border-gray-600 [&_.tiptap_td]:px-2
+          [&_.tiptap_th>p]:my-1 [&_.tiptap_td>p]:my-1
+          [&_.tiptap_.selectedCell]:bg-blue-100 dark:[&_.tiptap_.selectedCell]:bg-blue-900/40
           [&_.tiptap_p.is-editor-empty:first-child_::before]:content-[attr(data-placeholder)]
           [&_.tiptap_p.is-editor-empty:first-child_::before]:text-gray-400
           dark:[&_.tiptap_p.is-editor-empty:first-child_::before]:text-gray-500
