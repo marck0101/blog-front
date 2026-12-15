@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 15/12/2026 · /sugestoes indexada com `?de=`: canonical no cabeçalho HTTP
+
+- **Causa:** `/sugestoes` é servida pelo `index.html` estático e o `<link rel="canonical">` só nascia depois do React (Helmet). Robô sem JavaScript, ou antes da renderização, via a página sem canonical, e o Google indexou `/sugestoes?de=/temas/seguranca-na-diretoria`.
+- **Correção:** `vercel.json` passa a enviar `Link: <https://blog.marck0101.com.br/sugestoes>; rel="canonical"` em `/sugestoes` (o `source` casa só o caminho, então vale para qualquer query string). O canonical do Helmet (`<SEO url="/sugestoes">`) continua igual. Sem `noindex`: decisão de produto.
+- **Testes:** `api/robots-headers.test.js` e `src/pages/Blog/Suggestions.test.jsx`.
+- **Depois do deploy:** `curl -sI "https://blog.marck0101.com.br/sugestoes?de=/x"` deve trazer o `link:`; pedir nova inspeção da URL no Search Console.
+
 ## 14/12/2026 · LinkedIn: prévia do link do blog em "Em destaque > Adicionar link"
 
 - **Causa:** o `og:image` dos posts era a capa em WebP (formato em que o painel salva). O LinkedIn não gera prévia com og:image em WebP; o post do feed aparece porque já tem cartão em cache ou o usuário sobe a imagem. O HTML, o `og:url`, o canonical, o robots.txt e a resposta ao `LinkedInBot` estavam corretos (conferido com curl).
