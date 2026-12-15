@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro.
 
+## 15/12/2026 · JSON-LD: gestor de tráfego primeiro
+
+- Decisão do Marcos: `jobTitle` do Person (`src/seo/site.js`) passa de "Desenvolvedor Full Stack & Gestor de Tráfego" para "Gestor de Tráfego e Desenvolvedor Full Stack". `@id` e foto não mudaram; texto da `/sobre` não foi tocado. As demais descrições públicas já começavam por gestor de tráfego. Não há `check:termos` neste repositório (o do blog-backend também varre `src/` e `api/` daqui).
+
 ## 15/12/2026 · /sugestoes com noindex
 
 - Decisão do Marcos: `/sugestoes` (formulário, fora do sitemap) sai do índice, como `/favoritos`. Ela ganha `X-Robots-Tag: noindex` no `vercel.json` e `robots="noindex"` no `<SEO>`. O canonical sem query string (#94) continua. Testes: `api/robots-headers.test.js` e `src/pages/Blog/Suggestions.test.jsx`.
