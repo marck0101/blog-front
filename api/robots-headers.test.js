@@ -30,6 +30,26 @@ describe("vercel.json: X-Robots-Tag", () => {
   });
 });
 
+// /sugestoes é servida pelo index.html estático (sem canonical no HTML antes do React) e aceita
+// ?de=/temas/x. O Google indexou a URL com o parâmetro; o canonical vai também no cabeçalho HTTP
+// Link, que vale para robô sem JavaScript e ignora a query string (o "source" do Vercel só casa o caminho).
+describe("vercel.json: canonical de /sugestoes", () => {
+  const linkFor = (path) =>
+    vercel.headers
+      .filter((h) => new RegExp(`^${h.source}$`).test(path))
+      .flatMap((h) => h.headers)
+      .filter((h) => h.key === "Link")
+      .map((h) => h.value);
+
+  it("envia Link rel=canonical sem query string", () => {
+    expect(linkFor("/sugestoes")).toEqual(['<https://blog.marck0101.com.br/sugestoes>; rel="canonical"']);
+  });
+
+  it.each(["/blog", "/sobre", "/favoritos"])("%s não ganha esse Link", (path) => {
+    expect(linkFor(path)).toEqual([]);
+  });
+});
+
 // Redirecionador de cliques do prospect0101: marck0101.com.br/r/<token> vai para o backend, que
 // confere a assinatura e responde 302 (blog-backend, app/routes/redirect.routes.js).
 describe("vercel.json: /r/<token>", () => {

@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("../../layouts/BlogLayout", () => ({ default: ({ children }) => <div>{children}</div> }));
-vi.mock("../../components/SEO", () => ({ default: () => null }));
+const seoProps = vi.hoisted(() => ({ last: null }));
+vi.mock("../../components/SEO", () => ({ default: (props) => { seoProps.last = props; return null; } }));
 vi.mock("../../components/Header", () => ({ default: () => null }));
 vi.mock("../../hooks/useToast", () => ({ useToast: () => vi.fn() }));
 vi.mock("../../services/subscriber.service", () => ({
@@ -49,6 +50,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("caixinha de sugestões (leitor)", () => {
+  it("o canonical é sempre /sugestoes, sem ?de= nem outros parâmetros, e a página segue indexável", () => {
+    renderAt(<Suggestions />, "/sugestoes?de=%2Ftemas%2Fseguranca-na-diretoria&utm_source=x");
+    expect(seoProps.last.url).toBe("/sugestoes");
+    expect(seoProps.last.url).not.toContain("?");
+    expect(seoProps.last.robots).toBeUndefined();
+  });
+
   it("só envia com assunto, texto e email; assinar é opcional e começa desmarcado", async () => {
     renderAt(<Suggestions />, "/sugestoes?de=%2Fblog%2Fum-post&assunto=design");
     const send = screen.getByRole("button", { name: "Enviar sugestão" });

@@ -32,6 +32,12 @@
       ]
     },
     {
+      "source": "/sugestoes",
+      "headers": [
+        { "key": "Link", "value": "<https://blog.marck0101.com.br/sugestoes>; rel=\"canonical\"" }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
