@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/(favoritos|privacidade|cancelar-inscricao)",
+      "source": "/(favoritos|privacidade|cancelar-inscricao|sugestoes)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex" }
       ]

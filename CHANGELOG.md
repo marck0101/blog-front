@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro.
 
+## 15/12/2026 · /sugestoes com noindex
+
+- Decisão do Marcos: `/sugestoes` (formulário, fora do sitemap) sai do índice, como `/favoritos`. Ela ganha `X-Robots-Tag: noindex` no `vercel.json` e `robots="noindex"` no `<SEO>`. O canonical sem query string (#94) continua. Testes: `api/robots-headers.test.js` e `src/pages/Blog/Suggestions.test.jsx`.
+
 ## 15/12/2026 · /sugestoes indexada com `?de=`: canonical no cabeçalho HTTP
 
 - **Causa:** `/sugestoes` é servida pelo `index.html` estático e o `<link rel="canonical">` só nascia depois do React (Helmet). Robô sem JavaScript, ou antes da renderização, via a página sem canonical, e o Google indexou `/sugestoes?de=/temas/seguranca-na-diretoria`.

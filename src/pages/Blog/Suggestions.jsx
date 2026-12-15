@@ -137,6 +137,7 @@ export default function Suggestions() {
         title="Sugira um tema"
         description="Mande um tema que você quer ver no blog ou peça para participar de um conteúdo. Eu leio todas as sugestões."
         url="/sugestoes"
+        robots="noindex"
       />
 
       <main className="max-w-3xl mx-auto px-6 py-10">
