@@ -5,8 +5,18 @@ import { API_URL, BLOG_FAQ, DEFAULT_IMAGE, SEASONS_FAQ, blogHomeSchema, postImag
 describe("imagem de compartilhamento do post (capa automática)", () => {
   const base = { slug: "meu-post", title: "Meu post", publishedAt: "2026-11-13T12:00:00Z", updatedAt: "2026-11-20T12:00:00Z" };
 
-  it("capa própria nunca é trocada", () => {
-    expect(postImage({ ...base, coverImage: "https://x.com/capa.webp" })).toBe("https://x.com/capa.webp");
+  it("capa própria em JPEG/PNG nunca é trocada", () => {
+    expect(postImage({ ...base, coverImage: "https://x.com/capa.jpg" })).toBe("https://x.com/capa.jpg");
+    expect(postImage({ ...base, coverImage: "https://x.com/capa.png?x=1" })).toBe("https://x.com/capa.png?x=1");
+  });
+
+  it("capa em WebP sai como JPEG 1200x630 pela API (LinkedIn não lê WebP)", () => {
+    const v = new Date(base.updatedAt).getTime();
+    const url = postImage({ ...base, coverImage: "https://storage.googleapis.com/b/covers/1.webp" });
+    expect(url).toBe(`${API_URL}/posts/slug/meu-post/og.jpg?v=${v}`);
+    expect(postImage({ slug: "meu-post", coverImage: "https://x.com/capa.webp" })).toBe(`${API_URL}/posts/slug/meu-post/og.jpg`);
+    // sem slug não há como montar a rota: mantém a capa
+    expect(postImage({ coverImage: "https://x.com/capa.webp" })).toBe("https://x.com/capa.webp");
   });
 
   it("sem capa usa a capa automática da API, com versão pela data de edição", () => {

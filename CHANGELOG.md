@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 14/12/2026 · LinkedIn: prévia do link do blog em "Em destaque > Adicionar link"
+
+- **Causa:** o `og:image` dos posts era a capa em WebP (formato em que o painel salva). O LinkedIn não gera prévia com og:image em WebP; o post do feed aparece porque já tem cartão em cache ou o usuário sobe a imagem. O HTML, o `og:url`, o canonical, o robots.txt e a resposta ao `LinkedInBot` estavam corretos (conferido com curl).
+- **Correção:** capa `.webp` sai como `og:image` / `twitter:image` apontando para `GET /api/posts/slug/:slug/og.jpg` (backend, mesmo nome de branch), JPEG 1200x630, mais `og:image:type`, `og:image:width` e `og:image:height`. UTM continua fora de `og:url` e do canonical.
+- **Depois do deploy (front e backend):** abrir o Post Inspector do LinkedIn com a URL do post e clicar em "Inspect" para renovar o cache.
+- **Testes:** `src/seo/site.test.js` e `api/prerender.test.js` (inclui o user agent do LinkedInBot, com e sem UTM).
+
 ## 14/12/2026 · Search Console: conferência automática de indexação
 
 - `/admin/search-console` agora mostra todos os posts publicados com estado (indexado, detectado, rastreado, erro, outro ou não checado), última checagem, último rastreio e origem do conferido (automático ou manual).

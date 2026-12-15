@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage, preDiagnosticoPage, SITE_NAV_LINKS } from "./prerender";
 import { TEMAS } from "../src/utils/temas.js";
 
@@ -229,10 +229,79 @@ describe("og:image do post no prerender", () => {
     expect(head).toContain('name="twitter:image" content="https://api.blog.marck0101.com.br/api/posts/slug/sem-capa/cover.png');
   });
 
-  it("capa própria continua valendo", () => {
-    const { head } = postPage({ ...post, coverImage: "https://x.com/capa.webp" });
-    expect(head).toContain('property="og:image" content="https://x.com/capa.webp"');
+  it("capa própria em JPEG continua valendo", () => {
+    const { head } = postPage({ ...post, coverImage: "https://x.com/capa.jpg" });
+    expect(head).toContain('property="og:image" content="https://x.com/capa.jpg"');
     expect(head).not.toContain("cover.png");
+  });
+
+  it("capa em WebP vira JPEG 1200x630 (LinkedIn não gera prévia com WebP)", () => {
+    const { head } = postPage({ ...post, coverImage: "https://x.com/capa.webp" });
+    expect(head).toContain('property="og:image" content="https://api.blog.marck0101.com.br/api/posts/slug/sem-capa/og.jpg"');
+    expect(head).toContain('name="twitter:image" content="https://api.blog.marck0101.com.br/api/posts/slug/sem-capa/og.jpg"');
+    expect(head).toContain('property="og:image:type" content="image/jpeg"');
+    expect(head).toContain('property="og:image:width" content="1200"');
+    expect(head).toContain('property="og:image:height" content="630"');
+    expect(head).not.toMatch(/<meta[^>]*image[^>]*\.webp/);
+  });
+});
+
+// O que o LinkedInBot recebe no HTML inicial, com e sem UTM na URL
+describe("meta tags do post para o LinkedInBot", () => {
+  const LINKEDIN_UA = "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)";
+  const post = {
+    _id: "c".repeat(24),
+    slug: "midia-paga-na-pratica",
+    title: "Nomenclatura de campanhas e UTM",
+    category: "trafego",
+    excerpt: "Padrão de nomenclatura e UTM.",
+    coverImage: "https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795898819277.webp",
+    publishedAt: "2026-11-13T12:00:00Z",
+    content: "<p>Oi</p>",
+  };
+
+  const request = async (query) => {
+    const { vi } = await import("vitest");
+    const { default: handler } = await import("./prerender");
+    const { readFileSync } = await import("node:fs");
+    const shell = readFileSync("index.html", "utf8");
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      const json = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) });
+      if (String(url).includes("/posts/slug/")) return json(post);
+      if (String(url).includes("/api/")) return json([]);
+      return { ok: true, status: 200, text: async () => shell, json: async () => ({}) };
+    }));
+    let body = "";
+    const res = { setHeader() {}, status() { return res; }, send(b) { body = b; return res; }, end() { return res; } };
+    await handler({ query, headers: { "user-agent": LINKEDIN_UA } }, res);
+    vi.unstubAllGlobals();
+    return body;
+  };
+
+  const metas = (body) => ({
+    ogTitle: body.match(/property="og:title" content="([^"]*)"/)?.[1],
+    ogDesc: body.match(/property="og:description" content="([^"]*)"/)?.[1],
+    ogType: body.match(/property="og:type" content="([^"]*)"/)?.[1],
+    ogUrl: body.match(/property="og:url" content="([^"]*)"/)?.[1],
+    canonical: body.match(/rel="canonical" href="([^"]*)"/)?.[1],
+    ogImage: body.match(/property="og:image" content="([^"]*)"/)?.[1],
+    twImage: body.match(/name="twitter:image" content="([^"]*)"/)?.[1],
+  });
+
+  it.each([
+    ["sem UTM", { slug: post.slug }],
+    ["com UTM", { slug: post.slug, utm_source: "linkedin", utm_medium: "social", utm_campaign: "midia-paga" }],
+  ])("HTML inicial traz as meta tags completas, %s", async (_nome, query) => {
+    const m = metas(await request(query));
+    expect(m.ogTitle).toContain("Nomenclatura de campanhas e UTM");
+    expect(m.ogDesc).toBeTruthy();
+    expect(m.ogType).toBe("article");
+    // URL canônica e og:url nunca levam UTM
+    expect(m.ogUrl).toBe(`https://blog.marck0101.com.br/blog/${post.slug}`);
+    expect(m.canonical).toBe(m.ogUrl);
+    // imagem absoluta https, em JPEG (não WebP)
+    expect(m.ogImage).toMatch(/^https:\/\/api\.blog\.marck0101\.com\.br\/api\/posts\/slug\/[^/]+\/og\.jpg/);
+    expect(m.twImage).toBe(m.ogImage);
   });
 });
 
