@@ -18,14 +18,14 @@ function robotsFor(path) {
 }
 
 describe("vercel.json: X-Robots-Tag", () => {
-  it.each(["/favoritos", "/privacidade", "/cancelar-inscricao", "/admin", "/admin/posts", "/r/abc.def"])(
+  it.each(["/favoritos", "/privacidade", "/cancelar-inscricao", "/sugestoes", "/admin", "/admin/posts", "/r/abc.def"])(
     "%s sai com noindex",
     (path) => {
       expect(robotsFor(path).join(",")).toContain("noindex");
     }
   );
 
-  it.each(["/blog", "/blog/um-post", "/seasons", "/sugestoes"])("%s continua indexável", (path) => {
+  it.each(["/blog", "/blog/um-post", "/seasons"])("%s continua indexável", (path) => {
     expect(robotsFor(path)).toEqual([]);
   });
 });

@@ -50,11 +50,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("caixinha de sugestões (leitor)", () => {
-  it("o canonical é sempre /sugestoes, sem ?de= nem outros parâmetros, e a página segue indexável", () => {
+  it("o canonical é sempre /sugestoes, sem ?de= nem outros parâmetros, e a página sai com noindex (formulário, fora do sitemap)", () => {
     renderAt(<Suggestions />, "/sugestoes?de=%2Ftemas%2Fseguranca-na-diretoria&utm_source=x");
     expect(seoProps.last.url).toBe("/sugestoes");
     expect(seoProps.last.url).not.toContain("?");
-    expect(seoProps.last.robots).toBeUndefined();
+    expect(seoProps.last.robots).toBe("noindex");
   });
 
   it("só envia com assunto, texto e email; assinar é opcional e começa desmarcado", async () => {
