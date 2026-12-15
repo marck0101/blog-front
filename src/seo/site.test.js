@@ -96,7 +96,7 @@ describe("Person schema", () => {
 // FAQ_HASH é o MESMO valor de tests/site/faq.test.mjs no blog-backend: texto mudou lá,
 // copie para cá e atualize o hash nos dois repositórios.
 describe("FAQ do blog: reserva igual à fonte da API", () => {
-  const FAQ_HASH = "d0691d37ae41d34cac632e82a1442637cab7ab6b05d1f388aeefe462a332d1d5";
+  const FAQ_HASH = "74c47403de0c02a279bb1d15d8904603c97293bc7a606c3b31578eeade2223d1";
 
   it("o conteúdo da reserva bate com o hash do backend", () => {
     const hash = createHash("sha256").update(JSON.stringify({ blog: BLOG_FAQ, seasons: SEASONS_FAQ })).digest("hex");

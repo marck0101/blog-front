@@ -31,7 +31,7 @@ export function autoCoverUrl(post, tema) {
 
 export const HOME_TITLE = "Marcos Henrique Corrêa | Blog de marketing, tráfego e dev";
 export const HOME_DESCRIPTION =
-  "Blog do Marcos Henrique Corrêa, desenvolvedor full stack e gestor de tráfego: artigos práticos sobre marketing digital, tráfego pago, growth e tecnologia.";
+  "Blog do Marcos Henrique Corrêa, gestor de tráfego e desenvolvedor: artigos práticos sobre marketing digital, tráfego pago, growth e tecnologia.";
 
 // Meta robots das páginas indexáveis. max-snippet/max-video-preview -1 liberam
 // trechos e prévias completos (Google, AI Overviews e afins); o robots.txt é um só,
@@ -52,7 +52,7 @@ export const BLOG_FAQ = [
   {
     question: "Quem escreve os artigos?",
     answer:
-      "Marcos Henrique Corrêa, desenvolvedor full stack e gestor de tráfego. Ele entrou no marketing como dev e hoje combina as duas áreas: estratégia de mídia paga e implementação técnica de rastreamento, dashboards e sistemas.",
+      "Marcos Henrique Corrêa, gestor de tráfego com base em desenvolvimento, de Santa Rosa/RS. Ele entrou no marketing como dev e hoje combina as duas áreas: estratégia de mídia paga e implementação técnica de rastreamento, dashboards e sistemas.",
   },
   {
     question: "O que são as seasons do blog?",
