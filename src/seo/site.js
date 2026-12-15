@@ -120,7 +120,7 @@ export const PERSON = {
   alternateName: ["Marcos Corrêa", "Marcos Henrique Correa", "Marcos Henrique", "marck0101"],
   url: PORTFOLIO_URL,
   image: `${PORTFOLIO_URL}marcos-henrique-correa.webp`,
-  jobTitle: "Desenvolvedor Full Stack & Gestor de Tráfego",
+  jobTitle: "Gestor de Tráfego e Desenvolvedor Full Stack",
   description:
     "Gestor de tráfego e desenvolvedor full stack no noroeste do RS: tráfego pago, rastreamento, dashboards e SEO para negócios locais e agências.",
   // Onde atua e o que domina: sinais de autoridade e de região para buscadores e IAs
