@@ -39,6 +39,7 @@ import {
   SEASONS_DESCRIPTION,
 } from "../src/seo/site.js";
 import { ABOUT_DESCRIPTION, ABOUT_HTML, ABOUT_TITLE, ABOUT_URL, aboutSchema } from "../src/seo/about.js";
+import { seasonIntro, temaIntro } from "../src/seo/intros.js";
 import { PRE_DESCRIPTION, PRE_FAQ, PRE_H1, PRE_CHECKS, PRE_STEPS, PRE_NOT, PRE_NOT_NOTE, PRE_TITLE, PRE_URL, preDiagnosticoSchema } from "../src/seo/preDiagnostico.js";
 import { PRIVACY_DESCRIPTION, PRIVACY_HTML, PRIVACY_TITLE, PRIVACY_UPDATED } from "../src/seo/privacy.js";
 import { coverSrcSet, GRID_SIZES } from "../src/utils/coverSrcSet.js";
@@ -509,7 +510,7 @@ export function privacyPage() {
   return { head, body };
 }
 
-function seasonPage({ season, posts }) {
+export function seasonPage({ season, posts }) {
   const description = seasonDescription(season, posts);
   const head = headTags({
     title: seasonTitle(season),
@@ -535,6 +536,7 @@ function seasonPage({ season, posts }) {
       <ol>
           ${items}
       </ol>
+      ${seasonIntro(season.slug)}
       ${faqHtml(season.faq)}
       ${siteNavHtml()}
     </noscript>`;
@@ -639,6 +641,7 @@ export function clusterPage({ cluster, pillar, posts = [] }) {
       <p>${esc(cluster.description)}</p>
       ${pillarHtml}
       ${listHtml}
+      ${temaIntro(cluster.slug)}
       ${servicesHtml}
       ${siteNavHtml()}
     </noscript>`;

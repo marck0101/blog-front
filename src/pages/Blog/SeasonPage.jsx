@@ -13,6 +13,8 @@ import { SeasonProgressBar } from "../../components/SeasonCard";
 import { setPageContext } from "../../utils/analytics";
 import { seasonDescription, seasonTitle } from "../../seo/site";
 import PostFaq from "../../components/PostFaq";
+import PageIntro from "../../components/PageIntro";
+import { seasonIntro } from "../../seo/intros";
 import { SeasonSchema } from "../../components/StructuredData";
 import { Loading, Skeleton } from "../../components/Skeleton";
 
@@ -179,6 +181,8 @@ export default function SeasonPage() {
             );
           })}
         </ol>
+
+        <PageIntro html={seasonIntro(season.slug)} />
 
         <PostFaq post={season} />
 
