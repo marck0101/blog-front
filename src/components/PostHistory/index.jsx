@@ -6,6 +6,7 @@ import PostsService from "../../services/posts.service";
 import { safeHtml } from "../../utils/safeHtml";
 import { errorText } from "../../utils/apiError";
 import { Loading, Skeleton } from "../Skeleton";
+import useDialogFocus from "../../hooks/useDialogFocus";
 
 const FIELD_LABELS = {
   title: "título",
@@ -45,6 +46,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
  * `dirty`: o editor tem alterações não salvas, que a restauração descarta.
  */
 export default function PostHistory({ postId, dirty, onClose, onRestored }) {
+  const dialogRef = useDialogFocus();
   const [revisions, setRevisions] = useState(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
@@ -101,7 +103,7 @@ export default function PostHistory({ postId, dirty, onClose, onRestored }) {
   const snapshot = current?.snapshot;
 
   return (
-    <div className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Histórico de versões">
+    <div ref={dialogRef} className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Histórico de versões">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 shrink-0">
         <p className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
           <History size={16} /> Histórico de versões

@@ -53,9 +53,10 @@ export default function ImageDropzone({ onSelect, disabled }) {
 
       <p className="text-sm text-gray-700 dark:text-gray-300">
         Arraste uma imagem aqui ou{" "}
-        <span className="text-blue-600 font-medium">
+        {/* O clique sobe para o bloco: aqui o botão serve ao teclado */}
+        <button type="button" disabled={disabled} className="text-blue-600 font-medium">
           clique para selecionar
-        </span>
+        </button>
       </p>
 
       <p className="text-xs text-gray-400 mt-1">JPG, PNG ou WEBP • até 5MB</p>

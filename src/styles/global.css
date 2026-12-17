@@ -2,6 +2,15 @@
 
 @config '../../tailwind.config.js';
 
+/* Menu do painel só com ícones (atributo posto por src/utils/adminMenu.js e theme-init.js) */
+@custom-variant recolhido {
+  @media (width >= 1024px) {
+    html[data-admin-menu='recolhido'] & {
+      @slot;
+    }
+  }
+}
+
 /* Tailwind 4 trocou o line-height fixo dos text-* por uma proporção do tamanho. Os skins
    (public/skins/raiz.css) trocam o font-size sem mexer no line-height, então a proporção
    mudava a altura das linhas. Volta aos valores fixos do v3. */
@@ -70,13 +79,23 @@ html {
 }
 
 /* Admin: sidebar fixa a partir de 1024px (ver components/Header) */
+:root {
+  --admin-menu: 15rem;
+}
+html[data-admin-menu='recolhido'] {
+  --admin-menu: 4rem;
+}
 @media (min-width: 1024px) {
   html.admin-layout body {
-    padding-left: 15rem;
+    padding-left: var(--admin-menu);
   }
   html.admin-layout .admin-fixed-bar {
-    left: 15rem;
+    left: var(--admin-menu);
   }
+}
+/* O conteúdo recebe o foco por código ("Pular para o conteúdo"); não é um controle */
+html.admin-layout main:focus {
+  outline: none;
 }
 
 body {

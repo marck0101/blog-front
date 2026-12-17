@@ -1,10 +1,12 @@
 // Fonte única dos textos do admin: o menu (rótulo + descrição), a ajuda "?" de
 // cada página (para que serve / quando usar) e a página "Comece aqui" leem daqui.
+// tecla: atalho "G e depois esta letra", única por tela ("n" = novo post, "b" = Comece aqui)
 // match: "exact" = só o caminho | "prefix" = caminho e subrotas
 
 export const ADMIN_PAGES = {
   posts: {
     to: "/admin/posts",
+    tecla: "p",
     match: "prefix",
     label: "Posts",
     description: "Escrever, editar e publicar posts",
@@ -13,6 +15,7 @@ export const ADMIN_PAGES = {
   },
   calendar: {
     to: "/admin/calendar",
+    tecla: "c",
     match: "exact",
     label: "Calendário",
     description: "Datas dos posts; arraste para remarcar",
@@ -21,6 +24,7 @@ export const ADMIN_PAGES = {
   },
   seasons: {
     to: "/admin/seasons",
+    tecla: "s",
     match: "exact",
     label: "Séries (Seasons)",
     description: "Posts que se completam, com FAQ",
@@ -29,6 +33,7 @@ export const ADMIN_PAGES = {
   },
   map: {
     to: "/admin/mapa",
+    tecla: "m",
     match: "exact",
     label: "Mapa de links",
     description: "Como os posts se ligam; órfãos e links quebrados",
@@ -37,6 +42,7 @@ export const ADMIN_PAGES = {
   },
   showcase: {
     to: "/admin/showcase",
+    tecla: "d",
     match: "exact",
     label: "Destaques da home",
     description: "O que aparece no topo da home",
@@ -45,6 +51,7 @@ export const ADMIN_PAGES = {
   },
   trash: {
     to: "/admin/trash",
+    tecla: "x",
     match: "exact",
     label: "Lixeira",
     description: "Restaurar o que foi excluído",
@@ -53,6 +60,7 @@ export const ADMIN_PAGES = {
   },
   subscribers: {
     to: "/admin/subscribers",
+    tecla: "a",
     match: "exact",
     label: "Assinantes",
     description: "Quem recebe os e-mails",
@@ -61,6 +69,7 @@ export const ADMIN_PAGES = {
   },
   audiences: {
     to: "/admin/audiences",
+    tecla: "l",
     match: "exact",
     label: "Listas de envio",
     description: "Grupos para mirar um envio",
@@ -69,6 +78,7 @@ export const ADMIN_PAGES = {
   },
   campaigns: {
     to: "/admin/campaigns",
+    tecla: "e",
     match: "prefix",
     label: "E-mails",
     description: "Newsletter, exclusivos e aviso de post novo",
@@ -77,6 +87,7 @@ export const ADMIN_PAGES = {
   },
   comments: {
     to: "/admin/comments",
+    tecla: "o",
     match: "exact",
     label: "Comentários",
     description: "Aprovar o que os leitores escrevem",
@@ -86,6 +97,7 @@ export const ADMIN_PAGES = {
   },
   suggestions: {
     to: "/admin/sugestoes",
+    tecla: "u",
     match: "exact",
     label: "Sugestões",
     description: "O que chega pela caixinha",
@@ -95,6 +107,7 @@ export const ADMIN_PAGES = {
   },
   polls: {
     to: "/admin/enquetes",
+    tecla: "q",
     match: "exact",
     label: "Enquetes",
     description: "Perguntas de 1 clique dentro dos posts",
@@ -103,6 +116,7 @@ export const ADMIN_PAGES = {
   },
   searchConsole: {
     to: "/admin/search-console",
+    tecla: "g",
     match: "exact",
     label: "Search Console",
     description: "Indexação dos posts, conferida sozinha",
@@ -111,6 +125,7 @@ export const ADMIN_PAGES = {
   },
   cockpit: {
     to: "/admin/cockpit",
+    tecla: "k",
     match: "prefix",
     label: "Hoje (Cockpit)",
     description: "O que importa agora, com a fonte de cada número",
@@ -119,6 +134,7 @@ export const ADMIN_PAGES = {
   },
   dashboard: {
     to: "/admin",
+    tecla: "v",
     match: "exact",
     label: "Visão do blog",
     description: "Mais lidos, buscas e envios pendentes",
@@ -127,6 +143,7 @@ export const ADMIN_PAGES = {
   },
   metrics: {
     to: "/admin/metrics",
+    tecla: "t",
     match: "exact",
     label: "Métricas",
     description: "Assinantes, e-mails e engajamento",
@@ -135,6 +152,7 @@ export const ADMIN_PAGES = {
   },
   features: {
     to: "/admin/recursos",
+    tecla: "r",
     match: "exact",
     label: "Liga/desliga do blog",
     description: "Ligar ou desligar recursos do blog",
@@ -143,6 +161,7 @@ export const ADMIN_PAGES = {
   },
   security: {
     to: "/admin/security",
+    tecla: "f",
     match: "exact",
     label: "Segurança",
     description: "2FA e login com Google",
@@ -151,6 +170,7 @@ export const ADMIN_PAGES = {
   },
   audit: {
     to: "/admin/auditoria",
+    tecla: "i",
     match: "exact",
     label: "Auditoria",
     description: "Quem fez o quê no painel",

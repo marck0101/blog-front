@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 17/12/2026 · Painel: menu recolhível e uso só com o teclado
+
+- **Menu:** Ctrl+B ou o botão ao lado do nome recolhe a sidebar para só ícones (nome da tela no hover e no foco). A escolha fica no navegador (`admin-menu`) e o `theme-init.js` a aplica antes de pintar. A largura vem de `--admin-menu` (`global.css`). No editor do post, Ctrl+B continua sendo negrito.
+- **Atalhos:** `?` lista todos e `G` + letra abre cada tela (`tecla` em `config/adminPages.js`). Não disparam ao digitar nem com janela aberta, e podem ser desligados na lista.
+- **Foco:** link "Pular para o conteúdo"; foco no conteúdo ao navegar pelo menu; janelas prendem o foco e o devolvem ao fechar (`hooks/useDialogFocus.js`).
+- **O que só abria com o mouse** agora abre com Enter: prévia do post na lista e na grade, linha da lista de envios, escolha de imagem da galeria e "Publicar agora" do calendário. Para mudar a data de um rascunho sem arrastar, use a data no editor.
+- O blog público não mudou, exceto o foco na imagem ampliada.
+
 ## 15/12/2026 · JSON-LD: gestor de tráfego primeiro
 
 - Decisão do Marcos: `jobTitle` do Person (`src/seo/site.js`) passa de "Desenvolvedor Full Stack & Gestor de Tráfego" para "Gestor de Tráfego e Desenvolvedor Full Stack". `@id` e foto não mudaram; texto da `/sobre` não foi tocado. As demais descrições públicas já começavam por gestor de tráfego. Não há `check:termos` neste repositório (o do blog-backend também varre `src/` e `api/` daqui).
