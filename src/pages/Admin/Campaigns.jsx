@@ -271,7 +271,11 @@ export default function Campaigns() {
                     className="border-t border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition cursor-pointer align-top"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-900 dark:text-gray-100">{c.subject}</p>
+                      <p className="font-medium text-gray-900 dark:text-gray-100">
+                        <Link to={`/admin/campaigns/${c._id}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
+                          {c.subject}
+                        </Link>
+                      </p>
                       {c.kind === "post-notification" && (
                         <span className="inline-block mt-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
                           Aviso automático

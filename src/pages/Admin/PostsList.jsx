@@ -492,7 +492,10 @@ export default function PostsList() {
                     </div>
                     <div onClick={() => setPreviewPost(post)} className="p-4 flex-1 cursor-pointer space-y-1.5">
                       <div className="flex items-center gap-2">{checkbox}<PostStatusBadge post={post} /></div>
-                      <h2 className="font-semibold leading-snug line-clamp-2">{post?.title}</h2>
+                      <h2 className="font-semibold leading-snug line-clamp-2">
+                        {/* O clique sobe para o bloco: aqui o botão serve ao teclado */}
+                        <button type="button" className="text-left">{post?.title}</button>
+                      </h2>
                       <p className="text-sm text-gray-500">{meta}</p>
                     </div>
                     <div className="flex items-center justify-between gap-4 px-4 py-3 border-t">{actions}</div>
@@ -513,7 +516,9 @@ export default function PostsList() {
 
                     <div onClick={() => setPreviewPost(post)} className="flex-1 cursor-pointer">
                       <div className="flex items-start gap-2 flex-wrap">
-                        <h2 className="text-lg font-semibold">{post?.title}</h2>
+                        <h2 className="text-lg font-semibold">
+                          <button type="button" className="text-left">{post?.title}</button>
+                        </h2>
                         <PostStatusBadge post={post} className="mt-1" />
                       </div>
                       <p className="text-sm text-gray-500">{meta}</p>

@@ -12,6 +12,7 @@ import FilterChips from "../../components/FilterChips";
 import AudiencesService from "../../services/audiences.service";
 import SubscriberService from "../../services/subscriber.service";
 import { parseContacts } from "../../utils/parseContacts";
+import useDialogFocus from "../../hooks/useDialogFocus";
 import { errorText } from "../../utils/apiError";
 import { useToast } from "../../hooks/useToast";
 
@@ -129,6 +130,7 @@ function ImportModal({ audience, categories, onClose, onDone }) {
 
   const parsed = parseContacts(text);
   const importing = progress !== null && !result;
+  const dialogRef = useDialogFocus(true, () => !importing && onClose());
 
   const readFile = (file) => {
     if (!file) return;
@@ -172,7 +174,7 @@ function ImportModal({ audience, categories, onClose, onDone }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div ref={dialogRef} className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="import-title">
       <div className="bg-white dark:bg-gray-900 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl shadow-xl">
         <div className="flex items-start justify-between gap-3 p-5 border-b dark:border-gray-800">
           <div>
