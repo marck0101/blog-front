@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 19/12/2026 · Celular: áreas de toque e estado do menu (P-20261219-23)
+
+- Teste no celular (360, 390, 768 e 1280) na home, post, tema, `/pre-diagnostico`, `/seasons`, `/sobre` e menu: sem rolagem horizontal e sem erro de página.
+- O botão do menu informa se está aberto (`aria-expanded` e `aria-controls`); antes, o leitor de tela só ouvia o nome.
+- Abaixo de 768 px, os botões do cabeçalho, os itens do menu e os links do rodapé têm pelo menos 44 px de altura. No computador nada muda.
+
 ## 15/12/2026 · JSON-LD: gestor de tráfego primeiro
 
 - Decisão do Marcos: `jobTitle` do Person (`src/seo/site.js`) passa de "Desenvolvedor Full Stack & Gestor de Tráfego" para "Gestor de Tráfego e Desenvolvedor Full Stack". `@id` e foto não mudaram; texto da `/sobre` não foi tocado. As demais descrições públicas já começavam por gestor de tráfego. Não há `check:termos` neste repositório (o do blog-backend também varre `src/` e `api/` daqui).

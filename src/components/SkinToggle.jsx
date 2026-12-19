@@ -55,7 +55,7 @@ export default function SkinToggle() {
         aria-expanded={open}
         aria-label={`Estilo do blog: ${current.label}`}
         title="Estilo do blog"
-        className="p-2 rounded-md text-gray-600 dark:text-gray-300
+        className="inline-flex items-center justify-center p-2 max-md:size-11 rounded-md text-gray-600 dark:text-gray-300
                    hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition"
       >
         <Icon size={18} />

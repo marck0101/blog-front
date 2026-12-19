@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { saveFeatures } from "../../../utils/features";
 import { toggleFavorite } from "../../../utils/favorites";
@@ -72,5 +72,18 @@ describe("Serviços", () => {
     expect(link.closest("nav")).toBeNull();
     // mora no dropdown "Mais", que fica fora da faixa que rola e nunca some
     expect(link.parentElement.parentElement.querySelector("button[aria-haspopup]").textContent).toContain("Mais");
+  });
+});
+
+describe("Menu do celular", () => {
+  it("o botão informa se o menu está aberto e aponta para ele", () => {
+    const { container } = renderAt("/blog");
+    const botao = screen.getByRole("button", { name: "Abrir menu" });
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(botao);
+    const fechar = screen.getByRole("button", { name: "Fechar menu" });
+    expect(fechar.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelector(`#${fechar.getAttribute("aria-controls")}`)).not.toBeNull();
   });
 });
