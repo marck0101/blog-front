@@ -3,7 +3,8 @@
 // HTML estático e confiável, escrito aqui. Tema ou season sem texto: a página sai como antes.
 //
 // Regra 4 do BRAND.md: número só com fonte e período. Os dados vêm dos posts do blog ou da fonte
-// linkada ao lado (páginas lidas em 17/12/2026).
+// linkada ao lado (páginas lidas em 17/12/2026; as de PAGINAS e das duas séries "na prática", em
+// 19/12/2026, P-20261219-01).
 
 const TEMAS = {
   "trafego-pago-medido": `
@@ -107,10 +108,86 @@ const SEASONS = {
     <li>Quais parceiros e fornecedores têm acesso aos nossos dados?</li>
   </ul>
   <p>Se alguma ficou sem resposta, esse já é o primeiro item da pauta. Os outros artigos e as referências legais estão no tema <a href="/temas/seguranca-na-diretoria">Segurança é pauta de diretoria</a>.</p>`,
+
+  "ia-na-pratica": `
+  <h2>Para quem é esta série</h2>
+  <p>Para quem já testou o ChatGPT, gostou do texto e parou na mesma parede: ele escreve bem, mas não sabe o preço da sua loja. É bastante gente. Na pesquisa que o Sebrae publicou em novembro de 2026, 29% dos donos de negócio ouvidos usavam IA com regularidade no marketing ou na comunicação, e outros 22% já tinham feito testes (<a href="https://agenciasebrae.com.br/dados/oito-em-cada-10-pequenos-negocios-ja-usam-ou-planejam-usar-ia-para-marketing-e-comunicacao/">Agência Sebrae</a>).</p>
+  <p>Os artigos acompanham a Ótica da Ana, uma ótica fictícia de Santa Rosa (RS) que atende pelo WhatsApp e quer parar de responder as mesmas perguntas o dia inteiro.</p>
+  <h2>A ordem dos três primeiros artigos</h2>
+  <ol>
+    <li><strong>As peças.</strong> <a href="/blog/llm-agente-skill-mcp-segundo-cerebro">LLM, agente, skill, MCP e segundo cérebro</a>: o que cada um faz e como se ligam num pedido de orçamento.</li>
+    <li><strong>A conta.</strong> <a href="/blog/token-de-ia-o-que-e-consumo-como-economizar">Token de IA</a>: por que uma conversa longa gasta mais. No exemplo da Ana, 75% do consumo do dia é o mesmo caderno da loja, reenviado a cada cliente.</li>
+    <li><strong>O que acontece por dentro.</strong> <a href="/blog/embedding-rag-transformer-banco-vetorial">Embedding, RAG e banco vetorial</a>: como a IA acha a resposta certa em centenas de páginas de catálogo.</li>
+  </ol>
+  <h2>O que dá para decidir depois de ler</h2>
+  <ul>
+    <li><strong>Se você precisa de um agente.</strong> A Anthropic, que faz o Claude, recomenda começar pela solução mais simples e só complicar quando precisar (<a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic</a>, em inglês).</li>
+    <li><strong>Se precisa de RAG</strong>, a busca nos seus documentos antes de responder. Com menos de 200 mil tokens de material, umas 500 páginas, dá para mandar tudo junto com a pergunta (<a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic</a>, em inglês).</li>
+    <li><strong>O que perguntar ao fornecedor.</strong> Quando alguém oferecer "IA treinada com os seus dados", você vai saber pedir uma demonstração com uma tarefa sua.</li>
+  </ul>
+  <h2>O que fazer antes de contratar qualquer ferramenta</h2>
+  <p>Escreva o caderno da loja: tabela de preços, prazos, política de troca e as dez perguntas que mais chegam, com a resposta que você gosta de dar. Ele serve para a IA e serve também para quem você contratar amanhã. No começo, deixe a IA preparar a resposta e uma pessoa aprovar.</p>
+  <p>Outros textos sobre código e automação estão no tema <a href="/temas/engenharia-no-marketing">Engenharia no marketing</a>.</p>`,
+
+  "midia-paga-na-pratica": `
+  <h2>De onde veio esta série</h2>
+  <p>De um plano meu de desenvolvimento. Uma das metas era passar para checklists, por canal e por objetivo, o que eu fazia de cabeça, para outra pessoa conseguir repetir sem me perguntar.</p>
+  <p>Ela serve para quem vai abrir a primeira conta no Google Ads e para quem já anuncia, mas aceita o que a plataforma sugere.</p>
+  <h2>Por que a série começa pelo nome da campanha</h2>
+  <p>Porque é o nome que permite descobrir, semanas depois, o que mudou. O modelo que uso é este:</p>
+  <p><strong>[SIGLA]_G-Search_Fundo_Conv_Sandalias</strong></p>
+  <p>Lendo da esquerda para a direita: cliente, Google na rede de pesquisa, fundo do funil (quem já procura o produto), conversão e linha de sandálias. Fora do Google Ads, o mesmo nome vai para a UTM, a etiqueta no link que diz ao Google Analytics de onde veio a visita. E a grafia conta: para o Analytics, "Meta" e "meta" são dois valores diferentes (<a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR">Ajuda do Google Analytics</a>).</p>
+  <h2>Os dois primeiros artigos</h2>
+  <ol>
+    <li><a href="/blog/midia-paga-na-pratica-processo-nomenclatura-utm">Processo, nomenclatura e UTM</a>: o padrão de nomes em cada nível e a planilha que registra quem mudou o quê, quando e por quê.</li>
+    <li><a href="/blog/como-criar-campanha-google-ads-do-zero">Como criar uma campanha no Google Ads do zero</a>: a ordem das escolhas, com uma oficina mecânica fictícia de Santa Rosa (RS) que quer pedidos de orçamento pelo WhatsApp.</li>
+  </ol>
+  <h2>Confira hoje na sua conta</h2>
+  <ul>
+    <li>A conversão principal está registrando? Faça um teste: clique no seu próprio botão de WhatsApp e veja se a ação aparece depois.</li>
+    <li>Quantas metas de conversão cada campanha usa? No Google Ads, você escolhe quais ações orientam os lances (<a href="https://support.google.com/google-ads/answer/11461796?hl=pt-BR">Ajuda do Google Ads</a>). Se "visualização de página" estiver entre elas, parte da verba vai atrás de visita.</li>
+    <li>Alguma campanha ainda se chama "Pesquisa-1"? Troque pelo nome no padrão.</li>
+    <li>O orçamento diário é o que você aprovou ou o que a plataforma sugeriu?</li>
+  </ul>
+  <p>Se a dúvida ainda é se vale a pena anunciar, leia antes as <a href="/blog/trafego-pago-negocio-local-perguntas-frequentes">6 perguntas sobre tráfego pago para negócio local</a>. Os demais artigos estão no tema <a href="/temas/trafego-pago-medido">Tráfego pago medido</a>.</p>`,
+};
+
+// Páginas fixas: a lista de séries e o pré-diagnóstico
+const PAGINAS = {
+  seasons: `
+  <h2>Por qual série começar</h2>
+  <ul>
+    <li><strong>Você anuncia ou vai anunciar:</strong> <a href="/seasons/midia-paga-na-pratica">Mídia paga na prática</a>. Vai do nome da campanha à criação no Google Ads, com uma oficina mecânica fictícia como exemplo.</li>
+    <li><strong>Você quer usar IA no atendimento ou no marketing:</strong> <a href="/seasons/ia-na-pratica">IA na prática</a>. Explica as peças, quanto elas consomem e como a IA encontra a resposta nos seus documentos.</li>
+    <li><strong>Você responde pela empresa:</strong> <a href="/seasons/seguranca-e-pauta-de-diretoria">Segurança é pauta de diretoria</a>. Parte de um ataque real e termina em perguntas para a próxima reunião.</li>
+  </ul>
+  <h2>Série ou tema: qual a diferença</h2>
+  <p>A série tem ordem. O segundo artigo usa o que o primeiro explicou, e o exemplo segue o mesmo: a Ótica da Ana, por exemplo, aparece do começo ao fim da série de IA. Quando o negócio é inventado para explicar uma conta, o texto avisa que é fictício.</p>
+  <p>O tema junta tudo o que escrevi sobre um assunto, sem ordem obrigatória. Se você tem uma dúvida só, vá por ele: <a href="/temas/trafego-pago-medido">tráfego pago medido</a>, <a href="/temas/site-rapido-e-encontravel">site rápido, seguro e encontrável</a>, <a href="/temas/dashboards-e-bi">dashboards e BI</a>, <a href="/temas/seguranca-na-diretoria">segurança</a> ou <a href="/temas/engenharia-no-marketing">engenharia no marketing</a>.</p>
+  <h2>Como aproveitar melhor a leitura</h2>
+  <p>Leia com a sua conta, o seu site ou o seu painel aberto ao lado. Os artigos de mídia paga terminam com um checklist para copiar. Marque o que já está certo e escolha um item para corrigir antes de abrir o próximo artigo.</p>
+  <h2>Se você tem tempo para um artigo só</h2>
+  <p>Quem tem negócio local e ainda não anuncia pode começar fora das séries, pelas <a href="/blog/trafego-pago-negocio-local-perguntas-frequentes">6 perguntas sobre tráfego pago</a>. Quem já tem site e quer saber se ele ajuda ou atrapalha pode ler o <a href="/blog/site-rapido-seguro-encontravel-guia-negocios-locais">guia para negócios locais</a>.</p>`,
+
+  "pre-diagnostico": `
+  <h2>O que dá para conferir sozinho antes de pedir</h2>
+  <p>Você não precisa de mim para ter uma primeira ideia. Pegue o celular e faça quatro testes:</p>
+  <ol>
+    <li><strong>Procure o que você vende, com o nome da cidade.</strong> Veja quem aparece no mapa antes de você. O Google ordena os resultados locais principalmente por relevância, distância e popularidade, e avisa que não dá para pagar por uma posição melhor (<a href="https://support.google.com/business/answer/7091?hl=pt-BR">Ajuda do Google</a>).</li>
+    <li><strong>Abra a sua ficha como se fosse cliente.</strong> Horário, telefone, endereço e categoria estão certos? Empresas com informações completas e precisas têm mais chance de aparecer na pesquisa local, segundo a mesma página.</li>
+    <li><strong>Meça o site no <a href="https://pagespeed.web.dev/">PageSpeed Insights</a>.</strong> Olhe a aba do celular e o LCP, o tempo até o maior conteúdo da tela aparecer. Até 2,5 segundos é considerado bom (<a href="https://web.dev/articles/vitals?hl=pt-br">web.dev</a>).</li>
+    <li><strong>Toque no seu botão de WhatsApp.</strong> Depois veja se esse contato apareceu no Google Analytics ou no Google Ads. Se não apareceu, você paga anúncio sem saber qual deles trouxe conversa.</li>
+  </ol>
+  <p>Para corrigir por conta própria, use os guias <a href="/blog/como-aparecer-no-google-maps">como aparecer no Google Maps</a> e <a href="/blog/como-deixar-o-site-mais-rapido-no-celular">como deixar o site mais rápido no celular</a>.</p>
+  <h2>O que o relatório acrescenta</h2>
+  <p>A comparação. Saber que o seu site demora 4 segundos diz pouco. Saber se os concorrentes da sua cidade abrem antes ou depois já ajuda a decidir se esse é o primeiro problema a resolver.</p>
+  <h2>O que ele não mostra</h2>
+  <p>Como a análise usa só o que é público, ela não enxerga quanto você investe em anúncio, quantas conversas viraram venda nem como está o atendimento. Se o problema estiver aí, ele só aparece na conversa de 20 minutos. E nenhum relatório garante posição no Google.</p>`,
 };
 
 const pick = (map, slug) => (Object.hasOwn(map, slug) ? map[slug] : "");
 
 export const temaIntro = (slug) => pick(TEMAS, slug);
 export const seasonIntro = (slug) => pick(SEASONS, slug);
-export const INTRO_SLUGS = { temas: Object.keys(TEMAS), seasons: Object.keys(SEASONS) };
+export const paginaIntro = (slug) => pick(PAGINAS, slug);
+export const INTRO_SLUGS = { temas: Object.keys(TEMAS), seasons: Object.keys(SEASONS), paginas: Object.keys(PAGINAS) };

@@ -41,6 +41,7 @@ describe("PreDiagnostico", () => {
       screen.getByRole("heading", { level: 1, name: "Seu site e seu Google estão trazendo cliente ou só existindo?" }),
     ).toBeTruthy();
     expect(screen.getByText("Quanto custa o pré-diagnóstico?")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "O que dá para conferir sozinho antes de pedir" })).toBeTruthy();
   });
 
   it("WhatsApp leva o texto pronto codificado", () => {

@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { aboutPage, clusterPage, seasonPage } from "../../api/prerender";
+import { aboutPage, clusterPage, preDiagnosticoPage, seasonPage } from "../../api/prerender";
 import PageIntro from "../components/PageIntro";
 import { TEMAS, temaUrl } from "../utils/temas";
 import { ABOUT_HTML } from "./about";
-import { INTRO_SLUGS, seasonIntro, temaIntro } from "./intros";
+import { INTRO_SLUGS, paginaIntro, seasonIntro, temaIntro } from "./intros";
 
 const words = (html) => html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
-const todos = [...INTRO_SLUGS.temas.map(temaIntro), ...INTRO_SLUGS.seasons.map(seasonIntro)];
+const todos = [...INTRO_SLUGS.temas.map(temaIntro), ...INTRO_SLUGS.seasons.map(seasonIntro), ...INTRO_SLUGS.paginas.map(paginaIntro)];
 
 describe("textos de tema e season (P-20261217-09)", () => {
   it("todo tema do blog tem texto, e nenhum texto sobra sem tema", () => {
@@ -49,7 +49,11 @@ describe("textos de tema e season (P-20261217-09)", () => {
 
     const season = { slug: "seguranca-e-pauta-de-diretoria", title: "S", description: "d" };
     expect(seasonPage({ season, posts: [] }).body).toContain(seasonIntro(season.slug));
-    expect(seasonPage({ season: { ...season, slug: "ia-na-pratica" }, posts: [] }).body).not.toContain("O que você leva desta série");
+    for (const s of INTRO_SLUGS.seasons) {
+      expect(seasonPage({ season: { ...season, slug: s }, posts: [] }).body).toContain(seasonIntro(s));
+    }
+    expect(seasonPage({ season: { ...season, slug: "sem-texto" }, posts: [] }).body).not.toContain("O que você leva desta série");
+    expect(preDiagnosticoPage().body).toContain(paginaIntro("pre-diagnostico"));
   });
 
   it("/sobre aponta para todos os temas", () => {
