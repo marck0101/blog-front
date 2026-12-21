@@ -431,6 +431,7 @@ describe("FAQ no prerender (fonte única na API)", () => {
   it("/seasons: usa o FAQ da API", async () => {
     const html = await render({ page: "seasons" }, API_FAQ);
     expect(html).toContain("Season da API?");
+    expect(html).toContain("<h2>Por qual série começar</h2>");
     expect(html).toContain('"FAQPage"');
     expect(html).not.toContain("O que é uma season?");
   });

@@ -39,7 +39,7 @@ import {
   SEASONS_DESCRIPTION,
 } from "../src/seo/site.js";
 import { ABOUT_DESCRIPTION, ABOUT_HTML, ABOUT_TITLE, ABOUT_URL, aboutSchema } from "../src/seo/about.js";
-import { seasonIntro, temaIntro } from "../src/seo/intros.js";
+import { paginaIntro, seasonIntro, temaIntro } from "../src/seo/intros.js";
 import { PRE_DESCRIPTION, PRE_FAQ, PRE_H1, PRE_CHECKS, PRE_STEPS, PRE_NOT, PRE_NOT_NOTE, PRE_TITLE, PRE_URL, preDiagnosticoSchema } from "../src/seo/preDiagnostico.js";
 import { PRIVACY_DESCRIPTION, PRIVACY_HTML, PRIVACY_TITLE, PRIVACY_UPDATED } from "../src/seo/privacy.js";
 import { coverSrcSet, GRID_SIZES } from "../src/utils/coverSrcSet.js";
@@ -481,6 +481,7 @@ function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
       <ul>
           ${items}
       </ul>
+      ${paginaIntro("seasons")}
       ${faqHtml(faq.seasons)}
       ${siteNavHtml()}
     </noscript>`;
@@ -590,6 +591,7 @@ export function preDiagnosticoPage() {
       <h2>O que isto é</h2>
       <ul>${PRE_NOT.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <p>${esc(PRE_NOT_NOTE)}</p>
+      ${paginaIntro("pre-diagnostico")}
       ${faqHtml(PRE_FAQ)}
       ${siteNavHtml()}
     </noscript>`;

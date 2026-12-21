@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 19/12/2026 · P-20261219-01 · texto próprio em /pre-diagnostico, /seasons e nas séries de IA e mídia paga
+
+- As 4 páginas curtas que faltavam depois do P-20261217-09 ganham texto em `src/seo/intros.js` (as duas séries em `SEASONS`; `/seasons` e `/pre-diagnostico` no mapa novo `PAGINAS`, lido por `paginaIntro`). O mesmo HTML sai na página e no `api/prerender.js`.
+- Títulos, descrições, FAQ e JSON-LD não mudaram. Nenhum post mudou.
+- **Testes:** `src/seo/intros.test.jsx`, `src/pages/Blog/PreDiagnostico.test.jsx` e `api/prerender.test.js`.
+
 ## 15/12/2026 · JSON-LD: gestor de tráfego primeiro
 
 - Decisão do Marcos: `jobTitle` do Person (`src/seo/site.js`) passa de "Desenvolvedor Full Stack & Gestor de Tráfego" para "Gestor de Tráfego e Desenvolvedor Full Stack". `@id` e foto não mudaram; texto da `/sobre` não foi tocado. As demais descrições públicas já começavam por gestor de tráfego. Não há `check:termos` neste repositório (o do blog-backend também varre `src/` e `api/` daqui).
