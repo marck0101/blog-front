@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 21/12/2026 · P-20261221-10 · texto das listas visível no #root, fora do `<noscript>`
+
+- Home, `/seasons`, `/seasons/:slug`, `/temas/:slug`, `/sobre` e `/pre-diagnostico`: o texto do `api/prerender.js` sai dentro do `#root` (função `listRoot`), como no post desde o SEO de IA. Antes ia só em `<noscript>`: o HTML inicial chegava com menos de 10 palavras e extratores como o Readability descartam `<noscript>`. O React troca o conteúdo ao montar (`createRoot`).
+- Das 10 URLs do blog em "Detectada, não indexada" no relatório Páginas de 10/12, 5 são destas páginas (3 temas, 1 season e `/sobre`). Placar completo em `C:\dev\saidas\blog\placar-indexacao-2026-12-21.md`.
+- Privacidade (noindex) e 404 continuam em `<noscript>`. Títulos, descrições, FAQ, JSON-LD, canonical e sitemap não mudaram. Nenhum post mudou.
+- Empilhado sobre o PR #99 (que já inclui o #97): mexe nas mesmas funções do `api/prerender.js`.
+- **Testes:** `api/prerender.test.js` (as 6 páginas: `<h1>` e navegação no `#root`, sem `<noscript>`) e `src/seo/intros.test.jsx`.
+
 ## 19/12/2026 · P-20261219-01 · texto próprio em /pre-diagnostico, /seasons e nas séries de IA e mídia paga
 
 - As 4 páginas curtas que faltavam depois do P-20261217-09 ganham texto em `src/seo/intros.js` (as duas séries em `SEASONS`; `/seasons` e `/pre-diagnostico` no mapa novo `PAGINAS`, lido por `paginaIntro`). O mesmo HTML sai na página e no `api/prerender.js`.

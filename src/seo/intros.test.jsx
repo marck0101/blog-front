@@ -45,18 +45,18 @@ describe("textos de tema e season (P-20261217-09)", () => {
     const slug = "trafego-pago-medido";
     render(<PageIntro html={temaIntro(slug)} />);
     expect(screen.getByRole("heading", { name: "O que é tráfego pago medido" })).toBeTruthy();
-    expect(clusterPage({ cluster: { slug, title: "T", description: "d" }, pillar: null, posts: [] }).body).toContain(temaIntro(slug));
+    expect(clusterPage({ cluster: { slug, title: "T", description: "d" }, pillar: null, posts: [] }).root).toContain(temaIntro(slug));
 
     const season = { slug: "seguranca-e-pauta-de-diretoria", title: "S", description: "d" };
-    expect(seasonPage({ season, posts: [] }).body).toContain(seasonIntro(season.slug));
+    expect(seasonPage({ season, posts: [] }).root).toContain(seasonIntro(season.slug));
     for (const s of INTRO_SLUGS.seasons) {
-      expect(seasonPage({ season: { ...season, slug: s }, posts: [] }).body).toContain(seasonIntro(s));
+      expect(seasonPage({ season: { ...season, slug: s }, posts: [] }).root).toContain(seasonIntro(s));
     }
-    expect(seasonPage({ season: { ...season, slug: "sem-texto" }, posts: [] }).body).not.toContain("O que você leva desta série");
-    expect(preDiagnosticoPage().body).toContain(paginaIntro("pre-diagnostico"));
+    expect(seasonPage({ season: { ...season, slug: "sem-texto" }, posts: [] }).root).not.toContain("O que você leva desta série");
+    expect(preDiagnosticoPage().root).toContain(paginaIntro("pre-diagnostico"));
   });
 
   it("/sobre aponta para todos os temas", () => {
-    for (const t of TEMAS) expect(aboutPage().body).toContain(`href="${temaUrl(t.slug)}"`);
+    for (const t of TEMAS) expect(aboutPage().root).toContain(`href="${temaUrl(t.slug)}"`);
   });
 });

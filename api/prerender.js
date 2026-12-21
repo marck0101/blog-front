@@ -3,7 +3,7 @@
 //
 // O app é uma SPA: sem isto, crawlers recebem um <head> genérico e um <div id="root">
 // vazio. Aqui buscamos o index.html estático, injetamos title/meta/canonical/JSON-LD
-// do post e o conteúdo (post: HTML visível no #root; listas: <noscript>) para bots sem
+// do post e o conteúdo (post e listas: HTML visível no #root; privacidade e 404: <noscript>) para bots sem
 // JS, como GPTBot/ClaudeBot e previews de redes sociais, e devolvemos 404 real quando
 // o post não existe.
 // O React assume normalmente no navegador (ver src/main.jsx e src/pages/Blog/Post.jsx).
@@ -237,6 +237,17 @@ function headTags({ title, description, url, image, type, robots, extra = "", sc
     .join("\n    ");
 }
 
+// Listas e páginas curtas (home, seasons, temas, sobre, pré-diagnóstico): o texto
+// vai visível no #root, como no post. Em <noscript> o HTML inicial chegava sem
+// texto (o Google só lia depois de renderizar o JS) e extratores como o
+// Readability, base de muitos leitores de IA, descartam <noscript>.
+// O React troca tudo ao montar (createRoot em src/main.jsx).
+function listRoot(content) {
+  return `<div class="skin-root min-h-screen"><main class="max-w-4xl mx-auto px-4 py-8 text-gray-900 dark:text-gray-100">
+      ${content}
+    </main></div>`;
+}
+
 // root: HTML visível dentro do #root (o React substitui ao montar)
 function render(shell, head, body, root = "") {
   const html = shell
@@ -440,7 +451,7 @@ export function homePage(home, withPreload, faq) {
     )
     .join("\n          ");
 
-  const body = `<noscript>
+  const root = listRoot(`
       <h1>${esc(SITE_NAME)}</h1>
       <p>${esc(HOME_DESCRIPTION)} Sobre o autor: <a href="${PORTFOLIO_URL}" rel="author">${esc(AUTHOR_NAME)}</a>.</p>
       <ul>
@@ -451,12 +462,12 @@ export function homePage(home, withPreload, faq) {
       <p><a href="${PRE_DIAGNOSTICO_LINK.to}">${esc(PRE_DIAGNOSTICO_LINK.label)}</a></p>
       ${faqHtml(faq.blog)}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
-function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
+export function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
   const head = headTags({
     title: `Seasons | ${AUTHOR_NAME}`,
     description: SEASONS_DESCRIPTION,
@@ -474,7 +485,7 @@ function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
     )
     .join("\n          ");
 
-  const body = `<noscript>
+  const root = listRoot(`
       <p><a href="/blog">Blog</a> / Seasons</p>
       <h1>Assuntos em sequência, do básico ao avançado</h1>
       <p>${esc(SEASONS_DESCRIPTION)}</p>
@@ -484,9 +495,9 @@ function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
       ${paginaIntro("seasons")}
       ${faqHtml(faq.seasons)}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
 // Política de Privacidade: texto completo para quem não roda JS (é ela que
@@ -530,7 +541,7 @@ export function seasonPage({ season, posts }) {
     )
     .join("\n          ");
 
-  const body = `<noscript>
+  const root = listRoot(`
       <p><a href="/blog">Blog</a> / <a href="/seasons">Seasons</a> / ${esc(season.title)}</p>
       <h1>${esc(season.title)}</h1>
       <p>${esc(description)}</p>
@@ -540,9 +551,9 @@ export function seasonPage({ season, posts }) {
       ${seasonIntro(season.slug)}
       ${faqHtml(season.faq)}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
 // Sobre o autor: quem escreve e onde atua, para buscadores e IAs (E-E-A-T)
@@ -557,15 +568,15 @@ export function aboutPage() {
     schema: aboutSchema(),
   });
 
-  const body = `<noscript>
+  const root = listRoot(`
       <p><a href="/blog">Blog</a> / Sobre</p>
       <h1>Sobre o autor</h1>
       <p>${esc(ABOUT_DESCRIPTION)}</p>
       ${ABOUT_HTML}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
 // Pré-diagnóstico gratuito: texto e FAQ para quem não roda JS
@@ -580,7 +591,7 @@ export function preDiagnosticoPage() {
     schema: preDiagnosticoSchema(),
   });
 
-  const body = `<noscript>
+  const root = listRoot(`
       <p><a href="/blog">Blog</a> / Pré-diagnóstico</p>
       <h1>${esc(PRE_H1)}</h1>
       <p>${esc(PRE_DESCRIPTION)}</p>
@@ -594,9 +605,9 @@ export function preDiagnosticoPage() {
       ${paginaIntro("pre-diagnostico")}
       ${faqHtml(PRE_FAQ)}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
 // Tema (cluster): o artigo principal e os relacionados, em links para quem não roda JS
@@ -637,7 +648,7 @@ export function clusterPage({ cluster, pillar, posts = [] }) {
       </ul>`
     : "";
 
-  const body = `<noscript>
+  const root = listRoot(`
       <p><a href="/blog">Blog</a> / ${esc(cluster.title)}</p>
       <h1>${esc(cluster.title)}</h1>
       <p>${esc(cluster.description)}</p>
@@ -646,9 +657,9 @@ export function clusterPage({ cluster, pillar, posts = [] }) {
       ${temaIntro(cluster.slug)}
       ${servicesHtml}
       ${siteNavHtml()}
-    </noscript>`;
+    `);
 
-  return { head, body };
+  return { head, body: "", root };
 }
 
 const NOT_FOUND_TITLE = { blog: "Post não encontrado", seasons: "Season não encontrada", temas: "Tema não encontrado" };
