@@ -48,6 +48,11 @@ Formato livre, mais recente primeiro.
 
 - URLs com barra no fim (`/blog/`, `/blog/slug/`, `/seasons/`, `/temas/slug/`, `/sobre/`, `/pre-diagnostico/`) davam 404 com noindex. Agora fazem redirect 308 para a versão sem barra, a mesma do sitemap e do canonical. Só `vercel.json`; nenhum conteúdo de post foi alterado.
 
+## 17/12/2026 · Texto próprio nos temas, na season de segurança e em /sobre
+
+- Os 5 temas e a season "Segurança é pauta de diretoria" ganham um texto de apresentação, com fonte em cada dado e links para os artigos. Fonte única em `src/seo/intros.js`, usada pela página e pelo `api/prerender.js`.
+- `/sobre` ganha duas seções: os cinco temas do blog e de onde vêm os números.
+
 ## 07/12/2026 · Métricas: saldo mensal da newsletter
 
 - Cartão novo em **Métricas**, "Saldo mensal da newsletter": entradas menos saídas nos últimos 12 meses. A barra verde mostra crescimento e a vermelha mostra queda. A tabela traz o motivo das saídas: link do e-mail, painel, limpeza ou sem registro. Não depende do período escolhido no topo. Backend: `GET /metrics/subscribers/monthly` (PR #103).
