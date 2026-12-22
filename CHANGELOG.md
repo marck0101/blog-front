@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 22/12/2026 · link de conteúdo para /seasons (auditoria de links internos)
+
+- Pedido P-20261222-41 (meta: 20 de 30 URLs indexadas até 07/01). Contei os links internos de conteúdo (fora de header, nav e footer) que chegam a cada URL do sitemap: das 37, só `/seasons` tinha menos de 2 (0 de conteúdo; os 36 que chegavam vinham do menu e da trilha).
+- Cada página de season (`SeasonPage.jsx`) ganha, depois da lista de episódios, a frase "Esta é uma das seasons do blog: séries de posts para ler em ordem." com o link "Ver todas as seasons →". Com 3 seasons publicadas, `/seasons` passa a ter 3 links de conteúdo.
+- Nenhum post mudou (status, data, título e texto ficam iguais). Relatório: `C:\dev\saidas\seo\links-internos-2026-12-22.md`.
+- **Teste:** `src/pages/Blog/SeasonPage.test.jsx`.
+
 ## 22/12/2026 · quem já assina não vê mais as caixas de inscrição
 
 - Pedido do Marcos depois do #103. Quando a inscrição dá certo, ou quando o e-mail já estava cadastrado (409), o navegador ganha a marca `mk_newsletter_assinante` no `localStorage` (`src/utils/newsletterAssinante.js`). Ela guarda só a data, nunca o e-mail.

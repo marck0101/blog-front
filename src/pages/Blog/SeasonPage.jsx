@@ -182,6 +182,15 @@ export default function SeasonPage() {
           })}
         </ol>
 
+        {/* Link de conteúdo (fora do <nav>) para a lista de seasons: a página /seasons
+            só recebia links do menu e da trilha (auditoria de links internos, 22/12/2026) */}
+        <p className="mt-8 text-sm text-gray-600 dark:text-gray-300">
+          Esta é uma das seasons do blog: séries de posts para ler em ordem.{" "}
+          <Link to="/seasons" className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+            Ver todas as seasons →
+          </Link>
+        </p>
+
         <PageIntro html={seasonIntro(season.slug)} />
 
         <PostFaq post={season} />
