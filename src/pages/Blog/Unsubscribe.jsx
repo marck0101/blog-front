@@ -4,6 +4,7 @@ import { MailX, CheckCircle2, AlertTriangle } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
 import SubscriberService from "../../services/subscriber.service";
+import { desmarcarAssinante } from "../../utils/newsletterAssinante";
 
 // Token e envio chegam depois do # (a API redireciona o link do email para cá):
 // essa parte nunca vai a servidor nenhum. Lidos uma vez ao abrir.
@@ -33,6 +34,8 @@ export default function Unsubscribe() {
     setState("sending");
     try {
       await SubscriberService.unsubscribe(link.token, link.campaign);
+      // Cancelou: as caixas de inscrição voltam a aparecer neste navegador
+      desmarcarAssinante();
       setState("done");
     } catch (err) {
       setError(

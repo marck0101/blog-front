@@ -11,10 +11,12 @@ import SubscriberService from "../../services/subscriber.service";
 import { trackEvent } from "../../utils/analytics";
 import PostNewsletterMid from "./index";
 import { pickMiddleIndex } from "./pickMiddleIndex";
+import { CHAVE_ASSINANTE } from "../../utils/newsletterAssinante";
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  localStorage.clear();
 });
 
 const paragraphs = (n) => Array.from({ length: n }, (_, i) => `<p>Parágrafo ${i + 1}</p>`).join("");
@@ -47,6 +49,15 @@ describe("PostNewsletterMid", () => {
     expect(document.getElementById("assinar-meio")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Receba o próximo por e-mail" })).toBeTruthy();
     expect(screen.getByText("1 e-mail por semana.")).toBeTruthy();
+  });
+
+  it("não aparece para quem já assina (nem o espaço da caixa)", () => {
+    localStorage.setItem(CHAVE_ASSINANTE, "2026-12-22");
+    SubscriberService.getCategories.mockResolvedValue([]);
+    mount({ html: paragraphs(10) });
+    expect(document.querySelector("[data-newsletter-slot]")).toBeNull();
+    expect(screen.getByTestId("texto").children).toHaveLength(10);
+    expect(document.getElementById("assinar-meio")).toBeNull();
   });
 
   it("não aparece em post curto nem com o recurso desligado", () => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import SubscriberService from "../../services/subscriber.service";
 import { trackEvent } from "../../utils/analytics";
 import { getAttribution } from "../../utils/attribution";
+import { jaAssina, marcarAssinante } from "../../utils/newsletterAssinante";
 import { Loading, Skeleton } from "../Skeleton";
 
 // location: onde o formulário está ("home" | "post"), para comparar conversão por página
@@ -32,6 +33,9 @@ export default function SubscribeForm({
   const [status, setStatus] = useState(null); // null | "success" | "duplicate" | "error"
   const [catError, setCatError] = useState(false);
   const started = useRef(false);
+  // Já assinou neste navegador (inscrição feita ou e-mail já cadastrado): vale o estado de
+  // quando a caixa montou, para a mensagem de sucesso não sumir logo depois de assinar
+  const [assinante] = useState(jaAssina);
 
   // Primeira interação com o formulário: base do funil começou → assinou
   const handleFormStart = () => {
@@ -45,6 +49,7 @@ export default function SubscribeForm({
   };
 
   useEffect(() => {
+    if (assinante) return;
     SubscriberService.getCategories()
       .then((cats) => {
         setCategories(cats);
@@ -52,7 +57,7 @@ export default function SubscribeForm({
       })
       .catch(() => setCatError(true))
       .finally(() => setCatLoading(false));
-  }, []);
+  }, [assinante]);
 
   const toggleCategory = (slug) => {
     setSelected((prev) =>
@@ -97,12 +102,14 @@ export default function SubscribeForm({
         trackEvent("newsletter_subscribe", { post_slug: postSlug, posicao });
       }
 
+      marcarAssinante();
       setStatus("success");
       setName("");
       setEmail("");
       setSelected([]);
     } catch (err) {
       if (err?.response?.status === 409) {
+        marcarAssinante();
         setStatus("duplicate");
       } else {
         setStatus("error");
@@ -111,6 +118,16 @@ export default function SubscribeForm({
       setLoading(false);
     }
   };
+
+  // Quem já assina não vê a caixa de novo. Fica só uma linha com a âncora, para o link
+  // "#assinar" do cabeçalho continuar levando a algum lugar (a caixa do meio nem monta)
+  if (assinante && status === null) {
+    return (
+      <section id={anchorId} className="scroll-mt-20 text-sm text-gray-500 dark:text-gray-300" data-testid="newsletter-ja-assina">
+        <p>Você já recebe os próximos artigos por e-mail. Obrigado por assinar.</p>
+      </section>
+    );
+  }
 
   if (status === "success") {
     return (
