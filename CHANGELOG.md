@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 22/12/2026 · caixas de inscrição no meio e no fim do texto dos posts
+
+- A caixa do meio (já ligada em Recursos > "Inscrição no meio do post") sai do topo do post e passa a entrar no meio do texto: entre os blocos de primeiro nível, perto da metade, de preferência no começo de um `<h2>` (nunca deixa um título sozinho no fim do trecho de cima). Post com menos de 6 blocos fica só com a caixa do fim. Componente novo `PostNewsletterMid`, por portal e antes da pintura (sem pulo de layout); o texto do post e o HTML do prerender não mudam, a caixa só existe no navegador (`data-nosnippet`).
+- A caixa do fim sai do rodapé do post e vai para logo depois do FAQ (antes de compartilhar, séries e relacionados). O link `#assinar` do cabeçalho continua levando a ela.
+- Mesmo `SubscribeForm` e mesmo `POST /subscribers`; sem segundo fluxo. `newsletter_subscribe` (`post_slug`, `posicao`) já existia; `newsletter_form_start` ganha `post_slug` e `posicao` nos formulários do post. Mapa do funil em `C:\dev\saidas\blog\funil-inscricao-2026-12-22.md`.
+- Sem mudança em texto, título, canonical, JSON-LD, FAQ ou banco. Quem já assinou continua vendo as caixas (não há registro disso no navegador).
+- **Testes:** `src/components/PostNewsletterMid/PostNewsletterMid.test.jsx`.
+
 ## 21/12/2026 · P-20261221-10 · texto das listas visível no #root, fora do `<noscript>`
 
 - Home, `/seasons`, `/seasons/:slug`, `/temas/:slug`, `/sobre` e `/pre-diagnostico`: o texto do `api/prerender.js` sai dentro do `#root` (função `listRoot`), como no post desde o SEO de IA. Antes ia só em `<noscript>`: o HTML inicial chegava com menos de 10 palavras e extratores como o Readability descartam `<noscript>`. O React troca o conteúdo ao montar (`createRoot`).
