@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import SubscribeForm from "../SubscribeForm";
 import { pickMiddleIndex } from "./pickMiddleIndex";
+import { jaAssina } from "../../utils/newsletterAssinante";
 
 /**
  * Caixa de inscrição no meio do texto do post. Só no navegador (o HTML do prerender
@@ -11,10 +12,12 @@ import { pickMiddleIndex } from "./pickMiddleIndex";
  */
 export default function PostNewsletterMid({ contentRef, html, enabled = true, postSlug, postCategory, box = {} }) {
   const [host, setHost] = useState(null);
+  // Quem já assina não ganha a caixa no meio do texto (nem o espaço dela)
+  const [assinante] = useState(jaAssina);
 
   useLayoutEffect(() => {
     const root = contentRef.current;
-    if (!root || !enabled) return undefined;
+    if (!root || !enabled || assinante) return undefined;
     const index = pickMiddleIndex([...root.children]);
     if (index === -1) return undefined;
     const slot = document.createElement("div");
@@ -27,7 +30,7 @@ export default function PostNewsletterMid({ contentRef, html, enabled = true, po
       slot.remove();
       setHost(null);
     };
-  }, [contentRef, html, enabled]);
+  }, [contentRef, html, enabled, assinante]);
 
   if (!host) return null;
   return createPortal(

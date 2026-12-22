@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro.
 
+## 22/12/2026 · quem já assina não vê mais as caixas de inscrição
+
+- Pedido do Marcos depois do #103. Quando a inscrição dá certo, ou quando o e-mail já estava cadastrado (409), o navegador ganha a marca `mk_newsletter_assinante` no `localStorage` (`src/utils/newsletterAssinante.js`). Ela guarda só a data, nunca o e-mail.
+- Com a marca, a caixa do meio do texto não monta (`PostNewsletterMid`, sem espaço reservado). As outras (fim do post, home, temas e seasons) viram uma linha, "Você já recebe os próximos artigos por e-mail", que mantém a âncora `#assinar`, para o link do cabeçalho continuar funcionando. Os temas da newsletter também não são buscados.
+- O cancelamento pelo link do e-mail (`/cancelar-inscricao`, `Unsubscribe.jsx`) tira a marca, e as caixas voltam.
+- A marca vale só para aquele navegador: em outro aparelho, ou se a pessoa limpar os dados, as caixas voltam. Sem `localStorage` (navegação privada restrita), tudo continua como antes.
+- **Testes:** `src/utils/newsletterAssinante.test.js`, `SubscribeForm.test.jsx` e `PostNewsletterMid.test.jsx`.
+
 ## 22/12/2026 · caixas de inscrição no meio e no fim do texto dos posts
 
 - A caixa do meio (já ligada em Recursos > "Inscrição no meio do post") sai do topo do post e passa a entrar no meio do texto: entre os blocos de primeiro nível, perto da metade, de preferência no começo de um `<h2>` (nunca deixa um título sozinho no fim do trecho de cima). Post com menos de 6 blocos fica só com a caixa do fim. Componente novo `PostNewsletterMid`, por portal e antes da pintura (sem pulo de layout); o texto do post e o HTML do prerender não mudam, a caixa só existe no navegador (`data-nosnippet`).
