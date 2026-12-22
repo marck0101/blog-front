@@ -12,6 +12,8 @@ import { clusterTitle } from "../../seo/site";
 import { ClusterSchema } from "../../components/StructuredData";
 import { Loading, Skeleton } from "../../components/Skeleton";
 import { ClusterServices } from "../../components/ClusterServices/ClusterServices";
+import PageIntro from "../../components/PageIntro";
+import { temaIntro } from "../../seo/intros";
 
 function Cover({ post, className }) {
   const cover = normalizeImageUrl(post.coverImage);
@@ -178,6 +180,8 @@ export default function ClusterPage() {
             </ul>
           </section>
         )}
+
+        <PageIntro html={temaIntro(cluster.slug)} />
 
         <ClusterServices clusterSlug={cluster.slug} />
 

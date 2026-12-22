@@ -9,6 +9,7 @@ vi.mock("../../utils/analytics", () => ({ trackEvent: vi.fn() }));
 import SubscriberService from "../../services/subscriber.service";
 import { trackEvent } from "../../utils/analytics";
 import SubscribeForm from "./index";
+import { CHAVE_ASSINANTE } from "../../utils/newsletterAssinante";
 
 const cats = [{ slug: "anuncios", label: "Anúncios" }];
 const subscribeCalls = () => trackEvent.mock.calls.filter(([name]) => name === "newsletter_subscribe");
@@ -16,6 +17,7 @@ const subscribeCalls = () => trackEvent.mock.calls.filter(([name]) => name === "
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  localStorage.clear();
 });
 
 async function assinar(props) {
@@ -59,5 +61,40 @@ describe("SubscribeForm (caixa do meio do post)", () => {
     await assinar({ posicao: "fim" });
     expect(SubscriberService.subscribeWithStatus).toHaveBeenCalled();
     expect(subscribeCalls()).toEqual([]);
+  });
+});
+
+describe("SubscribeForm (quem já assina)", () => {
+  it("marca o navegador depois da inscrição confirmada, sem guardar o e-mail", async () => {
+    SubscriberService.subscribeWithStatus.mockResolvedValue({ data: {}, status: 201 });
+    await assinar({ posicao: "fim" });
+    await screen.findByRole("status");
+    const marca = localStorage.getItem(CHAVE_ASSINANTE);
+    expect(marca).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(JSON.stringify(localStorage)).not.toContain("a@b.com");
+  });
+
+  it("marca também quando o e-mail já estava cadastrado (409)", async () => {
+    SubscriberService.subscribeWithStatus.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 409 } }));
+    await assinar({ posicao: "meio" });
+    await screen.findByText("Você já está inscrito com este email.");
+    expect(localStorage.getItem(CHAVE_ASSINANTE)).toBeTruthy();
+  });
+
+  it("não marca quando dá erro", async () => {
+    SubscriberService.subscribeWithStatus.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 500 } }));
+    await assinar({ posicao: "fim" });
+    await screen.findByText("Ocorreu um erro. Tente novamente mais tarde.");
+    expect(localStorage.getItem(CHAVE_ASSINANTE)).toBeNull();
+  });
+
+  it("quem já assina vê só uma linha com a âncora, sem formulário e sem buscar temas", () => {
+    localStorage.setItem(CHAVE_ASSINANTE, "2026-12-22");
+    render(<SubscribeForm compact location="post" postSlug="meu-post" posicao="fim" />);
+    expect(screen.getByTestId("newsletter-ja-assina")).toBeTruthy();
+    expect(document.getElementById("assinar")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Assinar" })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(SubscriberService.getCategories).not.toHaveBeenCalled();
   });
 });

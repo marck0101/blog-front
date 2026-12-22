@@ -2,6 +2,42 @@
 
 Formato livre, mais recente primeiro.
 
+## 22/12/2026 · link de conteúdo para /seasons (auditoria de links internos)
+
+- Pedido P-20261222-41 (meta: 20 de 30 URLs indexadas até 07/01). Contei os links internos de conteúdo (fora de header, nav e footer) que chegam a cada URL do sitemap: das 37, só `/seasons` tinha menos de 2 (0 de conteúdo; os 36 que chegavam vinham do menu e da trilha).
+- Cada página de season (`SeasonPage.jsx`) ganha, depois da lista de episódios, a frase "Esta é uma das seasons do blog: séries de posts para ler em ordem." com o link "Ver todas as seasons →". Com 3 seasons publicadas, `/seasons` passa a ter 3 links de conteúdo.
+- Nenhum post mudou (status, data, título e texto ficam iguais). Relatório: `C:\dev\saidas\seo\links-internos-2026-12-22.md`.
+- **Teste:** `src/pages/Blog/SeasonPage.test.jsx`.
+
+## 22/12/2026 · quem já assina não vê mais as caixas de inscrição
+
+- Pedido do Marcos depois do #103. Quando a inscrição dá certo, ou quando o e-mail já estava cadastrado (409), o navegador ganha a marca `mk_newsletter_assinante` no `localStorage` (`src/utils/newsletterAssinante.js`). Ela guarda só a data, nunca o e-mail.
+- Com a marca, a caixa do meio do texto não monta (`PostNewsletterMid`, sem espaço reservado). As outras (fim do post, home, temas e seasons) viram uma linha, "Você já recebe os próximos artigos por e-mail", que mantém a âncora `#assinar`, para o link do cabeçalho continuar funcionando. Os temas da newsletter também não são buscados.
+- O cancelamento pelo link do e-mail (`/cancelar-inscricao`, `Unsubscribe.jsx`) tira a marca, e as caixas voltam.
+- A marca vale só para aquele navegador: em outro aparelho, ou se a pessoa limpar os dados, as caixas voltam. Sem `localStorage` (navegação privada restrita), tudo continua como antes.
+- **Testes:** `src/utils/newsletterAssinante.test.js`, `SubscribeForm.test.jsx` e `PostNewsletterMid.test.jsx`.
+
+## 22/12/2026 · caixas de inscrição no meio e no fim do texto dos posts
+
+- A caixa do meio (já ligada em Recursos > "Inscrição no meio do post") sai do topo do post e passa a entrar no meio do texto: entre os blocos de primeiro nível, perto da metade, de preferência no começo de um `<h2>` (nunca deixa um título sozinho no fim do trecho de cima). Post com menos de 6 blocos fica só com a caixa do fim. Componente novo `PostNewsletterMid`, por portal e antes da pintura (sem pulo de layout); o texto do post e o HTML do prerender não mudam, a caixa só existe no navegador (`data-nosnippet`).
+- A caixa do fim sai do rodapé do post e vai para logo depois do FAQ (antes de compartilhar, séries e relacionados). O link `#assinar` do cabeçalho continua levando a ela.
+- Mesmo `SubscribeForm` e mesmo `POST /subscribers`; sem segundo fluxo. `newsletter_subscribe` (`post_slug`, `posicao`) já existia; `newsletter_form_start` ganha `post_slug` e `posicao` nos formulários do post. Mapa do funil em `C:\dev\saidas\blog\funil-inscricao-2026-12-22.md`.
+- Sem mudança em texto, título, canonical, JSON-LD, FAQ ou banco. Quem já assinou continua vendo as caixas (não há registro disso no navegador).
+- **Testes:** `src/components/PostNewsletterMid/PostNewsletterMid.test.jsx`.
+
+## 21/12/2026 · P-20261221-10 · texto das listas visível no #root, fora do `<noscript>`
+
+- Home, `/seasons`, `/seasons/:slug`, `/temas/:slug`, `/sobre` e `/pre-diagnostico`: o texto do `api/prerender.js` sai dentro do `#root` (função `listRoot`), como no post desde o SEO de IA. Antes ia só em `<noscript>`: o HTML inicial chegava com menos de 10 palavras e extratores como o Readability descartam `<noscript>`. O React troca o conteúdo ao montar (`createRoot`).
+- Das 10 URLs do blog em "Detectada, não indexada" no relatório Páginas de 10/12, 5 são destas páginas (3 temas, 1 season e `/sobre`). Placar completo em `C:\dev\saidas\blog\placar-indexacao-2026-12-21.md`.
+- Privacidade (noindex) e 404 continuam em `<noscript>`. Títulos, descrições, FAQ, JSON-LD, canonical e sitemap não mudaram. Nenhum post mudou.
+- Empilhado sobre o PR #99 (que já inclui o #97): mexe nas mesmas funções do `api/prerender.js`.
+- **Testes:** `api/prerender.test.js` (as 6 páginas: `<h1>` e navegação no `#root`, sem `<noscript>`) e `src/seo/intros.test.jsx`.
+
+## 19/12/2026 · P-20261219-01 · texto próprio em /pre-diagnostico, /seasons e nas séries de IA e mídia paga
+
+- As 4 páginas curtas que faltavam depois do P-20261217-09 ganham texto em `src/seo/intros.js` (as duas séries em `SEASONS`; `/seasons` e `/pre-diagnostico` no mapa novo `PAGINAS`, lido por `paginaIntro`). O mesmo HTML sai na página e no `api/prerender.js`.
+- Títulos, descrições, FAQ e JSON-LD não mudaram. Nenhum post mudou.
+- **Testes:** `src/seo/intros.test.jsx`, `src/pages/Blog/PreDiagnostico.test.jsx` e `api/prerender.test.js`.
 ## 19/12/2026 · Celular: áreas de toque e estado do menu (P-20261219-23)
 
 - Teste no celular (360, 390, 768 e 1280) na home, post, tema, `/pre-diagnostico`, `/seasons`, `/sobre` e menu: sem rolagem horizontal e sem erro de página.
@@ -53,6 +89,11 @@ Formato livre, mais recente primeiro.
 ## 14/12/2026 · Indexação: barra final nas URLs
 
 - URLs com barra no fim (`/blog/`, `/blog/slug/`, `/seasons/`, `/temas/slug/`, `/sobre/`, `/pre-diagnostico/`) davam 404 com noindex. Agora fazem redirect 308 para a versão sem barra, a mesma do sitemap e do canonical. Só `vercel.json`; nenhum conteúdo de post foi alterado.
+
+## 17/12/2026 · Texto próprio nos temas, na season de segurança e em /sobre
+
+- Os 5 temas e a season "Segurança é pauta de diretoria" ganham um texto de apresentação, com fonte em cada dado e links para os artigos. Fonte única em `src/seo/intros.js`, usada pela página e pelo `api/prerender.js`.
+- `/sobre` ganha duas seções: os cinco temas do blog e de onde vêm os números.
 
 ## 07/12/2026 · Métricas: saldo mensal da newsletter
 
