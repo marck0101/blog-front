@@ -86,7 +86,7 @@ export default function BlogFooter() {
             href="https://marck0101.com.br/"
             onClick={() => trackEvent("portfolio_click", { link_location: "footer" })}
             rel="author"
-            className="inline-block mt-3 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center max-md:min-h-11 mt-3 max-md:mt-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
           >
             Conheça o autor e o portfólio →
           </a>
@@ -97,12 +97,12 @@ export default function BlogFooter() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Navegação
           </h2>
-          <ul className="space-y-2">
+          <ul className="md:space-y-2">
             {QUICK_LINKS.map((link) => (
               <li key={link.label}>
                 <Link
                   to={link.to}
-                  className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                  className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
                 >
                   {link.label}
                 </Link>
@@ -112,7 +112,7 @@ export default function BlogFooter() {
               <a
                 href={SERVICES_URL}
                 onClick={() => trackEvent("service_click", { item_id: "catalogo", link_location: "footer" })}
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 Serviços
               </a>
@@ -120,7 +120,7 @@ export default function BlogFooter() {
             <li>
               <a
                 href="#assinar"
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 Assinar newsletter
               </a>
@@ -130,7 +130,7 @@ export default function BlogFooter() {
                 <Link
                   to={pathname === "/sugestoes" ? "/sugestoes" : `/sugestoes?de=${encodeURIComponent(pathname)}`}
                   onClick={() => trackEvent("suggestion_link_click", { link_location: "footer" })}
-                  className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                  className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
                 >
                   Sugira um tema
                 </Link>
@@ -139,7 +139,7 @@ export default function BlogFooter() {
             <li>
               <Link
                 to="/blog#faq"
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 FAQ
               </Link>
@@ -148,7 +148,7 @@ export default function BlogFooter() {
               <a
                 href="mailto:marck.mhc@gmail.com"
                 onClick={() => trackFooterLink("Email", "mailto:")}
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 Contato
               </a>
@@ -157,7 +157,7 @@ export default function BlogFooter() {
               <button
                 type="button"
                 onClick={openCookiePreferences}
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 Preferências de cookies
               </button>
@@ -170,12 +170,12 @@ export default function BlogFooter() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Temas
           </h2>
-          <ul className="space-y-2">
+          <ul className="md:space-y-2">
             {TEMAS.map((t) => (
               <li key={t.slug}>
                 <Link
                   to={temaUrl(t.slug)}
-                  className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
+                  className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
                 >
                   {t.title}
                 </Link>
@@ -189,7 +189,7 @@ export default function BlogFooter() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-4">
             Redes sociais
           </h2>
-          <ul className="space-y-3">
+          <ul className="md:space-y-3">
             {SOCIAL_LINKS.map(({ label, url, icon: Icon, hoverColor }) => (
               <li key={label}>
                 <a
@@ -197,7 +197,7 @@ export default function BlogFooter() {
                   onClick={() => trackFooterLink(label, url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex items-center gap-2 text-sm text-gray-500 dark:text-gray-300 ${hoverColor} transition`}
+                  className={`flex items-center gap-2 max-md:min-h-11 text-sm text-gray-500 dark:text-gray-300 ${hoverColor} transition`}
                 >
                   <Icon size={20} />
                   {label}

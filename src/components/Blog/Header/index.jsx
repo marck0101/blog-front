@@ -205,7 +205,7 @@ export default function BlogHeader({ activeNav }) {
         )}
 
         {/* Direita: theme toggle + assinar + hamburger (acesso do autor fica no rodapé) */}
-        <div className="flex items-center gap-2 shrink-0 ml-auto">
+        <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-auto">
           {showReadings && (
             // Liga/desliga: em Minhas leituras, o mesmo botão volta para todas as publicações
             <Link
@@ -219,7 +219,7 @@ export default function BlogHeader({ activeNav }) {
                   : "Minhas leituras"
               }
               title={onReadings ? "Ver todas as publicações" : "Minhas leituras"}
-              className={`relative p-2 rounded-md transition ${
+              className={`relative inline-flex items-center justify-center p-2 max-md:size-11 rounded-md transition ${
                 onReadings
                   ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 ring-1 ring-blue-200 dark:ring-blue-800"
                   : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -248,7 +248,10 @@ export default function BlogHeader({ activeNav }) {
 
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden p-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="menu-celular"
+            className="md:hidden inline-flex items-center justify-center size-11 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -258,12 +261,12 @@ export default function BlogHeader({ activeNav }) {
 
       {/* Mobile drawer */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-6 py-4 flex flex-col gap-1">
+        <div id="menu-celular" className="md:hidden border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-6 py-4 flex flex-col gap-1">
           {/* Todos */}
           <Link
             to="/blog"
             onClick={() => setMenuOpen(false)}
-            className={`text-sm py-2.5 px-2 rounded-md transition ${
+            className={`text-sm py-3 px-2 rounded-md transition ${
               current === ""
                 ? "font-semibold text-blue-600 dark:text-blue-400"
                 : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -276,7 +279,7 @@ export default function BlogHeader({ activeNav }) {
             <Link
               to="/seasons"
               onClick={() => setMenuOpen(false)}
-              className={`text-sm py-2.5 px-2 rounded-md transition ${
+              className={`text-sm py-3 px-2 rounded-md transition ${
                 current === "seasons"
                   ? "font-semibold text-blue-600 dark:text-blue-400"
                   : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -291,7 +294,7 @@ export default function BlogHeader({ activeNav }) {
               key={cat.slug}
               to={`/blog?categoria=${cat.slug}`}
               onClick={() => setMenuOpen(false)}
-              className={`text-sm py-2.5 px-2 rounded-md transition ${
+              className={`text-sm py-3 px-2 rounded-md transition ${
                 cat.slug === current
                   ? "font-semibold text-blue-600 dark:text-blue-400"
                   : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -307,17 +310,17 @@ export default function BlogHeader({ activeNav }) {
               trackServices("mobile_menu")();
               setMenuOpen(false);
             }}
-            className="text-sm py-2.5 px-2 rounded-md transition text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="text-sm py-3 px-2 rounded-md transition text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
           >
             Serviços
           </a>
 
           <div className="border-t border-gray-100 dark:border-gray-800 mt-2 pt-2 flex flex-col gap-2">
-            <SuggestTopicChip location="mobile_menu" className="justify-center py-2" onClick={() => setMenuOpen(false)} />
+            <SuggestTopicChip location="mobile_menu" className="justify-center min-h-11 py-2" onClick={() => setMenuOpen(false)} />
             <a
               href="#assinar"
               onClick={() => setMenuOpen(false)}
-              className="text-center px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+              className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
             >
               Assinar newsletter
             </a>

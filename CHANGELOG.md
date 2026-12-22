@@ -38,6 +38,11 @@ Formato livre, mais recente primeiro.
 - As 4 páginas curtas que faltavam depois do P-20261217-09 ganham texto em `src/seo/intros.js` (as duas séries em `SEASONS`; `/seasons` e `/pre-diagnostico` no mapa novo `PAGINAS`, lido por `paginaIntro`). O mesmo HTML sai na página e no `api/prerender.js`.
 - Títulos, descrições, FAQ e JSON-LD não mudaram. Nenhum post mudou.
 - **Testes:** `src/seo/intros.test.jsx`, `src/pages/Blog/PreDiagnostico.test.jsx` e `api/prerender.test.js`.
+## 19/12/2026 · Celular: áreas de toque e estado do menu (P-20261219-23)
+
+- Teste no celular (360, 390, 768 e 1280) na home, post, tema, `/pre-diagnostico`, `/seasons`, `/sobre` e menu: sem rolagem horizontal e sem erro de página.
+- O botão do menu informa se está aberto (`aria-expanded` e `aria-controls`); antes, o leitor de tela só ouvia o nome.
+- Abaixo de 768 px, os botões do cabeçalho, os itens do menu e os links do rodapé têm pelo menos 44 px de altura. No computador nada muda.
 
 ## 15/12/2026 · JSON-LD: gestor de tráfego primeiro
 
