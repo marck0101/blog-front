@@ -37,7 +37,11 @@ export default function SubscribeForm({
   const handleFormStart = () => {
     if (started.current) return;
     started.current = true;
-    trackEvent("newsletter_form_start", { form_location: location, post_category: postCategory });
+    trackEvent("newsletter_form_start", {
+      form_location: location,
+      post_category: postCategory,
+      ...(postSlug && posicao ? { post_slug: postSlug, posicao } : {}),
+    });
   };
 
   useEffect(() => {
