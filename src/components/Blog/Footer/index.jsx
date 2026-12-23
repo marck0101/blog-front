@@ -8,6 +8,7 @@ import { contactMethod, openCookiePreferences, trackEvent } from "../../../utils
 import { useFeatures } from "../../../utils/features";
 import { SERVICES_URL } from "../../../utils/clusterServices";
 import { WHATSAPP_URL } from "../../../config/contato";
+import { linkAssinar } from "../../../utils/linkAssinar";
 import { PRE_DIAGNOSTICO_LINK, TEMAS, temaUrl } from "../../../utils/temas";
 
 // WhatsApp/email = contato (conversão; vai também para o Pixel); demais = rede social
@@ -119,7 +120,7 @@ export default function BlogFooter() {
             </li>
             <li>
               <a
-                href="#assinar"
+                href={linkAssinar(pathname)}
                 className="inline-flex items-center max-md:min-h-11 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition"
               >
                 Assinar newsletter

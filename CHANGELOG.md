@@ -7,6 +7,12 @@ Formato livre, mais recente primeiro.
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
 - `seasonTitle` agora usa "Título | Season | autor" quando cabe e, se não couber, "Season: Título | autor" ou "Season: Título". A season de segurança fica "Season: Segurança é pauta de diretoria". As outras duas seasons e os temas não mudam. O texto da página, o H1 e os posts também não mudam.
 - **Teste:** `src/seo/titulos.test.js`.
+## 23/12/2026 · origem certa nas inscrições de tema e season, e link "Assinar" que leva a algum lugar
+
+- Pedido P-20261223-08 (meta: saldo positivo de inscritos até 07/01). Abri no ar as 37 URLs do sitemap: as 25 de post já têm a caixa de inscrição no fim do texto (`posicao="fim"`). A caixa do meio está desligada no painel. Nenhum post mudou: status, data, título e texto ficam iguais. Relatório: `C:\dev\saidas\seo\inscricao-newsletter-2026-12-23.md`.
+- **Origem:** `ClusterPage`, `SeasonPage` e `Seasons` montavam `<SubscribeForm />` sem `location`, então a inscrição feita ali ia como `form_location: "home"` no `generate_lead` e como `source.location: "home"` no cadastro. Agora vão como `tema`, `season` e `seasons`. O painel de métricas ganhou os nomes dessas origens e de `post_meio`, e "post" virou "Fim de um post".
+- **Link "Assinar newsletter":** em `/sobre`, `/pre-diagnostico` e nas outras páginas sem caixa, o link do cabeçalho e do rodapé apontava para um `#assinar` que não existia. Agora ele vai para `/blog#assinar`, e a home rola até a caixa depois que a lista carrega, como já acontecia com `#faq` (`src/utils/linkAssinar.js`).
+- **Testes:** `src/components/SubscribeForm/origem.test.jsx` (todo `<SubscribeForm>` do site passa `location`, e a origem chega ao evento e ao cadastro) e `src/utils/linkAssinar.test.js`.
 
 ## 22/12/2026 · link de conteúdo para /seasons (auditoria de links internos)
 

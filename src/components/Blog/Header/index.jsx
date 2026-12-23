@@ -5,6 +5,7 @@ import { useFavorites } from "../../../utils/favorites";
 import { useReadingHistory } from "../../../utils/readingHistory";
 import { useFeatures } from "../../../utils/features";
 import SubscriberService from "../../../services/subscriber.service";
+import { linkAssinar } from "../../../utils/linkAssinar";
 import SeasonsService from "../../../services/seasons.service";
 import ThemeToggle from "../../ThemeToggle";
 import SkinToggle from "../../SkinToggle";
@@ -240,7 +241,7 @@ export default function BlogHeader({ activeNav }) {
           <SkinToggle />
 
           <a
-            href="#assinar"
+            href={linkAssinar(pathname)}
             className="hidden md:inline-flex items-center px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
           >
             Assinar
@@ -318,7 +319,7 @@ export default function BlogHeader({ activeNav }) {
           <div className="border-t border-gray-100 dark:border-gray-800 mt-2 pt-2 flex flex-col gap-2">
             <SuggestTopicChip location="mobile_menu" className="justify-center min-h-11 py-2" onClick={() => setMenuOpen(false)} />
             <a
-              href="#assinar"
+              href={linkAssinar(pathname)}
               onClick={() => setMenuOpen(false)}
               className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
             >

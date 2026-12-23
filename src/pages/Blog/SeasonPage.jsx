@@ -196,7 +196,7 @@ export default function SeasonPage() {
         <PostFaq post={season} />
 
         <div className="mt-12">
-          <SubscribeForm />
+          <SubscribeForm location="season" />
         </div>
       </main>
     </BlogLayout>
