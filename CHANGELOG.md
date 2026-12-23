@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro.
 
+## 23/12/2026 · season com título próprio quando o nome é longo
+
+- Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
+- `seasonTitle` agora usa "Título | Season | autor" quando cabe e, se não couber, "Season: Título | autor" ou "Season: Título". A season de segurança fica "Season: Segurança é pauta de diretoria". As outras duas seasons e os temas não mudam. O texto da página, o H1 e os posts também não mudam.
+- **Teste:** `src/seo/titulos.test.js`.
 ## 23/12/2026 · origem certa nas inscrições de tema e season, e link "Assinar" que leva a algum lugar
 
 - Pedido P-20261223-08 (meta: saldo positivo de inscritos até 07/01). Abri no ar as 37 URLs do sitemap: as 25 de post já têm a caixa de inscrição no fim do texto (`posicao="fim"`). A caixa do meio está desligada no painel. Nenhum post mudou: status, data, título e texto ficam iguais. Relatório: `C:\dev\saidas\seo\inscricao-newsletter-2026-12-23.md`.

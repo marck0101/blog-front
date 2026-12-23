@@ -20,6 +20,15 @@ describe("títulos e descriptions dentro do limite", () => {
     expect(seasonTitle({ title: "Segurança é pauta de diretoria" }).length).toBeLessThanOrEqual(TITLE_MAX);
   });
 
+  it("season longa leva 'Season:' na frente e nunca repete o título do tema de mesmo nome", () => {
+    const nome = "Segurança é pauta de diretoria";
+    expect(seasonTitle({ title: nome })).toBe("Season: Segurança é pauta de diretoria");
+    expect(seasonTitle({ title: nome })).not.toBe(clusterTitle({ title: nome }));
+    // Sem "| Season |", mas ainda cabe o autor
+    expect(seasonTitle({ title: "x".repeat(27) })).toBe(`Season: ${"x".repeat(27)} | Marcos Henrique Corrêa`);
+    expect(seasonTitle({ title: "x".repeat(40) })).toBe(`Season: ${"x".repeat(40)}`);
+  });
+
   it("post sem seo.title continua igual (com autor só se couber)", () => {
     expect(postTitle({ title: "Post curto" })).toBe("Post curto | Marcos Henrique Corrêa");
     expect(postTitle({ title: "x".repeat(50) })).toBe("x".repeat(50));
