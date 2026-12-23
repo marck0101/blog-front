@@ -95,7 +95,7 @@ export default function Seasons() {
         <PostFaq items={siteFaq.seasons} className="mt-16 max-w-3xl" />
 
         <div className="mt-16 max-w-3xl">
-          <SubscribeForm />
+          <SubscribeForm location="seasons" />
         </div>
       </main>
     </BlogLayout>

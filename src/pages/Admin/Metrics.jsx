@@ -21,7 +21,16 @@ const PERIODS = [
   { value: "365", label: "12 meses" },
 ];
 
-const LOCATION_LABELS = { home: "Página inicial", post: "Dentro de um post", "sem registro": "Sem registro" };
+const LOCATION_LABELS = {
+  home: "Página inicial",
+  post: "Fim de um post",
+  post_meio: "Meio de um post",
+  tema: "Página de tema",
+  season: "Página de season",
+  seasons: "Lista de seasons",
+  suggestion: "Sugestão de tema",
+  "sem registro": "Sem registro",
+};
 
 // "Desempenho por envio": ordena pelo cabeçalho; padrão = mais recente
 const CAMPAIGN_SORTS = [

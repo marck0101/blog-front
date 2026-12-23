@@ -204,11 +204,12 @@ export default function BlogHome() {
     setPageContext({ page_type: "home" });
   }, []);
 
-  // Link "FAQ" do rodapé (/blog#faq) vindo de outra página: o FAQ fica abaixo da
-  // lista, então só rola quando os posts já ocuparam o espaço deles
+  // Links "FAQ" (/blog#faq) e "Assinar newsletter" (/blog#assinar) vindos de outra
+  // página: os dois ficam abaixo da lista, então só rola quando os posts já ocuparam o espaço deles
   useEffect(() => {
-    if (loading || window.location.hash !== "#faq") return;
-    document.getElementById("faq")?.scrollIntoView();
+    const alvo = { "#faq": "faq", "#assinar": "assinar" }[window.location.hash];
+    if (loading || !alvo) return;
+    document.getElementById(alvo)?.scrollIntoView();
   }, [loading]);
 
   // Chip clicado → toggle no array, atualiza URL com múltiplos params

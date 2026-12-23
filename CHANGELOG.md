@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro.
 
+## 23/12/2026 · origem certa nas inscrições de tema e season, e link "Assinar" que leva a algum lugar
+
+- Pedido P-20261223-08 (meta: saldo positivo de inscritos até 07/01). Abri no ar as 37 URLs do sitemap: as 25 de post já têm a caixa de inscrição no fim do texto (`posicao="fim"`). A caixa do meio está desligada no painel. Nenhum post mudou: status, data, título e texto ficam iguais. Relatório: `C:\dev\saidas\seo\inscricao-newsletter-2026-12-23.md`.
+- **Origem:** `ClusterPage`, `SeasonPage` e `Seasons` montavam `<SubscribeForm />` sem `location`, então a inscrição feita ali ia como `form_location: "home"` no `generate_lead` e como `source.location: "home"` no cadastro. Agora vão como `tema`, `season` e `seasons`. O painel de métricas ganhou os nomes dessas origens e de `post_meio`, e "post" virou "Fim de um post".
+- **Link "Assinar newsletter":** em `/sobre`, `/pre-diagnostico` e nas outras páginas sem caixa, o link do cabeçalho e do rodapé apontava para um `#assinar` que não existia. Agora ele vai para `/blog#assinar`, e a home rola até a caixa depois que a lista carrega, como já acontecia com `#faq` (`src/utils/linkAssinar.js`).
+- **Testes:** `src/components/SubscribeForm/origem.test.jsx` (todo `<SubscribeForm>` do site passa `location`, e a origem chega ao evento e ao cadastro) e `src/utils/linkAssinar.test.js`.
+
 ## 22/12/2026 · link de conteúdo para /seasons (auditoria de links internos)
 
 - Pedido P-20261222-41 (meta: 20 de 30 URLs indexadas até 07/01). Contei os links internos de conteúdo (fora de header, nav e footer) que chegam a cada URL do sitemap: das 37, só `/seasons` tinha menos de 2 (0 de conteúdo; os 36 que chegavam vinham do menu e da trilha).

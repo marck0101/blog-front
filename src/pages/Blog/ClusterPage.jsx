@@ -186,7 +186,7 @@ export default function ClusterPage() {
         <ClusterServices clusterSlug={cluster.slug} />
 
         <div className="mt-12">
-          <SubscribeForm />
+          <SubscribeForm location="tema" />
         </div>
       </main>
     </BlogLayout>
