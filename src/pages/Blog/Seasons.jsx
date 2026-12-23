@@ -11,6 +11,8 @@ import { setPageContext } from "../../utils/analytics";
 import { AUTHOR_NAME, SEASONS_DESCRIPTION } from "../../seo/site";
 import useSiteFaq from "../../hooks/useSiteFaq";
 import PostFaq from "../../components/PostFaq";
+import PageIntro from "../../components/PageIntro";
+import { paginaIntro } from "../../seo/intros";
 import { SeasonsIndexSchema } from "../../components/StructuredData";
 import { Loading, Skeleton } from "../../components/Skeleton";
 
@@ -86,10 +88,14 @@ export default function Seasons() {
           </div>
         )}
 
+        <div className="max-w-3xl">
+          <PageIntro html={paginaIntro("seasons")} />
+        </div>
+
         <PostFaq items={siteFaq.seasons} className="mt-16 max-w-3xl" />
 
         <div className="mt-16 max-w-3xl">
-          <SubscribeForm />
+          <SubscribeForm location="seasons" />
         </div>
       </main>
     </BlogLayout>

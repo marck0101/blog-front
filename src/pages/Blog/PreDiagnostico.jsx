@@ -4,6 +4,8 @@ import { Mail, MessageCircle, Check, ShieldCheck } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
 import PostFaq from "../../components/PostFaq";
+import PageIntro from "../../components/PageIntro";
+import { paginaIntro } from "../../seo/intros";
 import {
   PRE_CHECKS,
   PRE_DESCRIPTION,
@@ -127,6 +129,8 @@ export default function PreDiagnostico() {
             {PRE_NOT_NOTE}
           </p>
         </section>
+
+        <PageIntro html={paginaIntro("pre-diagnostico")} />
 
         <section className="mt-14 skin-card rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-6">
           <h2 className={H2}>Peça o seu</h2>

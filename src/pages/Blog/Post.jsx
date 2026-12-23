@@ -9,6 +9,7 @@ import Lightbox from "../../components/Lightbox";
 import PostsService from "../../services/posts.service";
 import PreDiagnosticoCard from "../../components/PreDiagnosticoCard";
 import SubscribeForm from "../../components/SubscribeForm";
+import PostNewsletterMid from "../../components/PostNewsletterMid";
 import { contactMethod, setPageContext, trackEvent } from "../../utils/analytics";
 import SeasonNav from "../../components/SeasonNav";
 import SubscriberService from "../../services/subscriber.service";
@@ -112,7 +113,7 @@ export default function Post() {
   const contentRef = useRef(null);
   // Sumário e barra de leitura podem ser desligados no painel (Recursos do blog)
   const features = useFeatures();
-  // Caixa de inscrição do meio do post: vale o estado de quando a página abriu.
+  // Caixa de inscrição do meio do texto (PostNewsletterMid): vale o estado de quando a página abriu.
   // Ligar no painel aparece a partir da próxima página, para a caixa não surgir
   // no meio da leitura empurrando o texto (CLS no PageSpeed).
   const [midPostBox] = useState(() => features.newsletterMidPost === true);
@@ -453,23 +454,6 @@ export default function Post() {
 
         <DirectAnswer text={post.directAnswer} />
 
-        {midPostBox && features.newsletterMidPost && (
-          <div className="mt-8" data-testid="newsletter-meio">
-            <SubscribeForm
-              location="post_meio"
-              postCategory={post.category}
-              postSlug={post.slug}
-              compact
-              posicao="meio"
-              anchorId="assinar-meio"
-              title="Receba o próximo por e-mail"
-              promessa={newsletterBox.promessa}
-              isca={newsletterBox.isca}
-              iscaUrl={newsletterBox.iscaUrl}
-            />
-          </div>
-        )}
-
         {features.toc && <PostToc key={`toc-${post._id}`} headings={body.headings} postSlug={post.slug} />}
 
         <div
@@ -479,8 +463,21 @@ export default function Post() {
           dangerouslySetInnerHTML={{ __html: body.html }}
         />
         <PostPolls contentRef={contentRef} html={body.html} enabled={features.polls} />
+        <PostNewsletterMid
+          contentRef={contentRef}
+          html={body.html}
+          enabled={midPostBox}
+          postSlug={post.slug}
+          postCategory={post.category}
+          box={newsletterBox}
+        />
 
         <PostFaq post={post} />
+
+        {/* Fim do texto: logo depois do FAQ, antes de compartilhar e dos cards de navegação */}
+        <div className="mt-12" data-testid="newsletter-fim">
+          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact posicao="fim" />
+        </div>
 
         <SeasonNav post={post} />
 
@@ -498,10 +495,6 @@ export default function Post() {
         <PreDiagnosticoCard location="post" />
 
         <SuggestTopicCard location="post" compact className="mt-12" />
-
-        <div className="mt-12">
-          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact posicao="fim" />
-        </div>
 
         <Suspense fallback={null}>
           <Comments key={`comments-${post._id}`} post={post} />

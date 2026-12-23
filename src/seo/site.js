@@ -324,9 +324,14 @@ export function clusterTitle(cluster) {
   return fitTitle(cluster.title, "Tema");
 }
 
-// Título e meta description da página de uma season (o mesmo no React e no prerender)
+// Título e meta description da página de uma season (o mesmo no React e no prerender).
+// Quando "| Season |" não cabe, o tipo vai para a frente ("Season: Título") em vez de
+// sumir: senão a season fica com o mesmo título do tema de mesmo nome (achado de 23/12,
+// /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria).
 export function seasonTitle(season) {
-  return fitTitle(season.title, "Season");
+  const completo = `${season.title} | Season | ${AUTHOR_NAME}`;
+  if (completo.length <= TITLE_MAX) return completo;
+  return fitTitle(`Season: ${season.title}`);
 }
 
 export function seasonDescription(season, posts = []) {
