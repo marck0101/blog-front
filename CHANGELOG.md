@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 23/12/2026 · season com título próprio quando o nome é longo
+
+- Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
+- `seasonTitle` agora usa "Título | Season | autor" quando cabe e, se não couber, "Season: Título | autor" ou "Season: Título". A season de segurança fica "Season: Segurança é pauta de diretoria". As outras duas seasons e os temas não mudam. O texto da página, o H1 e os posts também não mudam.
+- **Teste:** `src/seo/titulos.test.js`.
+
 ## 22/12/2026 · link de conteúdo para /seasons (auditoria de links internos)
 
 - Pedido P-20261222-41 (meta: 20 de 30 URLs indexadas até 07/01). Contei os links internos de conteúdo (fora de header, nav e footer) que chegam a cada URL do sitemap: das 37, só `/seasons` tinha menos de 2 (0 de conteúdo; os 36 que chegavam vinham do menu e da trilha).
