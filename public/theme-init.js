@@ -32,6 +32,8 @@
   var t = "system";
   try {
     t = localStorage.getItem("theme") || "system";
+    // Menu do painel só com ícones (src/utils/adminMenu.js)
+    if (admin && localStorage.getItem("admin-menu") === "recolhido") document.documentElement.dataset.adminMenu = "recolhido";
   } catch {
     /* sem localStorage: segue o tema do sistema */
   }

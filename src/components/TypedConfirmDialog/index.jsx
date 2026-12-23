@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useDialogFocus from "../../hooks/useDialogFocus";
 
 /**
  * Confirmação para ação irreversível: só libera o botão depois de digitar a
@@ -6,16 +7,16 @@ import { useState } from "react";
  */
 export default function TypedConfirmDialog({ open, title, description, word = "EXCLUIR", confirmText = "Excluir", onConfirm, onCancel }) {
   const [typed, setTyped] = useState("");
-  if (!open) return null;
-
   const ok = typed.trim().toUpperCase() === word;
   const close = () => {
     setTyped("");
     onCancel();
   };
+  const dialogRef = useDialogFocus(open, close);
+  if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="typed-confirm-title">
+    <div ref={dialogRef} className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="typed-confirm-title">
       <form
         className="bg-white dark:bg-gray-900 w-full max-w-md rounded-xl shadow-xl"
         onSubmit={(e) => {
@@ -31,7 +32,7 @@ export default function TypedConfirmDialog({ open, title, description, word = "E
           <label className="block text-sm text-gray-700 dark:text-gray-300">
             Digite <strong className="font-mono">{word}</strong> para confirmar
             <input
-              autoFocus
+              data-foco
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               className="input mt-1 font-mono"
