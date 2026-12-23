@@ -22,6 +22,7 @@ import PostsService from "../../services/posts.service";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import CampaignService from "../../services/campaign.service";
 import { POST_STATUS, isOverdue, postStatusKey } from "../../utils/postStatus";
+import useDialogFocus from "../../hooks/useDialogFocus";
 import { useToast } from "../../hooks/useToast";
 import { errorText } from "../../utils/apiError";
 
@@ -205,7 +206,8 @@ function PostBadge({ post, onPublish, onDragStart, onDragEnd }) {
         <button
           onClick={() => onPublish(post._id)}
           title="Publicar agora"
-          className="shrink-0 hidden group-hover:flex text-[9px] bg-green-600 text-white px-1 py-0.5 rounded-sm leading-tight"
+          aria-label={`Publicar agora: ${post.title}`}
+          className="shrink-0 hidden group-hover:flex group-focus-within:flex text-[9px] bg-green-600 text-white px-1 py-0.5 rounded-sm leading-tight"
         >
           ✓
         </button>
@@ -234,6 +236,7 @@ export default function Calendar() {
   const [rememberChoice, setRememberChoice] = useState(false);
   const [skipUntil, setSkipUntil] = useState(readSkipUntil);
 
+  const dayRef = useDialogFocus(Boolean(openDay));
   useEffect(() => {
     if (!openDay) return;
     const onKey = (e) => e.key === "Escape" && setOpenDay(null);
@@ -694,6 +697,7 @@ export default function Calendar() {
         return (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-4" onClick={() => setOpenDay(null)}>
             <div
+              ref={dayRef}
               role="dialog"
               aria-modal="true"
               aria-label={`Dia ${openDay.toLocaleDateString("pt-BR")}`}

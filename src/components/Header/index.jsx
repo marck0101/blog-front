@@ -1,5 +1,5 @@
 import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../../context/authContext";
 import { resolveTheme, setThemePref, watchSystemTheme } from "../../utils/theme";
@@ -7,6 +7,15 @@ import { ADMIN_PAGES, ADMIN_GROUPS_CONFIG, ADMIN_MENU_CLASSICO, START_HERE } fro
 import { loadFeatures, useAdminTutorial } from "../../utils/features";
 import { usePendingComments } from "../../utils/pendingComments";
 import { useNewSuggestions } from "../../utils/newSuggestions";
+import {
+  aplicarMenu,
+  atenderFocoPendente,
+  focarConteudo,
+  menuRecolhido,
+  pedirFocoNoConteudo,
+  salvarMenu,
+} from "../../utils/adminMenu";
+import Atalhos from "../Admin/Atalhos";
 import {
   LogOut,
   FileText,
@@ -33,6 +42,9 @@ import {
   ScrollText,
   ToggleRight,
   Moon,
+  Keyboard,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sun,
   X,
 } from "lucide-react";
@@ -50,9 +62,10 @@ const ADMIN_GROUPS = ADMIN_GROUPS_CONFIG.map((group) => ({
 }));
 const CLASSIC_GROUPS = ADMIN_MENU_CLASSICO.map((group) => ({
   label: group.label,
-  links: group.links.map((link) => ({ ...link, icon: ICONS[link.key] })),
+  links: group.links.map((link) => ({ ...link, tecla: ADMIN_PAGES[link.key].tecla, icon: ICONS[link.key] })),
 }));
-const START_LINK = { ...START_HERE, icon: Compass };
+const START_LINK = { ...START_HERE, tecla: "b", icon: Compass };
+const NOVO_POST = { to: "/admin/create-post", label: "Novo post", tecla: "n" };
 // Título da aba: rótulo do menu em uso (modo tutorial liga/desliga os nomes novos)
 const titleFor = (tutorial, pathname) =>
   [...(tutorial ? [START_LINK] : []), ...(tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS).flatMap((g) => g.links)].find(
@@ -78,7 +91,7 @@ const FAB_ROUTES = ["/admin", "/admin/posts"];
 
 /**
  * Navegação do admin: sidebar com texto a partir de 1024px; abaixo disso,
- * barra no topo com menu. A sidebar empurra o conteúdo via classe no <html>
+ * barra no topo com menu. A sidebar recolhe para só ícones (Ctrl+B) e empurra o conteúdo via classe no <html>
  * (ver global.css), então as páginas não precisam saber dela.
  */
 export default function Header() {
@@ -107,6 +120,31 @@ export default function Header() {
     return () => document.documentElement.classList.remove("admin-layout");
   }, []);
 
+  // Menu recolhido e nome da tela ao lado do ícone (posição fixa: a rolagem do menu cortaria)
+  const [recolhido, setRecolhido] = useState(menuRecolhido);
+  const [dica, setDica] = useState(null);
+  const [atalhosAbertos, setAtalhosAbertos] = useState(false);
+  useLayoutEffect(() => aplicarMenu(recolhido), [recolhido]);
+  useEffect(() => atenderFocoPendente(), [location.pathname]);
+
+  const alternarMenu = useCallback(() => {
+    if (!window.matchMedia?.("(min-width: 1024px)").matches) {
+      setMenuPath((aberto) => (aberto === location.pathname ? null : location.pathname));
+      return;
+    }
+    salvarMenu(!recolhido);
+    setRecolhido(!recolhido);
+  }, [location.pathname, recolhido]);
+
+  const comDica = (texto, tecla) => {
+    const mostrar = (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      setDica({ texto, tecla, top: r.top + r.height / 2, left: r.right + 8 });
+    };
+    const esconder = () => setDica(null);
+    return { onMouseEnter: mostrar, onFocus: mostrar, onMouseLeave: esconder, onBlur: esconder };
+  };
+
   // Esc fecha o menu
   useEffect(() => {
     if (!menuOpen) return;
@@ -123,7 +161,7 @@ export default function Header() {
     match === "exact" ? location.pathname === to : location.pathname.startsWith(to);
 
   const itemClass = (active) =>
-    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${
+    `relative flex items-center gap-3 px-3 py-2 recolhido:justify-center rounded-lg text-sm font-medium transition ${
       active
         ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"
         : "text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60"
@@ -136,19 +174,21 @@ export default function Header() {
       title={tutorial ? link.description : undefined}
       aria-current={isActive(link) ? "page" : undefined}
       className={itemClass(isActive(link))}
+      onClick={pedirFocoNoConteudo}
+      {...comDica(link.label, link.tecla)}
     >
       <link.icon size={18} className="shrink-0" />
       {tutorial ? (
-        <span className="min-w-0 flex flex-col leading-tight">
+        <span className="min-w-0 flex flex-col leading-tight recolhido:sr-only">
           <span>{link.label}</span>
           <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{link.description}</span>
         </span>
       ) : (
-        link.label
+        <span className="recolhido:sr-only">{link.label}</span>
       )}
       {link.badge && badges[link.badge] > 0 && (
         <span
-          className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold leading-5 text-center tabular-nums"
+          className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold leading-5 text-center tabular-nums recolhido:absolute recolhido:top-0 recolhido:right-0 recolhido:min-w-4 recolhido:h-4 recolhido:px-1 recolhido:text-[10px] recolhido:leading-4"
           aria-label={`${badges[link.badge]} pendente(s)`}
         >
           {badges[link.badge]}
@@ -158,6 +198,14 @@ export default function Header() {
   );
 
   const groups = tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS;
+  const destinos = useMemo(
+    () => [
+      ...(tutorial ? [START_LINK] : []),
+      ...(tutorial ? ADMIN_GROUPS : CLASSIC_GROUPS).flatMap((g) => g.links),
+      NOVO_POST,
+    ],
+    [tutorial],
+  );
   const navLinks = (
     <>
       {tutorial && <div className="space-y-0.5 pt-2">{renderLink(START_LINK)}</div>}
@@ -166,9 +214,9 @@ export default function Header() {
           key={group.label}
           role={tutorial ? "group" : undefined}
           aria-label={tutorial ? group.label : undefined}
-          className="space-y-0.5"
+          className="space-y-0.5 recolhido:mt-2 recolhido:border-t recolhido:pt-2"
         >
-          <p className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+          <p className="recolhido:sr-only px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
             {group.label}
           </p>
           {group.links.map(renderLink)}
@@ -179,22 +227,31 @@ export default function Header() {
 
   const footerActions = (
     <div className="space-y-0.5 pt-3 border-t">
-      <Link to="/admin/create-post" className={`${itemClass(false)} text-blue-600 dark:text-blue-400`}>
-        <Plus size={18} className="shrink-0" /> Novo post
+      <Link
+        to={NOVO_POST.to}
+        className={`${itemClass(false)} text-blue-600 dark:text-blue-400`}
+        onClick={pedirFocoNoConteudo}
+        {...comDica(NOVO_POST.label, NOVO_POST.tecla)}
+      >
+        <Plus size={18} className="shrink-0" /> <span className="recolhido:sr-only">{NOVO_POST.label}</span>
       </Link>
-      <a href="/blog" target="_blank" rel="noopener noreferrer" className={itemClass(false)}>
-        <ExternalLink size={18} className="shrink-0" /> Ver blog
+      <a href="/blog" target="_blank" rel="noopener noreferrer" className={itemClass(false)} {...comDica("Ver blog")}>
+        <ExternalLink size={18} className="shrink-0" /> <span className="recolhido:sr-only">Ver blog</span>
       </a>
-      <button type="button" onClick={toggleTheme} className={`${itemClass(false)} w-full`}>
-        <ThemeIcon size={18} className="shrink-0" /> {themeLabel}
+      <button type="button" onClick={() => setAtalhosAbertos(true)} className={`${itemClass(false)} w-full`} {...comDica("Atalhos do teclado", "?")}>
+        <Keyboard size={18} className="shrink-0" /> <span className="recolhido:sr-only">Atalhos do teclado</span>
+      </button>
+      <button type="button" onClick={toggleTheme} className={`${itemClass(false)} w-full`} {...comDica(themeLabel)}>
+        <ThemeIcon size={18} className="shrink-0" /> <span className="recolhido:sr-only">{themeLabel}</span>
       </button>
       {user && (
         <button
           type="button"
           onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+          {...comDica("Sair")}
+          className="relative w-full flex items-center gap-3 px-3 py-2 recolhido:justify-center rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
         >
-          <LogOut size={18} className="shrink-0" /> Sair
+          <LogOut size={18} className="shrink-0" /> <span className="recolhido:sr-only">Sair</span>
         </button>
       )}
     </div>
@@ -208,16 +265,61 @@ export default function Header() {
         <title>{`${pageTitle(location.pathname, tutorial)} · Admin`}</title>
       </Helmet>
 
+      <a
+        href="#conteudo"
+        onClick={(e) => {
+          e.preventDefault();
+          focarConteudo();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
+      >
+        Pular para o conteúdo
+      </a>
+
+      <Atalhos destinos={destinos} aberto={atalhosAbertos} onAberto={setAtalhosAbertos} onMenu={alternarMenu} />
+
       {/* SIDEBAR (≥1024px) */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-60 flex-col border-r bg-white dark:bg-gray-900">
-        <Link to="/admin" className="px-6 py-5 font-bold text-lg text-gray-900 dark:text-gray-100">
-          marck0101 <span className="font-normal text-gray-400">Admin</span>
-        </Link>
-        <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 pb-3 flex flex-col justify-between gap-4">
+      <aside
+        id="admin-sidebar"
+        className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-(--admin-menu) flex-col border-r bg-white dark:bg-gray-900"
+      >
+        <div className="flex items-center justify-between gap-2 pl-6 pr-3 py-4 recolhido:flex-col recolhido:px-0">
+          <Link to="/admin" className="font-bold text-lg text-gray-900 dark:text-gray-100">
+            <span className="recolhido:sr-only">
+              marck0101 <span className="font-normal text-gray-400">Admin</span>
+            </span>
+            <span aria-hidden="true" className="hidden recolhido:inline">m.</span>
+          </Link>
+          <button
+            type="button"
+            onClick={alternarMenu}
+            aria-label="Menu lateral"
+            aria-expanded={!recolhido}
+            aria-controls="admin-sidebar"
+            aria-keyshortcuts="Control+B"
+            title={`${recolhido ? "Expandir" : "Recolher"} menu (Ctrl+B)`}
+            className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          >
+            {recolhido ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+        </div>
+        <nav aria-label="Admin" className="flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:thin] px-3 recolhido:px-2 pb-3 flex flex-col justify-between gap-4">
           <div>{navLinks}</div>
           {footerActions}
         </nav>
       </aside>
+      {recolhido && dica && (
+        <div
+          aria-hidden="true"
+          style={{ top: dica.top, left: dica.left }}
+          className="hidden lg:flex pointer-events-none fixed z-50 -translate-y-1/2 items-center gap-2 rounded-lg bg-gray-900 dark:bg-gray-100 px-2.5 py-1.5 text-xs whitespace-nowrap text-white dark:text-gray-900 shadow-lg"
+        >
+          {dica.texto}
+          {dica.tecla && (
+            <span className="font-mono opacity-70">{dica.tecla === "?" ? "?" : `G ${dica.tecla.toUpperCase()}`}</span>
+          )}
+        </div>
+      )}
 
       {/* TOPO (<1024px) */}
       <header className="lg:hidden relative z-40 w-full border-b bg-white dark:bg-gray-900">

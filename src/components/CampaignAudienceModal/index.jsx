@@ -5,6 +5,7 @@ import RecipientsTable from "../RecipientsTable";
 import CampaignService from "../../services/campaign.service";
 import { campaignAudienceLabel, audienceToApi } from "../../utils/campaignAudience";
 import { Loading, Skeleton } from "../Skeleton";
+import useDialogFocus from "../../hooks/useDialogFocus";
 
 // Rascunho ainda não tem destinatários fixados: mostra quem receberia hoje
 function DraftAudience({ campaign }) {
@@ -47,6 +48,7 @@ function DraftAudience({ campaign }) {
 export default function CampaignAudienceModal({ campaignId, onClose }) {
   const [campaign, setCampaign] = useState(null);
   const [error, setError] = useState(null);
+  const dialogRef = useDialogFocus();
 
   useEffect(() => {
     CampaignService.getById(campaignId)
@@ -66,6 +68,10 @@ export default function CampaignAudienceModal({ campaignId, onClose }) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Público do envio"
         className="bg-gray-50 dark:bg-gray-950 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -87,6 +93,7 @@ export default function CampaignAudienceModal({ campaignId, onClose }) {
             onClick={onClose}
             className="p-1.5 rounded-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
             title="Fechar"
+            aria-label="Fechar"
           >
             <X size={18} />
           </button>

@@ -13,6 +13,8 @@ import { SeasonProgressBar } from "../../components/SeasonCard";
 import { setPageContext } from "../../utils/analytics";
 import { seasonDescription, seasonTitle } from "../../seo/site";
 import PostFaq from "../../components/PostFaq";
+import PageIntro from "../../components/PageIntro";
+import { seasonIntro } from "../../seo/intros";
 import { SeasonSchema } from "../../components/StructuredData";
 import { Loading, Skeleton } from "../../components/Skeleton";
 
@@ -180,10 +182,21 @@ export default function SeasonPage() {
           })}
         </ol>
 
+        {/* Link de conteúdo (fora do <nav>) para a lista de seasons: a página /seasons
+            só recebia links do menu e da trilha (auditoria de links internos, 22/12/2026) */}
+        <p className="mt-8 text-sm text-gray-600 dark:text-gray-300">
+          Esta é uma das seasons do blog: séries de posts para ler em ordem.{" "}
+          <Link to="/seasons" className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+            Ver todas as seasons →
+          </Link>
+        </p>
+
+        <PageIntro html={seasonIntro(season.slug)} />
+
         <PostFaq post={season} />
 
         <div className="mt-12">
-          <SubscribeForm />
+          <SubscribeForm location="season" />
         </div>
       </main>
     </BlogLayout>

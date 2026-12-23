@@ -5,6 +5,7 @@ import DirectAnswer from "../DirectAnswer";
 import { AUTHOR_NAME } from "../../seo/site";
 import { readingMinutes } from "../../utils/readingTime";
 import { safeHtml } from "../../utils/safeHtml";
+import useDialogFocus from "../../hooks/useDialogFocus";
 
 /**
  * Prévia do post em tela cheia, montada como a página pública (src/pages/Blog/Post.jsx):
@@ -12,6 +13,7 @@ import { safeHtml } from "../../utils/safeHtml";
  * `actions` entra na barra do topo (ex.: botão Editar na lista de posts).
  */
 export default function PostPreview({ post, categoryLabel, onClose, actions = null }) {
+  const dialogRef = useDialogFocus();
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -29,7 +31,7 @@ export default function PostPreview({ post, categoryLabel, onClose, actions = nu
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00` : raw;
 
   return (
-    <div className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Pré-visualização do post">
+    <div ref={dialogRef} className="fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-950" role="dialog" aria-modal="true" aria-label="Pré-visualização do post">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b bg-white/95 dark:bg-gray-950/95 shrink-0">
         <p className="text-sm text-gray-500 dark:text-gray-300 truncate">Pré-visualização · como o leitor vai ver</p>
         <div className="flex items-center gap-2 shrink-0">

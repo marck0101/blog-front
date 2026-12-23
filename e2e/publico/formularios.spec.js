@@ -77,7 +77,7 @@ test.describe("newsletter", () => {
     await expect(page.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
 
     const [envio] = api.doMetodo("POST", "/subscribers");
-    expect(envio.corpo).toMatchObject({ name: "Leitora", email: "leitora@exemplo.test", categories: ["negocios"], source: { location: "home" } });
+    expect(envio.corpo).toMatchObject({ name: "Leitora", email: "leitora@exemplo.test", categories: ["negocios"], source: { location: "tema", path: "/temas/medicao" } });
   });
 
   test("email já inscrito (409) avisa sem mostrar sucesso", async ({ page, api }) => {

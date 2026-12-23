@@ -18,6 +18,7 @@ import { POST_STATUS, postStatusKey } from "../../utils/postStatus";
 import { Eye, RotateCcw, Trash2, Users } from "lucide-react";
 import { safeHtml } from "../../utils/safeHtml";
 import { errorText } from "../../utils/apiError";
+import useDialogFocus from "../../hooks/useDialogFocus";
 import { useToast } from "../../hooks/useToast";
 
 // Status que o post tinha antes de ir para a lixeira
@@ -260,6 +261,8 @@ function PostsTrash() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [previewPost]);
 
+  const previewRef = useDialogFocus(Boolean(previewPost));
+
   const categoryLabel = (slug) => categories.find((c) => c.slug === slug)?.label || slug;
 
   // Restaurar sempre volta como rascunho: um post publicado não volta ao ar sozinho
@@ -399,7 +402,7 @@ function PostsTrash() {
         </div>
 
         {previewPost && (
-          <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center px-4" role="dialog" aria-modal="true">
+          <div ref={previewRef} className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-label="Pré-visualização do post">
             <div className="bg-white dark:bg-gray-900 max-w-4xl w-full rounded-xl flex flex-col max-h-[90vh]">
               <div className="p-4 border-b flex justify-between gap-3">
                 <h2 className="font-bold">{previewPost.title}</h2>

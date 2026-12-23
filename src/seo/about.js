@@ -42,6 +42,23 @@ export const ABOUT_HTML = `
     </ol>
   </section>
   <section>
+    <h2>O que você encontra neste blog</h2>
+    <p>Escrevo sobre o que faço no trabalho e sobre o que testo em projetos meus. Os artigos estão em cinco temas:</p>
+    <ul>
+      <li><a href="/temas/trafego-pago-medido">Tráfego pago medido</a>, para quem anuncia ou vai começar a anunciar.</li>
+      <li><a href="/temas/site-rapido-e-encontravel">Site rápido, seguro e encontrável</a>, para quem quer que o clique vire contato.</li>
+      <li><a href="/temas/dashboards-e-bi">Dashboards e BI de marketing</a>, para quem precisa decidir com os números.</li>
+      <li><a href="/temas/seguranca-na-diretoria">Segurança é pauta de diretoria</a>, para quem responde pela empresa.</li>
+      <li><a href="/temas/engenharia-no-marketing">Engenharia no marketing</a>, para quem quer automatizar sem perder o controle.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Como escrevo e de onde vêm os números</h2>
+    <p>Dado de terceiro vem com a fonte. Número meu vem com o período e a ferramenta. Um exemplo: no celular, a nota da página inicial deste blog no PageSpeed foi de 53 para 94, entre 27 de outubro e 9 de novembro de 2026. O que mudei, e o que não deu certo, está em <a href="/blog/blog-rapido-e-seguro-auditoria-e-roteiro-de-monitoramento">blog rápido e seguro</a>.</p>
+    <p>Quando o exemplo é inventado para explicar uma conta, como a ótica e a oficina que aparecem nos artigos, eu digo que é fictício. Não publico valor em reais de cliente.</p>
+    <p>A história de como saí do desenvolvimento para a mídia paga está em <a href="/blog/de-dev-a-gestor-de-trafego-como-o-codigo-virou-minha-maior-vantagem-no-marketing">de dev a gestor de tráfego</a>.</p>
+  </section>
+  <section>
     <h2>Onde me encontrar</h2>
     <p>Portfólio: <a href="${PORTFOLIO_URL}">marck0101.com.br</a> · Projetos e cases: <a href="https://marck0101.com.br/portfolio">portfólio</a> · Quem sou: <a href="https://marck0101.com.br/about">sobre no portfólio</a> · Serviços: <a href="https://servicos.marck0101.com.br/">catálogo de serviços</a> · LinkedIn: <a href="https://www.linkedin.com/in/marcos-henrique-corr%C3%AAa-618392209/" rel="me">Marcos Henrique Corrêa</a> · GitHub: <a href="https://github.com/marck0101" rel="me">marck0101</a></p>
   </section>

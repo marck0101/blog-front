@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage, preDiagnosticoPage, SITE_NAV_LINKS } from "./prerender";
+import { aboutPage, clusterPage, homePage, postPage, postRedirectPath, privacyPage, preDiagnosticoPage, seasonPage, seasonsIndexPage, SITE_NAV_LINKS } from "./prerender";
 import { TEMAS } from "../src/utils/temas.js";
 
 // BIZ-04: link antigo de post vira 301 para o endereço atual
@@ -118,7 +118,7 @@ describe("tema (cluster) no prerender", () => {
   const cluster = { slug: "dashboards-e-bi", title: "Dashboards e BI de marketing", description: "Dashboards que o cliente abre todo dia." };
   const pillar = { _id: "1", slug: "pilar", title: "Pilar <b>", directAnswer: "Resposta direta do pilar." };
   const posts = [{ _id: "2", slug: "satelite", title: "Satélite", excerpt: "Resumo" }];
-  const { head, body } = clusterPage({ cluster, pillar, posts });
+  const { head, root: body } = clusterPage({ cluster, pillar, posts });
 
   it("título, canonical e CollectionPage com o pilar primeiro", () => {
     expect(head).toContain("<title data-prerender>Dashboards e BI de marketing | Tema |");
@@ -139,11 +139,11 @@ describe("tema (cluster) no prerender", () => {
 
   it("tema sem pilar e com season: a série vira a porta de entrada", () => {
     const seg = { slug: "seguranca-na-diretoria", title: "Segurança", description: "x", season: "seguranca-e-pauta-de-diretoria" };
-    const out = clusterPage({ cluster: seg, pillar: null, posts }).body;
+    const out = clusterPage({ cluster: seg, pillar: null, posts }).root;
     expect(out).toContain("Comece pela série");
     expect(out).toContain('href="/seasons/seguranca-e-pauta-de-diretoria"');
     // Com pilar, o pilar vem primeiro e a série não aparece
-    expect(clusterPage({ cluster: seg, pillar, posts }).body).not.toContain("Comece pela série");
+    expect(clusterPage({ cluster: seg, pillar, posts }).root).not.toContain("Comece pela série");
   });
 });
 
@@ -192,7 +192,7 @@ describe("post com tema no prerender", () => {
 });
 
 describe("página sobre no prerender", () => {
-  const { head, body } = aboutPage();
+  const { head, root: body } = aboutPage();
 
   it("linka o portfólio, o sobre do portfólio e o catálogo, sem UTM", () => {
     expect(body).toContain('href="https://marck0101.com.br/portfolio"');
@@ -346,7 +346,7 @@ describe("prerender: shell do próprio deploy", () => {
 describe("serviços no prerender (R8.2)", () => {
   it("tema com serviços lista os links no HTML", () => {
     const cluster = { slug: "trafego-pago-medido", title: "Tráfego", description: "d" };
-    const { body } = clusterPage({ cluster, pillar: null, posts: [] });
+    const { root: body } = clusterPage({ cluster, pillar: null, posts: [] });
     expect(body).toContain("Quer que eu faça isso por você?");
     expect(body).toContain('<a href="https://servicos.marck0101.com.br/servicos/trafego">Anúncios no Google e no Instagram (tráfego pago)</a>');
     expect(body).toContain("/servicos/tagueamento");
@@ -354,7 +354,7 @@ describe("serviços no prerender (R8.2)", () => {
 
   it("tema sem serviços não ganha o bloco", () => {
     const cluster = { slug: "seguranca-na-diretoria", title: "Segurança", description: "d" };
-    expect(clusterPage({ cluster, pillar: null, posts: [] }).body).not.toContain("Quer que eu faça isso");
+    expect(clusterPage({ cluster, pillar: null, posts: [] }).root).not.toContain("Quer que eu faça isso");
   });
 
   it("post do tema mostra o bloco de serviços", () => {
@@ -431,6 +431,7 @@ describe("FAQ no prerender (fonte única na API)", () => {
   it("/seasons: usa o FAQ da API", async () => {
     const html = await render({ page: "seasons" }, API_FAQ);
     expect(html).toContain("Season da API?");
+    expect(html).toContain("<h2>Por qual série começar</h2>");
     expect(html).toContain('"FAQPage"');
     expect(html).not.toContain("O que é uma season?");
   });
@@ -443,7 +444,7 @@ describe("FAQ no prerender (fonte única na API)", () => {
 });
 
 describe("páginas órfãs: links no HTML do servidor", () => {
-  const home = homePage({ posts: [], pinned: [] }, false, { blog: [] }).body;
+  const home = homePage({ posts: [], pinned: [] }, false, { blog: [] }).root;
 
   it("home linka /pre-diagnostico e todos os temas, inclusive seguranca-na-diretoria", () => {
     expect(home).toContain('href="/pre-diagnostico"');
@@ -453,7 +454,7 @@ describe("páginas órfãs: links no HTML do servidor", () => {
   });
 
   it("sobre linka /pre-diagnostico", () => {
-    expect(aboutPage().body).toContain('href="/pre-diagnostico"');
+    expect(aboutPage().root).toContain('href="/pre-diagnostico"');
   });
 });
 
@@ -473,16 +474,20 @@ describe("navegação do blog no HTML que os bots leem", () => {
     expect(root).not.toContain("utm_");
   });
 
-  it("home, tema, sobre e pré-diagnóstico: a navegação entra no <noscript>", () => {
+  it("home, seasons, season, tema, sobre e pré-diagnóstico: texto e navegação visíveis no #root, fora do <noscript>", () => {
     const paginas = [
-      homePage({ posts: [], pinned: [] }, false, { blog: [] }).body,
-      clusterPage({ cluster: { slug: "dashboards-e-bi", title: "Dashboards", description: "d" }, pillar: null, posts: [] }).body,
-      aboutPage().body,
-      preDiagnosticoPage().body,
+      homePage({ posts: [], pinned: [] }, false, { blog: [] }),
+      seasonsIndexPage([{ slug: "ia-na-pratica", title: "IA na prática", episodes: 3 }], { seasons: [] }),
+      seasonPage({ season: { slug: "ia-na-pratica", title: "IA na prática" }, posts: [] }),
+      clusterPage({ cluster: { slug: "dashboards-e-bi", title: "Dashboards", description: "d" }, pillar: null, posts: [] }),
+      aboutPage(),
+      preDiagnosticoPage(),
     ];
-    for (const body of paginas) {
-      const noscript = body.slice(body.indexOf("<noscript>"), body.indexOf("</noscript>"));
-      for (const d of destinos) expect(noscript).toContain(`href="${d}"`);
+    for (const { root, body } of paginas) {
+      expect(root).toContain("<h1>");
+      expect(root).not.toContain("<noscript>");
+      expect(body).toBe("");
+      for (const d of destinos) expect(root).toContain(`href="${d}"`);
     }
   });
 
