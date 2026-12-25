@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro.
 
+## 25/12/2026 · T4 · formulário curto no pré-diagnóstico
+
+- **Página `/pre-diagnostico`:** o WhatsApp continua sendo a primeira opção (topo e fim). No fim, abaixo dos botões, entra um formulário curto (`src/components/PreDiagnosticoForm.jsx`): "Site ou nome do negócio", "Cidade", "Seu e-mail ou WhatsApp" e uma mensagem opcional (até 1000), com a frase de para que servem os dados e o link para a política de privacidade. No topo, uma linha "Prefere não abrir o WhatsApp? Deixe os dados no formulário" leva até ele (`#formulario`). O e-mail continua como alternativa.
+- **Envio:** `POST /leads/pre-diagnostico` pelo `api.js` (`src/services/leads.service.js`), com `source` = `getAttribution()` + `path`, `ref` (`?ref=`, a LP manda `lp`) e `from` (`?de=`, post de onde a pessoa veio). Honeypot `website` como na caixinha.
+- **Sucesso:** "Pedido recebido. Eu faço a análise e te mando o relatório curto em PDF pelo contato que você deixou. Se fizer sentido, depois a gente conversa 20 minutos." (só o que a página já prometia, sem prazo). **Erro:** a mensagem da API (ou "Não consegui enviar agora.") e o link do WhatsApp, com o evento `pre_diagnostico_cta` em `link_location: "form_erro"`.
+- **Medição:** `generate_lead` com `lead_source: "pre-diagnostico"` e `form_location: "pre_diagnostico"` (mais `origin_path`, `ref` e UTMs da URL, quando houver) e Pixel `Lead`, **só depois da resposta 2xx**, pelo `trackEvent` (respeita o consentimento). Contato, negócio e cidade nunca vão no evento.
+- **Política de privacidade:** item novo "Pedido de pré-diagnóstico" (que dados, para quê, sem newsletter), uso em "Como usamos" e guarda em "Por quanto tempo" (banco do blog e aviso no e-mail do Marcos, sem prazo automático, exclusão a pedido). Atualizada em dezembro de 2026.
+- **Depende do backend:** blog-backend `feat/lead-pre-diagnostico` (rota nova) no ar antes deste deploy; sem ela o formulário mostra o erro e o WhatsApp.
+- **Testes:** `src/components/PreDiagnosticoForm.test.jsx`, `src/pages/Blog/PreDiagnostico.test.jsx` e `e2e/publico/formularios.spec.js` (API simulada).
+
 ## 23/12/2026 · season com título próprio quando o nome é longo
 
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
