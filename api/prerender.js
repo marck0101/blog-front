@@ -75,11 +75,59 @@ function safeJson(data) {
     .replace(/</g, "\\u003c");
 }
 
-async function fetchJson(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+// Falha da API com o motivo para o log: "timeout", "rede", "http_5xx" ou "http_<status>"
+class ApiError extends Error {
+  constructor(motivo, message) {
+    super(message);
+    this.motivo = motivo;
+  }
+}
+
+// Prazo de cada busca complementar (menu, vitrine, FAQ) e da 1ª tentativa da principal
+const API_TIMEOUT_MS = 6000;
+
+async function fetchJson(url, timeoutMs = API_TIMEOUT_MS) {
+  let res;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  } catch (err) {
+    const timeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+    throw new ApiError(timeout ? "timeout" : "rede", `${url} → ${err?.message || err}`);
+  }
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`${url} → ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status >= 500 ? "http_5xx" : `http_${res.status}`, `${url} → ${res.status}`);
   return res.json();
+}
+
+// Busca principal da rota (o post, o tema, a season, a lista): a API acorda em ~11 s
+// depois de parada (cold start), então a 1ª tentativa corta em 6 s e a 2ª espera até
+// 14 s. A 1ª já acordou a API. Total de 20 s, mais 6 s das buscas complementares do
+// post, dentro do maxDuration de 40 s do vercel.json (Hobby aceita até 60 s).
+// 404 (não existe) volta null na hora, sem nova tentativa.
+export const API_ATTEMPTS_MS = [6000, 14000];
+export const API_OPTIONAL_TIMEOUT_MS = API_TIMEOUT_MS;
+const RETRYABLE = new Set(["timeout", "rede", "http_5xx"]);
+const RETRY_PAUSE_MS = 300;
+
+async function fetchMain(url, rota) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fetchJson(url, API_ATTEMPTS_MS[i]);
+    } catch (err) {
+      if (i >= API_ATTEMPTS_MS.length - 1 || !RETRYABLE.has(err?.motivo)) throw err;
+      console.warn(`[prerender] nova tentativa motivo=${err.motivo} rota=${rota}`);
+      if (err.motivo !== "timeout") await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
+    }
+  }
+}
+
+// Caminho público da rota, só para o log (sem parâmetros do visitante)
+function routeOf(query) {
+  if (typeof query.slug === "string") return `/blog/${query.slug}`;
+  if (typeof query.season === "string") return `/seasons/${query.season}`;
+  if (typeof query.cluster === "string") return `/temas/${query.cluster}`;
+  if (typeof query.page === "string") return `/${query.page}`;
+  return "/blog";
 }
 
 // Dado complementar (menu, vitrine): se falhar, o React busca no navegador
@@ -717,6 +765,9 @@ export function postRedirectPath(requestedSlug, post, query = {}) {
 // 200 do bot: cacheável no CDN (evita cold start de ~11 s a cada deploy/expiração)
 export const PRERENDER_CACHE_OK = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
 
+// 503 (API fora): em quantos segundos o robô pode tentar de novo
+export const PRERENDER_RETRY_AFTER = "60";
+
 export default async function handler(req, res) {
   const slug = typeof req.query.slug === "string" ? req.query.slug : "";
   const seasonSlug = typeof req.query.season === "string" ? req.query.season : "";
@@ -725,6 +776,7 @@ export default async function handler(req, res) {
   const isAbout = req.query.page === "sobre";
   const isPre = req.query.page === "pre-diagnostico";
   const clusterSlug = typeof req.query.cluster === "string" ? req.query.cluster : "";
+  const rota = routeOf(req.query);
 
   let shell;
   try {
@@ -732,6 +784,7 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error("[prerender] shell", err);
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Retry-After", PRERENDER_RETRY_AFTER);
     res.status(503).send("Página temporariamente indisponível. Tente novamente em instantes.");
     return;
   }
@@ -754,7 +807,7 @@ export default async function handler(req, res) {
     } else if (isPre) {
       page = preDiagnosticoPage();
     } else if (clusterSlug) {
-      const tema = await fetchJson(`${API_URL}/clusters/${encodeURIComponent(clusterSlug)}`);
+      const tema = await fetchMain(`${API_URL}/clusters/${encodeURIComponent(clusterSlug)}`, rota);
       if (tema) {
         page = clusterPage(tema);
         // O React monta já com o tema (utils/prerendered.js, prerenderedCluster)
@@ -764,7 +817,7 @@ export default async function handler(req, res) {
         status = 404;
       }
     } else if (seasonSlug) {
-      const data = await fetchJson(`${API_URL}/seasons/${encodeURIComponent(seasonSlug)}`);
+      const data = await fetchMain(`${API_URL}/seasons/${encodeURIComponent(seasonSlug)}`, rota);
       if (data) {
         page = seasonPage(data);
       } else {
@@ -772,11 +825,11 @@ export default async function handler(req, res) {
         status = 404;
       }
     } else if (isSeasons) {
-      const [list, faq] = await Promise.all([fetchJson(`${API_URL}/seasons`), fetchSiteFaq()]);
+      const [list, faq] = await Promise.all([fetchMain(`${API_URL}/seasons`, rota), fetchSiteFaq()]);
       if (faq) data.siteFaq = faq;
       page = seasonsIndexPage(list || [], faq || undefined);
     } else if (slug) {
-      const post = await fetchJson(`${API_URL}/posts/slug/${encodeURIComponent(slug)}`);
+      const post = await fetchMain(`${API_URL}/posts/slug/${encodeURIComponent(slug)}`, rota);
       const redirectTo = postRedirectPath(slug, post, req.query);
       if (redirectTo) {
         // 301: o Google transfere o endereço antigo para o novo; a CDN guarda 10 min
@@ -812,7 +865,7 @@ export default async function handler(req, res) {
     } else {
       // limit 48 = maior opção de "itens por página" da BlogHome: serve qualquer escolha
       const [list, pinned, highlights, faq] = await Promise.all([
-        fetchJson(`${API_URL}/posts/published?page=1&limit=48&excludePinned=1&fields=card`),
+        fetchMain(`${API_URL}/posts/published?page=1&limit=48&excludePinned=1&fields=card`, rota),
         fetchOptional(`${API_URL}/posts/pinned`),
         fetchOptional(`${API_URL}/posts/highlights`),
         fetchSiteFaq(),
@@ -842,9 +895,15 @@ export default async function handler(req, res) {
     );
     res.status(status).send(render(shell.html, page.head, page.body, page.root));
   } catch (err) {
-    // API fora do ar: entrega a SPA normal em vez de quebrar o site.
+    // API fora do ar mesmo depois da nova tentativa: 503 com o HTML do app no corpo.
+    // O leitor vê a página normal (o React busca o post no navegador) e o Google
+    // entende "volte depois", em vez de guardar um 200 com o título e a descrição da
+    // home (até 23/12/2026 saía assim, e vários posts ficavam iguais para o robô).
+    // no-store: a CDN não guarda; o próximo acesso tenta a API de novo.
+    console.warn(`[prerender] api_indisponivel motivo=${err?.motivo || "erro"} rota=${rota} status=503`);
     console.error("[prerender]", err);
     res.setHeader("Cache-Control", "no-store");
-    res.status(200).send(shell.html);
+    res.setHeader("Retry-After", PRERENDER_RETRY_AFTER);
+    res.status(503).send(shell.html);
   }
 }
