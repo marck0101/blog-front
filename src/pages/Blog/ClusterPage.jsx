@@ -7,6 +7,8 @@ import SubscribeForm from "../../components/SubscribeForm";
 import ClustersService from "../../services/clusters.service";
 import { normalizeImageUrl } from "../../utils/imageUrl";
 import GeneratedCover from "../../components/GeneratedCover";
+import CoverImage from "../../components/CoverImage";
+import { PILLAR_SIZES } from "../../utils/coverSrcSet";
 import { setPageContext, trackEvent } from "../../utils/analytics";
 import { clusterTitle } from "../../seo/site";
 import { ClusterSchema } from "../../components/StructuredData";
@@ -15,11 +17,15 @@ import { ClusterServices } from "../../components/ClusterServices/ClusterService
 import PageIntro from "../../components/PageIntro";
 import { temaIntro } from "../../seo/intros";
 
-function Cover({ post, className }) {
+// priority: capa do pilar, a maior imagem ao abrir no celular (LCP). O preload
+// sai do prerender com o mesmo PILLAR_SIZES (api/prerender.js, clusterPage)
+function Cover({ post, className, priority = false }) {
   const cover = normalizeImageUrl(post.coverImage);
   return (
     <div className={`shrink-0 aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 ${className}`}>
-      {cover ? (
+      {cover && priority ? (
+        <CoverImage src={cover} alt={post.coverImageAlt || ""} width={320} height={180} sizes={PILLAR_SIZES} priority className="w-full h-full object-cover" />
+      ) : cover ? (
         <img src={cover} alt={post.coverImageAlt || ""} width={320} height={180} loading="lazy" decoding="async" className="w-full h-full object-cover" />
       ) : (
         <GeneratedCover post={post} title={post.title} category={post.category} size="sm" />
@@ -118,7 +124,7 @@ export default function ClusterPage() {
               onClick={openPost(pillar, 0)}
               className="group mt-3 flex flex-col sm:flex-row gap-4 rounded-xl border-2 border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/30 p-4 transition hover:border-blue-400 hover:shadow-md"
             >
-              <Cover post={pillar} className="w-full sm:w-56" />
+              <Cover post={pillar} className="w-full sm:w-56" priority />
               <div className="min-w-0 flex-1">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                   {pillar.title}

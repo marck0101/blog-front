@@ -495,3 +495,35 @@ describe("navegação do blog no HTML que os bots leem", () => {
     expect(privacyPage().body).not.toContain('aria-label="Navegação do blog"');
   });
 });
+
+describe("preload da capa candidata a LCP", () => {
+  const capa = "https://storage.googleapis.com/b/covers/1796384943358.webp";
+
+  it("tema com pilar: preload da capa do pilar, com o sizes do <img> (PILLAR_SIZES)", () => {
+    const { head } = clusterPage({
+      cluster: { slug: "trafego-pago-medido", title: "Tráfego", description: "d" },
+      pillar: { _id: "1", slug: "pilar", title: "Pilar", coverImage: capa },
+      posts: [],
+    });
+    expect(head).toContain(`rel="preload" as="image" href="${capa}"`);
+    expect(head).toContain('imagesizes="(min-width: 640px) 224px, 100vw"');
+    expect(head).toContain("-800w.webp 800w");
+    expect(head).toContain('fetchpriority="high"');
+  });
+
+  it("tema sem pilar: sem preload (o LCP é texto)", () => {
+    const { head } = clusterPage({ cluster: { slug: "x", title: "X", description: "d" }, pillar: null, posts: [{ _id: "2", slug: "s", title: "S", coverImage: capa }] });
+    expect(head).not.toContain('rel="preload" as="image"');
+  });
+
+  it("/seasons: preload da capa da 1ª season, com o sizes da grade", () => {
+    const { head } = seasonsIndexPage([{ slug: "a", title: "A", episodes: 2, coverImage: capa }, { slug: "b", title: "B", episodes: 1 }], { seasons: [] });
+    expect(head).toContain(`rel="preload" as="image" href="${capa}"`);
+    expect(head).toContain('imagesizes="(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw"');
+  });
+
+  it("/seasons sem capa: sem preload", () => {
+    const { head } = seasonsIndexPage([{ slug: "a", title: "A", episodes: 2 }], { seasons: [] });
+    expect(head).not.toContain('rel="preload" as="image"');
+  });
+});

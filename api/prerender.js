@@ -42,7 +42,7 @@ import { ABOUT_DESCRIPTION, ABOUT_HTML, ABOUT_TITLE, ABOUT_URL, aboutSchema } fr
 import { paginaIntro, seasonIntro, temaIntro } from "../src/seo/intros.js";
 import { PRE_DESCRIPTION, PRE_FAQ, PRE_H1, PRE_CHECKS, PRE_STEPS, PRE_NOT, PRE_NOT_NOTE, PRE_TITLE, PRE_URL, preDiagnosticoSchema } from "../src/seo/preDiagnostico.js";
 import { PRIVACY_DESCRIPTION, PRIVACY_HTML, PRIVACY_TITLE, PRIVACY_UPDATED } from "../src/seo/privacy.js";
-import { coverSrcSet, GRID_SIZES } from "../src/utils/coverSrcSet.js";
+import { coverSrcSet, GRID_SIZES, PILLAR_SIZES, SEASONS_GRID_SIZES } from "../src/utils/coverSrcSet.js";
 import { authorNumbered, tocItems, withHeadingIds } from "../src/utils/headings.js";
 import { clusterLinks } from "../src/utils/clusterLinks.js";
 import { PRE_DIAGNOSTICO_LINK, TEMAS, temaUrl } from "../src/utils/temas.js";
@@ -122,11 +122,12 @@ function dataScript(data) {
 }
 
 // Capa candidata a LCP: o download começa junto com o JS, sem esperar React + API
-function imagePreload(url) {
+// sizes precisa ser o mesmo do <img>, senão o navegador baixa duas versões
+function imagePreload(url, sizes = GRID_SIZES) {
   if (!url) return "";
   const srcset = coverSrcSet(url);
   return srcset
-    ? `<link rel="preload" as="image" href="${esc(url)}" imagesrcset="${esc(srcset)}" imagesizes="${esc(GRID_SIZES)}" fetchpriority="high" />`
+    ? `<link rel="preload" as="image" href="${esc(url)}" imagesrcset="${esc(srcset)}" imagesizes="${esc(sizes)}" fetchpriority="high" />`
     : `<link rel="preload" as="image" href="${esc(url)}" fetchpriority="high" />`;
 }
 
@@ -476,6 +477,8 @@ export function seasonsIndexPage(seasons, faq = resolveSiteFaq()) {
     type: "website",
     robots: ROBOTS_INDEX,
     schema: seasonsIndexSchema(seasons, faq.seasons),
+    // A capa da 1ª season é o LCP no celular (ver SeasonCard com priority)
+    extra: imagePreload(seasons[0]?.coverImage, SEASONS_GRID_SIZES),
   });
 
   const items = seasons
@@ -620,6 +623,8 @@ export function clusterPage({ cluster, pillar, posts = [] }) {
     type: "website",
     robots: ROBOTS_INDEX,
     schema: clusterSchema(cluster, pillar, posts),
+    // Com pilar, a capa dele é o LCP no celular (ver Cover com priority em ClusterPage)
+    extra: pillar ? imagePreload(pillar.coverImage, PILLAR_SIZES) : "",
   });
 
   const item = (p) =>

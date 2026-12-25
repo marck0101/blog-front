@@ -12,3 +12,9 @@ export function coverSrcSet(url) {
 
 // Largura exibida da capa na grade (3 colunas em max-w-5xl, 2 no tablet, 1 no celular)
 export const GRID_SIZES = "(min-width: 768px) 310px, (min-width: 640px) 50vw, 100vw";
+
+// Capa do pilar em /temas/:slug (largura toda no celular, 224px ao lado do texto)
+export const PILLAR_SIZES = "(min-width: 640px) 224px, 100vw";
+
+// Grade de /seasons (3 colunas a partir de lg, 2 no tablet, 1 no celular)
+export const SEASONS_GRID_SIZES = "(min-width: 1024px) 310px, (min-width: 640px) 50vw, 100vw";
