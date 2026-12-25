@@ -16,6 +16,7 @@ import { Loading, Skeleton } from "../../components/Skeleton";
 import { ClusterServices } from "../../components/ClusterServices/ClusterServices";
 import PageIntro from "../../components/PageIntro";
 import { temaIntro } from "../../seo/intros";
+import { prerenderedCluster } from "../../utils/prerendered";
 
 // priority: capa do pilar, a maior imagem ao abrir no celular (LCP). O preload
 // sai do prerender com o mesmo PILLAR_SIZES (api/prerender.js, clusterPage)
@@ -37,18 +38,27 @@ function Cover({ post, className, priority = false }) {
 // /temas/:slug — o artigo principal do tema (pilar) e os relacionados (R-CLU-03)
 export default function ClusterPage() {
   const { slug } = useParams();
-  // Resultado guardado junto com o slug: trocou de tema, volta a "carregando"
-  const [result, setResult] = useState({ slug: null, data: null });
+  // Resultado guardado junto com o slug: trocou de tema, volta a "carregando".
+  // Na primeira visita, o tema já vem no HTML (api/prerender.js): sem esqueleto e
+  // sem esperar a API, a capa do pilar (LCP) aparece no primeiro render.
+  const [result, setResult] = useState(() => {
+    const pre = prerenderedCluster(slug);
+    return pre ? { slug, data: pre } : { slug: null, data: null };
+  });
   const loading = result.slug !== slug;
   const data = loading ? null : result.data;
 
   useEffect(() => {
     let cancelled = false;
+    setPageContext({ page_type: "cluster", cluster_slug: slug });
+    // Já veio do prerender para este slug: não busca de novo
+    if (result.slug === slug && result.data) return undefined;
     ClustersService.getPublicOne(slug)
       .then((res) => { if (!cancelled) setResult({ slug, data: res }); })
       .catch(() => { if (!cancelled) setResult({ slug, data: null }); });
-    setPageContext({ page_type: "cluster", cluster_slug: slug });
     return () => { cancelled = true; };
+    // result fica de fora de propósito: só a troca de slug dispara a busca
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
   if (loading) {

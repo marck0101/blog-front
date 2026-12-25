@@ -5,6 +5,7 @@
 //                           siteFaq: { blog, seasons } (só /blog e /seasons, OPS-01);
 //                           home: { posts, total, pinned, highlights } (só /blog);
 //                           seasonEpisodes, related: { postId, posts } (só /blog/:slug)
+//                           clusterPage: { cluster, pillar, posts } (só /temas/:slug)
 //   prerendered-post      → o post de /blog/:slug
 //   prerendered-not-found → slug que o prerender já respondeu como 404
 // Com eles o primeiro render já sai completo: sem esperar a API e sem a página
@@ -55,4 +56,15 @@ export function prerenderedHome() {
 
 export function markHomeUsed() {
   homeUsed = true;
+}
+
+// /temas/:slug: { cluster, pillar, posts } da mesma API que ClustersService.getPublicOne.
+// Vale uma vez e só para o tema pré-renderizado (navegar para outro tema busca na API).
+let clusterUsed = false;
+
+export function prerenderedCluster(slug) {
+  const page = data.clusterPage;
+  if (clusterUsed || !page || page.cluster?.slug !== slug) return null;
+  clusterUsed = true;
+  return page;
 }

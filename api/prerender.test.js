@@ -511,6 +511,23 @@ describe("preload da capa candidata a LCP", () => {
     expect(head).toContain('fetchpriority="high"');
   });
 
+  it("tema com pilar: a capa do pilar já aparece no HTML, com o mesmo srcset e sizes", () => {
+    const { root } = clusterPage({
+      cluster: { slug: "trafego-pago-medido", title: "Tráfego", description: "d" },
+      pillar: { _id: "1", slug: "pilar", title: "Pilar", coverImage: capa, coverImageAlt: "Capa <x>" },
+      posts: [],
+    });
+    expect(root).toContain(`<img src="${capa}"`);
+    expect(root).toContain('sizes="(min-width: 640px) 224px, 100vw"');
+    expect(root).toContain('alt="Capa &lt;x&gt;"');
+    expect(root).not.toContain('loading="lazy"');
+  });
+
+  it("/seasons: a capa da 1ª season já aparece no HTML", () => {
+    const { root } = seasonsIndexPage([{ slug: "a", title: "A", episodes: 2, coverImage: capa }], { seasons: [] });
+    expect(root).toContain(`<img src="${capa}"`);
+  });
+
   it("tema sem pilar: sem preload (o LCP é texto)", () => {
     const { head } = clusterPage({ cluster: { slug: "x", title: "X", description: "d" }, pillar: null, posts: [{ _id: "2", slug: "s", title: "S", coverImage: capa }] });
     expect(head).not.toContain('rel="preload" as="image"');
