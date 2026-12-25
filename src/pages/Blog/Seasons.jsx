@@ -82,8 +82,8 @@ export default function Seasons() {
 
         {!loading && seasons.length > 0 && (
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {seasons.map((season) => (
-              <SeasonCard key={season.slug} season={season} />
+            {seasons.map((season, i) => (
+              <SeasonCard key={season.slug} season={season} priority={i === 0} />
             ))}
           </div>
         )}

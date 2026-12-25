@@ -4,6 +4,8 @@ import { normalizeImageUrl } from "../../utils/imageUrl";
 import { formatMinutes } from "../../utils/readingTime";
 import { seasonStatus, useSeasonProgress } from "../../utils/seasonProgress";
 import GeneratedCover from "../GeneratedCover";
+import CoverImage from "../CoverImage";
+import { SEASONS_GRID_SIZES } from "../../utils/coverSrcSet";
 
 /** Barra "2 de 4 lidos" — some quando a pessoa ainda não começou */
 export function SeasonProgressBar({ readCount, total, className = "" }) {
@@ -39,7 +41,8 @@ export function SeasonProgressBar({ readCount, total, className = "" }) {
  * Card de season (/seasons e destaque da home): capa, episódios, tempo total
  * e progresso de leitura. Quem já começou vai direto ao próximo episódio.
  */
-export default function SeasonCard({ season, headingLevel = "h2" }) {
+// priority: 1º card de /seasons, LCP no celular (preload em api/prerender.js)
+export default function SeasonCard({ season, headingLevel = "h2", priority = false }) {
   const progress = useSeasonProgress();
   const status = seasonStatus(progress, season.slug, season.episodeSlugs);
   const cover = normalizeImageUrl(season.coverImage);
@@ -51,7 +54,9 @@ export default function SeasonCard({ season, headingLevel = "h2" }) {
     <article className="group h-full flex flex-col rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden transition hover:border-blue-400 hover:shadow-md">
       <Link to={`/seasons/${season.slug}`} className="flex-1 flex flex-col">
         <div className="aspect-video bg-gray-100 dark:bg-gray-800 overflow-hidden">
-          {cover ? (
+          {cover && priority ? (
+            <CoverImage src={cover} alt="" width={640} height={360} sizes={SEASONS_GRID_SIZES} priority className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+          ) : cover ? (
             <img src={cover} alt="" width={640} height={360} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
           ) : (
             <GeneratedCover title={season.title} categoryLabel="Season" />

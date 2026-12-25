@@ -29,3 +29,25 @@ describe("readBlock", () => {
     expect(prerendered("categories")).toBeUndefined();
   });
 });
+
+describe("prerenderedCluster", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    const tema = { cluster: { slug: "trafego-pago-medido", title: "T" }, pillar: { slug: "p" }, posts: [] };
+    document.body.innerHTML = `<script type="application/json" id="prerendered-data">${JSON.stringify({ clusterPage: tema })}</script>`;
+  });
+
+  it("entrega o tema pré-renderizado uma vez, só para o mesmo slug", async () => {
+    const { prerenderedCluster } = await import("./prerendered");
+    expect(prerenderedCluster("outro-tema")).toBeNull();
+    expect(prerenderedCluster("trafego-pago-medido")?.pillar.slug).toBe("p");
+    // Voltar ao tema depois de navegar busca de novo na API
+    expect(prerenderedCluster("trafego-pago-medido")).toBeNull();
+  });
+
+  it("sem o bloco: null (a página busca na API)", async () => {
+    document.body.innerHTML = "";
+    const { prerenderedCluster } = await import("./prerendered");
+    expect(prerenderedCluster("trafego-pago-medido")).toBeNull();
+  });
+});
