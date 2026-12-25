@@ -101,6 +101,38 @@ Padrão do cofre: [[Medição e eventos]] (um contêiner GTM web para todos os s
 
 4. Só depois, definir `VITE_GTM_ID` na Vercel (Production) e fazer novo deploy. Para voltar ao modo direto, apague a variável e refaça o deploy.
 
+## Aceite único dos quatro sites (desligado até a decisão D2)
+
+Um aceite de cookies só para `marck0101.com.br` (e `www`), `blog.`, `servicos.` e `lp.marck0101.com.br`. **Desligado por padrão**: sem a variável, cada site guarda a escolha como antes, na própria chave do `localStorage`. Os quatro precisam ser ligados **juntos** (mesmo dia, um deploy atrás do outro), senão quem aceitou num site ligado vê o banner antigo no outro.
+
+| Site | Variável de build (Production) | Como ligar |
+|---|---|---|
+| blog-front | `VITE_CONSENT_SHARED=1` | Vercel > Settings > Environment Variables, novo deploy |
+| catalog0101 | `NEXT_PUBLIC_CONSENT_SHARED=1` | Vercel > Settings > Environment Variables, novo deploy |
+| personal-portfolio | `REACT_APP_CONSENT_SHARED=1` | Netlify > Site configuration > Environment variables, novo deploy |
+| LP-marketing | `CONSENT_SHARED=1` | Netlify > Site configuration > Environment variables, novo deploy |
+
+Qualquer outro valor (ou nenhum) = desligado. Para desligar, apague a variável e refaça o deploy.
+
+**Cookie** `m0101_consent`, valor `v1|AAAA-MM-DD|a1d0`:
+- `v1`: versão do formato. Versão desconhecida = sem resposta (o banner volta).
+- `AAAA-MM-DD`: data da escolha (UTC). Mais de 180 dias, ou data no futuro = sem resposta.
+- `a1`/`a0`: análise (GA4, Clarity) sim/não. `d1`/`d0`: anúncios, reservado. Na v1 os sites gravam sempre `d0` e ignoram `d1`.
+- Atributos: `Domain=.marck0101.com.br; Path=/; Max-Age=15552000` (180 dias)`; SameSite=Lax; Secure` (em https). Fora de `*.marck0101.com.br` (localhost, prévias) o cookie fica só no host, sem `Domain`.
+- Dois `m0101_consent` ao mesmo tempo (host e domínio): vale o mais recente; no empate, o "não".
+
+**Com a variável ligada:**
+- Sem cookie = sem resposta = "não": o banner aparece e nada de medição carrega.
+- Recusar e Aceitar têm o mesmo peso visual. O texto do banner e a seção "Aceite único nos quatro endereços" da política são iguais nos quatro sites.
+- Aceitar grava `a1d0` e libera só análise: `analytics_storage` granted, `ad_storage`, `ad_user_data` e `ad_personalization` denied. Nenhum site libera anúncio (o blog não carrega o Pixel da Meta; o site principal deixa de liberar `ad_*`).
+- Recusar ou revogar ("Preferências de cookies" no rodapé, depois Recusar) grava `a0d0`, vale para os quatro e para a medição na página aberta.
+- A chave antiga (`cookiesAccepted`, `cookieConsent`, `marck0101:consent:v1`, `marck0101:lp:consent:v1`) **não** vira aceite: quem só tem a chave antiga vê o banner de novo.
+- `?notrack=1` (navegador do autor) continua vencendo o aceite.
+
+A função (ler, gravar, revogar) é a mesma nos quatro repositórios, com os mesmos casos de teste: `blog-front/src/utils/consentimentoUnico.js`, `catalog0101/src/lib/consentimentoUnico.ts` (com a cópia ES5 do `<head>`), `personal-portfolio/src/utils/consentimentoUnico.js` + bloco ES5 no `public/index.html`, e `LP-marketing/js/consent.js` (bloco ES5). Mudou o formato? Mude nos quatro e suba para `v2`.
+
+No blog: `consentShared()`, `analyticsAllowed()`, `adsAllowed()`, `consentAnswered()` e `saveConsentChoice()` em `src/utils/analytics.js`; banner em `src/components/CookieBanner`; seção da política em `PRIVACY_ACEITE_UNICO_HTML` (`src/seo/privacy.js`), só na página React: o `api/prerender.js` continua com o texto de hoje (troca junto com o #109, para não conflitar). Testes: `src/utils/consentimentoUnico.test.js` e `src/utils/analytics.consentUnico.test.jsx`.
+
 ## Padrões de interface do painel
 
 - **Modo tutorial do painel** (Recursos do blog, global, **desligado por padrão**): desligado = menu clássico em 3 grupos (`ADMIN_MENU_CLASSICO`), sem "?", sem "Comece aqui" no menu e sem textos de apoio; ligado = o menu e a ajuda abaixo. Quem lê é `useAdminTutorial()` (`utils/features.js`); telas novas só mostram "?" e apoio sob essa condição. `/admin/comece-aqui` abre pelo endereço nos dois modos.

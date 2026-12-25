@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro.
 
+## 25/12/2026 · T6 · aceite único dos quatro sites, desligado por variável
+
+- Pedido T6 da fila de conversão. Fica **desligado** até a decisão D2 do Marcos: só liga com `VITE_CONSENT_SHARED=1` no build, junto com os outros três sites.
+- Cookie `m0101_consent` em `.marck0101.com.br` (`Path=/`, 180 dias, `SameSite=Lax`, `Secure`), valor `v1|AAAA-MM-DD|a1d0` (versão, data da escolha, análise sim/não, anúncios reservado e sempre `d0`). A escolha feita em qualquer um dos quatro sites vale para os outros; revogar num vale para todos.
+- Ligado: sem cookie = "não" e banner aberto; Recusar com o mesmo destaque de Aceitar; texto do banner e da política igual nos quatro; só análise (`ad_storage`, `ad_user_data` e `ad_personalization` negados); a chave antiga não vira aceite; `?notrack=1` continua vencendo.
+- Desligado (padrão), tudo igual a antes. Formato, como ligar e o que muda: `docs/OPERACAO.md`, "Aceite único dos quatro sites".
+- No blog, com a variável ligada: o Pixel da Meta não carrega (anúncios), o GA4 direto ganha `consent default` com anúncios negados, e a política mostra a seção 8 (só na página React; o prerender fica igual, para não conflitar com o #109). `TerminalOffer` passa a perguntar "já respondeu?" pela mesma função do banner.
+- **Testes:** `src/utils/consentimentoUnico.test.js` (formato, mesmos casos dos outros repositórios) e `src/utils/analytics.consentUnico.test.jsx` (desligado = igual; ligado: sem cookie, aceitar, recusar, cookie de outro site, revogar, chave antiga, notrack, banner).
+
 ## 23/12/2026 · season com título próprio quando o nome é longo
 
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
