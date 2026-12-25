@@ -523,6 +523,12 @@ describe("preload da capa candidata a LCP", () => {
     expect(root).not.toContain('loading="lazy"');
   });
 
+  it("/blog sem filtro: a capa do 1º fixado já aparece no HTML; com filtro, não", () => {
+    const home = { posts: [], pinned: [{ _id: "1", slug: "f", title: "F", coverImage: capa, coverImageAlt: "Capa" }] };
+    expect(homePage(home, true, { blog: [] }).root).toContain(`<img src="${capa}"`);
+    expect(homePage(home, false, { blog: [] }).root).not.toContain("<img");
+  });
+
   it("/seasons: a capa da 1ª season já aparece no HTML", () => {
     const { root } = seasonsIndexPage([{ slug: "a", title: "A", episodes: 2, coverImage: capa }], { seasons: [] });
     expect(root).toContain(`<img src="${capa}"`);

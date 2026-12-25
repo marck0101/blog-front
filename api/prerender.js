@@ -464,6 +464,7 @@ export function homePage(home, withPreload, faq) {
   const root = listRoot(`
       <h1>${esc(SITE_NAME)}</h1>
       <p>${esc(HOME_DESCRIPTION)} Sobre o autor: <a href="${PORTFOLIO_URL}" rel="author">${esc(AUTHOR_NAME)}</a>.</p>
+      ${withPreload ? coverImgHtml(home.pinned[0]?.coverImage, home.pinned[0]?.coverImageAlt, GRID_SIZES) : ""}
       <ul>
           ${items}
       </ul>
