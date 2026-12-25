@@ -70,9 +70,10 @@
     // Visual padrão: Relatório de campo (src/styles/relatorio.css). Fora do painel.
     if (!admin) {
       document.documentElement.classList.add("relatorio");
-      // Só a fonte do título já a caminho (o título costuma ser o LCP); a do corpo
-      // não disputa banda com ele e entra com font-display: swap.
-      document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces-600.woff2">');
+      // Já a caminho: título (LCP) e Plex Mono da linha de dados (9 KB, CLS).
+      // O corpo não disputa banda e entra com font-display: swap.
+      for (var f of ["fraunces-600", "plex-mono-400"])
+        document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/' + f + '.woff2">');
     }
   }
   document.documentElement.style.colorScheme = t;
