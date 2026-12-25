@@ -5,7 +5,7 @@ import { getAttribution } from "../../utils/attribution";
 import { jaAssina, marcarAssinante } from "../../utils/newsletterAssinante";
 import { Loading, Skeleton } from "../Skeleton";
 
-// location: onde o formulário está ("home" | "post" | "post_meio" | "tema" | "season" | "seasons"),
+// location: onde o formulário está ("home" | "home_topo" | "post" | "post_meio" | "tema" | "season" | "seasons"),
 // para comparar conversão por página. Toda página nova passa o seu: o padrão "home" mistura as origens
 // postSlug: post em que a pessoa assinou (métrica "posts que mais geram assinantes")
 // compact: uma linha (email + botão, todos os temas); "Escolher temas" abre o completo

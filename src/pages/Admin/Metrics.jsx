@@ -22,7 +22,8 @@ const PERIODS = [
 ];
 
 const LOCATION_LABELS = {
-  home: "Página inicial",
+  home: "Página inicial (fim)",
+  home_topo: "Página inicial (topo)",
   post: "Fim de um post",
   post_meio: "Meio de um post",
   tema: "Página de tema",

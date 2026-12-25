@@ -306,13 +306,17 @@ export default function BlogHome() {
               </a>
               .
             </p>
-            <a
-              href="#assinar"
-              onClick={() => trackEvent("newsletter_cta_click", { link_location: "hero" })}
-              className="mt-6 inline-flex items-center px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
-            >
-              Assinar a newsletter
-            </a>
+            {/* Inscrição no próprio topo (T8, 25/12/2026): antes o botão só rolava até a caixa do
+                fim, a ~5.500 px. A caixa do fim continua; esta tem anchorId próprio para o
+                #assinar do cabeçalho seguir indo para a do fim. */}
+            <div className="mt-6 max-w-xl text-left" data-testid="home-topo-inscricao">
+              <SubscribeForm
+                compact
+                location="home_topo"
+                anchorId="assinar-topo"
+                title="Receba os próximos artigos por e-mail"
+              />
+            </div>
           </div>
 
           <img
