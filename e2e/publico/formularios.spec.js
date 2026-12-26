@@ -89,3 +89,40 @@ test.describe("newsletter", () => {
     await expect(page.getByText("Inscrição realizada!")).toHaveCount(0);
   });
 });
+
+test.describe("pré-diagnóstico", () => {
+  test("formulário curto envia com a origem (?ref=lp e ?de=) e mostra o que acontece depois", async ({ page, api }) => {
+    await page.goto("/pre-diagnostico?ref=lp&de=/blog/" + POST.slug + "&utm_source=lp&utm_medium=referral");
+    // WhatsApp continua sendo a primeira opção da página
+    await expect(page.locator("main a").first()).toContainText("Pedir pelo WhatsApp");
+
+    await page.getByLabel("Site ou nome do negócio").fill("loja-teste.example");
+    await page.getByLabel("Cidade").fill("Cidade Teste");
+    await page.getByLabel("Seu e-mail ou WhatsApp").fill("(55) 99999-0000");
+    await page.getByRole("button", { name: "Enviar pedido" }).click();
+
+    await expect(page.getByRole("status").filter({ hasText: "Pedido recebido." })).toBeVisible();
+
+    const envios = api.doMetodo("POST", "/leads/pre-diagnostico");
+    expect(envios).toHaveLength(1);
+    expect(envios[0].corpo).toMatchObject({
+      negocio: "loja-teste.example",
+      cidade: "Cidade Teste",
+      contato: "(55) 99999-0000",
+      source: { path: "/pre-diagnostico", ref: "lp", from: `/blog/${POST.slug}`, utmSource: "lp", utmMedium: "referral" },
+    });
+  });
+
+  test("erro da API mostra a mensagem e o WhatsApp como saída", async ({ page, api }) => {
+    api.respostas["POST /leads/pre-diagnostico"] = { status: 429, body: { error: "Muitas tentativas. Tente de novo em alguns minutos." } };
+    await page.goto("/pre-diagnostico");
+    await page.getByLabel("Site ou nome do negócio").fill("loja-teste.example");
+    await page.getByLabel("Cidade").fill("Cidade Teste");
+    await page.getByLabel("Seu e-mail ou WhatsApp").fill("pessoa@exemplo.test");
+    await page.getByRole("button", { name: "Enviar pedido" }).click();
+    const alerta = page.getByRole("alert");
+    await expect(alerta).toContainText("Muitas tentativas.");
+    await expect(alerta.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+    await expect(page.getByText("Pedido recebido.")).toHaveCount(0);
+  });
+});
