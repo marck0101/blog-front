@@ -80,8 +80,8 @@ export default function BlogFooter() {
             </Link>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-300 mt-3 leading-relaxed">
-            Blog do Marcos Henrique Corrêa sobre marketing digital, tráfego pago e
-            growth. Estratégias práticas para quem quer resultados reais.
+            Blog do Marcos Henrique Corrêa sobre tráfego pago, dados e código: o
+            que eu testo em campanhas e sites, com os números e as fontes.
           </p>
           <a
             href="https://marck0101.com.br/"

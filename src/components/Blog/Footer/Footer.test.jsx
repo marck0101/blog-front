@@ -39,3 +39,13 @@ describe("Rodapé: páginas que precisam de link interno", () => {
     expect(internos.some((h) => h.includes("utm_"))).toBe(false);
   });
 });
+
+describe("Rodapé: texto de apresentação", () => {
+  // Mesma linha do topo da home (D6, 26/12/2026): sem prometer resultado.
+  it("descreve o blog sem prometer resultado", () => {
+    const { container } = renderFooter();
+    const texto = container.textContent;
+    expect(texto).toContain("sobre tráfego pago, dados e código");
+    expect(texto).not.toMatch(/resultados reais/i);
+  });
+});

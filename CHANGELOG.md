@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 26/12/2026 · rodapé sem prometer resultado
+
+- Pedido do Marcos (26/12), na mesma linha do topo da home (D6, opção A): o texto de apresentação do rodapé deixa de dizer "Estratégias práticas para quem quer resultados reais".
+- Texto novo: "Blog do Marcos Henrique Corrêa sobre tráfego pago, dados e código: o que eu testo em campanhas e sites, com os números e as fontes."
+- **Teste:** `Footer.test.jsx` confere o texto novo e barra "resultados reais".
+
 ## 25/12/2026 · T1 · prerender devolve 503 quando a API não responde
 
 - Item T1 da fila de conversão de 23/12. Quando a API não respondia em 6 s (ela leva ~11 s para acordar depois de parada), o `catch` do `api/prerender.js` devolvia o `index.html` cru com **200**: título "Marcos Henrique Corrêa | Blog de marketing, tráfego e dev" e a descrição da home em qualquer post. Em 23/12 a primeira leitura de 4 posts veio assim; o Google veria vários posts iguais.
