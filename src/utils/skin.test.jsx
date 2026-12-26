@@ -165,15 +165,17 @@ describe("theme-init.js", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("sem escolha salva: Relatório de campo, pré-carrega só a fonte do título (sem CSS de época)", () => {
+  it("sem escolha salva: Relatório de campo, pré-carrega a fonte do título e a Plex Mono (sem CSS de época)", () => {
     run();
     expect(has("raiz")).toBe(false);
     expect(has("relatorio")).toBe(true);
-    expect(document.write).toHaveBeenCalledTimes(1);
-    const html = document.write.mock.calls[0][0];
-    // Uma fonte só: a do corpo não disputa banda com o título (LCP).
-    expect(html.match(/rel="preload"/g)).toHaveLength(1);
+    expect(document.write).toHaveBeenCalledTimes(2);
+    const html = document.write.mock.calls.map((c) => c[0]).join("");
+    // Título (LCP) e a linha de dados do post (CLS); a do corpo não disputa banda.
+    expect(html.match(/rel="preload"/g)).toHaveLength(2);
     expect(html).toContain('href="/fonts/fraunces-600.woff2"');
+    expect(html).toContain('href="/fonts/plex-mono-400.woff2"');
+    expect(html).not.toContain("plex-sans");
     expect(document.write).not.toHaveBeenCalledWith(expect.stringContaining(SKIN_CSS_HREF));
   });
 

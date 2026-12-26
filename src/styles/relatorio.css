@@ -42,7 +42,11 @@
   src: url("/fonts/plex-mono-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  /* optional, não swap: a troca de fonte na linha de dados do post (autor,
+     data, minutos) mudava a quebra e empurrava a Resposta direta (CLS ~0,15
+     no Lighthouse mobile de 24/12). Com o preload do theme-init, quase sempre
+     chega a tempo; se não chegar, a página fica na monoespaçada do sistema. */
+  font-display: optional;
 }
 
 html.relatorio {
