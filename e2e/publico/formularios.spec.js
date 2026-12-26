@@ -80,6 +80,29 @@ test.describe("newsletter", () => {
     expect(envio.corpo).toMatchObject({ name: "Leitora", email: "leitora@exemplo.test", categories: ["negocios"], source: { location: "tema", path: "/temas/medicao" } });
   });
 
+  for (const largura of [390, 1280]) {
+    test(`home: inscrição no topo aparece sem rolar (${largura} px) e vai com location home_topo`, async ({ page, api }) => {
+      await page.setViewportSize({ width: largura, height: largura < 768 ? 844 : 800 });
+      await page.goto("/blog");
+      // D6 (26/12/2026): texto do topo, opção A
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tráfego pago, dados e código, medidos de ponta a ponta.");
+      await expect(page.getByText("O que eu testo em campanhas e sites, com os números, as fontes e o que não deu certo.", { exact: false })).toBeVisible();
+      const topo = page.getByTestId("home-topo-inscricao");
+      const email = topo.getByLabel("Seu email");
+      await expect(email).toBeInViewport();
+      await expect(topo.getByRole("button", { name: "Assinar" })).toBeInViewport();
+      // A caixa do fim continua, com a âncora do link "Assinar" do cabeçalho
+      await expect(page.locator("section#assinar")).toHaveCount(1);
+      await expect(page.locator("section#assinar-topo")).toHaveCount(1);
+
+      await email.fill("leitora@exemplo.test");
+      await topo.getByRole("button", { name: "Assinar" }).click();
+      await expect(topo.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+      const [envio] = api.doMetodo("POST", "/subscribers");
+      expect(envio.corpo).toMatchObject({ email: "leitora@exemplo.test", source: { location: "home_topo", path: "/blog" } });
+    });
+  }
+
   test("email já inscrito (409) avisa sem mostrar sucesso", async ({ page, api }) => {
     api.respostas["POST /subscribers"] = { status: 409, body: { error: "duplicado" } };
     await page.goto("/temas/medicao");

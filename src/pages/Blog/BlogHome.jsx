@@ -290,13 +290,12 @@ export default function BlogHome() {
         <div className="max-w-5xl mx-auto px-6 py-16 md:py-20 flex flex-col md:flex-row items-center gap-10">
           <div className="flex-1 text-center md:text-left">
             <h1 id="hero-titulo" className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight md:leading-10">
-              Marketing que converte.
-              <br />
-              Conteúdo que cresce.
+              Tráfego pago, dados e código, medidos de ponta a ponta.
             </h1>
+            {/* Texto do topo: decisão D6 do Marcos (26/12/2026), opção A do PR #110. */}
             <p className="mt-4 text-base text-gray-500 dark:text-gray-300 leading-relaxed max-w-xl">
-              Estratégias de tráfego pago, growth e marketing digital para quem
-              quer resultados reais. Por{" "}
+              O que eu testo em campanhas e sites, com os números, as fontes e o
+              que não deu certo. Por{" "}
               <a
                 href={PORTFOLIO_URL}
                 rel="author"
@@ -306,13 +305,17 @@ export default function BlogHome() {
               </a>
               .
             </p>
-            <a
-              href="#assinar"
-              onClick={() => trackEvent("newsletter_cta_click", { link_location: "hero" })}
-              className="mt-6 inline-flex items-center px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
-            >
-              Assinar a newsletter
-            </a>
+            {/* Inscrição no próprio topo (T8, 25/12/2026): antes o botão só rolava até a caixa do
+                fim, a ~5.500 px. A caixa do fim continua; esta tem anchorId próprio para o
+                #assinar do cabeçalho seguir indo para a do fim. */}
+            <div className="mt-6 max-w-xl text-left" data-testid="home-topo-inscricao">
+              <SubscribeForm
+                compact
+                location="home_topo"
+                anchorId="assinar-topo"
+                title="Receba os próximos artigos por e-mail"
+              />
+            </div>
           </div>
 
           <img

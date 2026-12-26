@@ -38,6 +38,16 @@ Formato livre, mais recente primeiro.
 - No blog, com a variável ligada: o Pixel da Meta não carrega (anúncios), o GA4 direto ganha `consent default` com anúncios negados, e a política mostra a seção 8 (só na página React; o prerender fica igual, para não conflitar com o #109). `TerminalOffer` passa a perguntar "já respondeu?" pela mesma função do banner.
 - **Testes:** `src/utils/consentimentoUnico.test.js` (formato, mesmos casos dos outros repositórios) e `src/utils/analytics.consentUnico.test.jsx` (desligado = igual; ligado: sem cookie, aceitar, recusar, cookie de outro site, revogar, chave antiga, notrack, banner).
 
+## 25/12/2026 · inscrição no topo da home do blog
+
+- Item T8 da fila de conversão (P-20261225-11). O único formulário da home ficava a cerca de 5.550 px, numa página de 6.470 px, e o botão "Assinar a newsletter" do topo só rolava até lá.
+- O topo passa a ter o `SubscribeForm` compacto (e-mail e "Assinar", com "Escolher temas" para abrir o completo), com `location="home_topo"` e âncora própria (`#assinar-topo`). A caixa do fim continua igual, com `#assinar`, então o "Assinar" do cabeçalho e do rodapé segue levando para ela. Quem já assina vê só a linha de agradecimento.
+- Sai o `newsletter_cta_click` do botão do hero, porque o botão não existe mais. O funil passa a ser medido por `newsletter_form_start` e `generate_lead` com `form_location: home_topo`.
+- Painel (Métricas): "Página inicial" vira "Página inicial (fim)", e entra "Página inicial (topo)" para `home_topo`.
+- Texto do topo (decisão D6 do Marcos, 26/12, opção A): título "Tráfego pago, dados e código, medidos de ponta a ponta." e subtítulo "O que eu testo em campanhas e sites, com os números, as fontes e o que não deu certo. Por Marcos Henrique Corrêa." Saem "Marketing que converte. Conteúdo que cresce." e o "resultados reais", que prometia resultado. O `<title>` e a descrição da página não mudam.
+- Sem teste A/B, porque o tráfego é pequeno. A comparação é por período, pelo banco: `source.location` `home_topo` contra `home`.
+- **Teste:** `e2e/publico/formularios.spec.js` confere que o campo e o botão aparecem sem rolar em 390 e 1280 px, que o envio vai com `location: home_topo` e que as duas âncoras existem.
+
 ## 23/12/2026 · season com título próprio quando o nome é longo
 
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
