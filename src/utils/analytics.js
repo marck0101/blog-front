@@ -2,6 +2,7 @@
 // gravações), Google Analytics 4 e Meta Pixel. Só rodam no domínio de produção, fora do
 // /admin e só depois que o visitante clicou em Aceitar no banner de cookies.
 import { aiSource, getAttribution } from "./attribution";
+import { readConsent, revokeConsent, writeConsent } from "./consentimentoUnico";
 
 const CLARITY_ID = "yv1fb9k675";
 const GA_ID = "G-YMX46P4H2P";
@@ -24,15 +25,51 @@ export const CONSENT_KEY = "cookiesAccepted";
 // Reabre o banner (botão "Preferências de cookies" no rodapé)
 export const PREFERENCES_EVENT = "cookie-preferences";
 
+// Aceite único dos quatro sites (cookie m0101_consent em .marck0101.com.br, ver
+// src/utils/consentimentoUnico.js e docs/OPERACAO.md). Desligado por padrão: só com
+// VITE_CONSENT_SHARED=1 no build. Lido na hora, não no import, para os testes trocarem.
+export const consentShared = () => import.meta.env.VITE_CONSENT_SHARED === "1";
+
 // LGPD: só "all" (clicou em Aceitar) libera. Sem resposta, "essential" ou sem
 // localStorage = GA4, Clarity e Pixel não carregam e nenhuma requisição sai para eles.
+// Aceite único ligado: só o cookie novo com análise=sim libera; a chave antiga não conta.
 export const analyticsAllowed = () => {
+  if (consentShared()) return readConsent()?.analytics === true;
   try {
     return localStorage.getItem(CONSENT_KEY) === "all";
   } catch {
     return false;
   }
 };
+
+// Anúncios (Pixel da Meta). Hoje vão junto com o "Aceitar". Com o aceite único, nunca:
+// o aceite libera só análise até o Marcos decidir (D2).
+export const adsAllowed = () => !consentShared() && analyticsAllowed();
+
+/** O visitante já respondeu ao banner? (sem resposta = banner aberto) */
+export function consentAnswered() {
+  if (consentShared()) return readConsent() !== null;
+  try {
+    return Boolean(localStorage.getItem(CONSENT_KEY));
+  } catch {
+    return false;
+  }
+}
+
+/** Grava a resposta do banner: "all" (Aceitar) ou "essential" (Recusar) e avisa as análises. */
+export function saveConsentChoice(level) {
+  if (consentShared()) {
+    if (level === "all") writeConsent({ analytics: true });
+    else revokeConsent();
+  } else {
+    try {
+      localStorage.setItem(CONSENT_KEY, level);
+    } catch {
+      /* sem localStorage: vale só nesta visita */
+    }
+  }
+  window.dispatchEvent(new Event(CONSENT_EVENT));
+}
 
 export function openCookiePreferences() {
   window.dispatchEvent(new Event(PREFERENCES_EVENT));
@@ -98,6 +135,8 @@ function loadGA() {
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  // Aceite único: Consent Mode antes do config, com anúncios negados e só análise liberada
+  if (consentShared()) window.gtag("consent", "default", consentState(true));
   window.gtag("js", new Date());
   // page_view da primeira página; as navegações seguintes do React Router são
   // contadas pela medição otimizada do GA4 (mudanças no histórico do navegador)
@@ -258,7 +297,7 @@ function applyAnalytics(pathname) {
   } else {
     syncClarity(enabled);
     syncGA(enabled);
-    syncPixel(enabled, pathname);
+    syncPixel(enabled && adsAllowed(), pathname);
   }
   if (enabled) {
     startWebVitals();

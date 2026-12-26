@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { answerOffer, TERMINAL_CATEGORY, useOfferAnswer, useSkin } from "../utils/skin";
-import { CONSENT_EVENT, trackEvent } from "../utils/analytics";
+import { CONSENT_EVENT, consentAnswered, consentShared, trackEvent } from "../utils/analytics";
 import { useFeatures } from "../utils/features";
 
 // O banner de cookies ocupa o mesmo lugar: o convite espera ele sair
 function useConsentAnswered() {
   const read = () => {
+    if (consentShared()) return consentAnswered();
     try {
       return Boolean(localStorage.getItem("cookiesAccepted"));
     } catch {

@@ -1,6 +1,8 @@
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
+import { consentShared } from "../../utils/analytics";
 import {
+  PRIVACY_ACEITE_UNICO_HTML,
   PRIVACY_DESCRIPTION,
   PRIVACY_HTML,
   PRIVACY_TITLE,
@@ -27,7 +29,7 @@ export default function PrivacyPolicy() {
         {/* Texto estático do próprio site (src/seo/privacy.js), o mesmo do prerender */}
         <div
           className="prose prose-lg dark:prose-invert max-w-none space-y-8"
-          dangerouslySetInnerHTML={{ __html: PRIVACY_HTML }}
+          dangerouslySetInnerHTML={{ __html: consentShared() ? PRIVACY_HTML + PRIVACY_ACEITE_UNICO_HTML : PRIVACY_HTML }}
         />
       </main>
     </BlogLayout>
