@@ -44,7 +44,7 @@ Formato livre, mais recente primeiro.
 - O topo passa a ter o `SubscribeForm` compacto (e-mail e "Assinar", com "Escolher temas" para abrir o completo), com `location="home_topo"` e âncora própria (`#assinar-topo`). A caixa do fim continua igual, com `#assinar`, então o "Assinar" do cabeçalho e do rodapé segue levando para ela. Quem já assina vê só a linha de agradecimento.
 - Sai o `newsletter_cta_click` do botão do hero, porque o botão não existe mais. O funil passa a ser medido por `newsletter_form_start` e `generate_lead` com `form_location: home_topo`.
 - Painel (Métricas): "Página inicial" vira "Página inicial (fim)", e entra "Página inicial (topo)" para `home_topo`.
-- O título do hero não muda neste PR. A troca depende da escolha do Marcos (D6), com duas opções no PR.
+- Texto do topo (decisão D6 do Marcos, 26/12, opção A): título "Tráfego pago, dados e código, medidos de ponta a ponta." e subtítulo "O que eu testo em campanhas e sites, com os números, as fontes e o que não deu certo. Por Marcos Henrique Corrêa." Saem "Marketing que converte. Conteúdo que cresce." e o "resultados reais", que prometia resultado. O `<title>` e a descrição da página não mudam.
 - Sem teste A/B, porque o tráfego é pequeno. A comparação é por período, pelo banco: `source.location` `home_topo` contra `home`.
 - **Teste:** `e2e/publico/formularios.spec.js` confere que o campo e o botão aparecem sem rolar em 390 e 1280 px, que o envio vai com `location: home_topo` e que as duas âncoras existem.
 

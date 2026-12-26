@@ -84,6 +84,9 @@ test.describe("newsletter", () => {
     test(`home: inscrição no topo aparece sem rolar (${largura} px) e vai com location home_topo`, async ({ page, api }) => {
       await page.setViewportSize({ width: largura, height: largura < 768 ? 844 : 800 });
       await page.goto("/blog");
+      // D6 (26/12/2026): texto do topo, opção A
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tráfego pago, dados e código, medidos de ponta a ponta.");
+      await expect(page.getByText("O que eu testo em campanhas e sites, com os números, as fontes e o que não deu certo.", { exact: false })).toBeVisible();
       const topo = page.getByTestId("home-topo-inscricao");
       const email = topo.getByLabel("Seu email");
       await expect(email).toBeInViewport();
