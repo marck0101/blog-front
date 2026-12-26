@@ -67,6 +67,16 @@ describe("PreDiagnostico", () => {
     );
   });
 
+  it("WhatsApp continua sendo a primeira opção, e o formulário fica abaixo dele", () => {
+    renderPage();
+    const [primeiro] = screen.getAllByRole("link");
+    expect(primeiro.textContent).toContain("Pedir pelo WhatsApp");
+    const whatsappBottom = screen.getAllByRole("link", { name: /WhatsApp/ })[1];
+    const form = screen.getByRole("form", { name: /Prefere deixar os dados/ });
+    expect(whatsappBottom.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Deixe os dados no formulário" }).getAttribute("href")).toBe("#formulario");
+  });
+
   it("clique no e-mail dispara o evento com method email", () => {
     renderPage();
     const mail = screen.getAllByRole("link", { name: /e-mail/ })[1];
@@ -104,7 +114,10 @@ describe("PreDiagnostico com origem (R4)", () => {
   it("P-32: nenhum campo de referência na tela e nada técnico à vista", () => {
     renderFrom("/blog/meu-post");
     expect(screen.queryByLabelText(/Referência/)).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
+    // Os campos visíveis são só os do formulário do pré-diagnóstico, vazios
+    const boxes = screen.getAllByRole("textbox").filter((el) => !el.closest("[aria-hidden=true]"));
+    expect(boxes.map((el) => el.name)).toEqual(["negocio", "cidade", "contato", "mensagem"]);
+    expect(boxes.every((el) => el.value === "")).toBe(true);
     expect(document.body.textContent).not.toMatch(/\[ref|blog-meu-post|vim pelo blog/);
   });
 

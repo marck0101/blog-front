@@ -2,6 +2,42 @@
 
 Formato livre, mais recente primeiro.
 
+## 25/12/2026 · T1 · prerender devolve 503 quando a API não responde
+
+- Item T1 da fila de conversão de 23/12. Quando a API não respondia em 6 s (ela leva ~11 s para acordar depois de parada), o `catch` do `api/prerender.js` devolvia o `index.html` cru com **200**: título "Marcos Henrique Corrêa | Blog de marketing, tráfego e dev" e a descrição da home em qualquer post. Em 23/12 a primeira leitura de 4 posts veio assim; o Google veria vários posts iguais.
+- **Nova tentativa:** a busca principal de cada rota (post, tema, season, `/seasons`, `/blog`) tenta de novo em timeout, erro de rede ou 5xx: 1ª tentativa com 6 s, 2ª com 14 s (a 1ª já acordou a API). As buscas complementares (menu, vitrine, FAQ, relacionados) continuam com 6 s e sem nova tentativa. 404 da API continua 404 na hora, sem nova tentativa.
+- **Prazo da função:** `maxDuration: 40` no `vercel.json` (pior caso ~26 s: 6 + 14 + 6 s das complementares do post; o Hobby aceita até 60 s).
+- **Falha nas duas:** **503** com `Retry-After: 60` e `Cache-Control: no-store` (a CDN não guarda), com o HTML do app no corpo: o leitor vê a página normal e o React busca o post no navegador. O erro do shell (`index.html`) também ganhou `Retry-After`.
+- **Log:** `[prerender] nova tentativa motivo=… rota=…` e `[prerender] api_indisponivel motivo=timeout|rede|http_5xx|erro rota=/blog/<slug> status=503`, para contar nos logs da Vercel. Só o caminho, sem parâmetros do visitante.
+- **Testes:** `api/prerender.test.js` ("API lenta ou fora do ar"): timeout → nova tentativa → 200 com o título do post; timeout nas duas, erro de rede e 5xx → 503 com `Retry-After`, `no-store` e o `#root` e os scripts do app; 404 sem mudança; tema, season, `/seasons` e `/blog`; nenhuma URL de post sai com 200 e o título da home; as tentativas cabem no `maxDuration`.
+
+## 25/12/2026 · link do LinkedIn no Padrão de UTM 1.2 (T5)
+
+- Acompanha o PR do blog-backend de mesmo nome de branch (`fix/utm-padrao-1-2`), que muda as UTMs da newsletter e do LinkedIn.
+- `src/utils/linkedin.js` (`linkedinArticleUrl`, usado na prévia do comentário antes de salvar o slug): `utm_content=comentario` → `comentario-fixado` e `utm_campaign=post-<slug>` corta em 100 caracteres (antes 80), como no backend e no `Padrão de UTM.md`.
+- `src/utils/contracts/slug-cases.json` copiado do backend (caso novo de slug longo) e hash atualizado.
+- Painel de Métricas: nada muda. A lista "Campanhas" mostra o `utmCampaign` como chegou; nenhum filtro usa os nomes antigos.
+- **Testes:** `src/utils/contracts/contratos.test.js`.
+
+## 25/12/2026 · T4 · formulário curto no pré-diagnóstico
+
+- **Página `/pre-diagnostico`:** o WhatsApp continua sendo a primeira opção (topo e fim). No fim, abaixo dos botões, entra um formulário curto (`src/components/PreDiagnosticoForm.jsx`): "Site ou nome do negócio", "Cidade", "Seu e-mail ou WhatsApp" e uma mensagem opcional (até 1000), com a frase de para que servem os dados e o link para a política de privacidade. No topo, uma linha "Prefere não abrir o WhatsApp? Deixe os dados no formulário" leva até ele (`#formulario`). O e-mail continua como alternativa.
+- **Envio:** `POST /leads/pre-diagnostico` pelo `api.js` (`src/services/leads.service.js`), com `source` = `getAttribution()` + `path`, `ref` (`?ref=`, a LP manda `lp`) e `from` (`?de=`, post de onde a pessoa veio). Honeypot `website` como na caixinha.
+- **Sucesso:** "Pedido recebido. Eu faço a análise e te mando o relatório curto em PDF pelo contato que você deixou. Se fizer sentido, depois a gente conversa 20 minutos." (só o que a página já prometia, sem prazo). **Erro:** a mensagem da API (ou "Não consegui enviar agora.") e o link do WhatsApp, com o evento `pre_diagnostico_cta` em `link_location: "form_erro"`.
+- **Medição:** `generate_lead` com `lead_source: "pre-diagnostico"` e `form_location: "pre_diagnostico"` (mais `origin_path`, `ref` e UTMs da URL, quando houver) e Pixel `Lead`, **só depois da resposta 2xx**, pelo `trackEvent` (respeita o consentimento). Contato, negócio e cidade nunca vão no evento.
+- **Política de privacidade:** item novo "Pedido de pré-diagnóstico" (que dados, para quê, sem newsletter), uso em "Como usamos" e guarda em "Por quanto tempo" (banco do blog e aviso no e-mail do Marcos, sem prazo automático, exclusão a pedido). Atualizada em dezembro de 2026.
+- **Depende do backend:** blog-backend `feat/lead-pre-diagnostico` (rota nova) no ar antes deste deploy; sem ela o formulário mostra o erro e o WhatsApp.
+- **Testes:** `src/components/PreDiagnosticoForm.test.jsx`, `src/pages/Blog/PreDiagnostico.test.jsx` e `e2e/publico/formularios.spec.js` (API simulada).
+
+## 25/12/2026 · T6 · aceite único dos quatro sites, desligado por variável
+
+- Pedido T6 da fila de conversão. Fica **desligado** até a decisão D2 do Marcos: só liga com `VITE_CONSENT_SHARED=1` no build, junto com os outros três sites.
+- Cookie `m0101_consent` em `.marck0101.com.br` (`Path=/`, 180 dias, `SameSite=Lax`, `Secure`), valor `v1|AAAA-MM-DD|a1d0` (versão, data da escolha, análise sim/não, anúncios reservado e sempre `d0`). A escolha feita em qualquer um dos quatro sites vale para os outros; revogar num vale para todos.
+- Ligado: sem cookie = "não" e banner aberto; Recusar com o mesmo destaque de Aceitar; texto do banner e da política igual nos quatro; só análise (`ad_storage`, `ad_user_data` e `ad_personalization` negados); a chave antiga não vira aceite; `?notrack=1` continua vencendo.
+- Desligado (padrão), tudo igual a antes. Formato, como ligar e o que muda: `docs/OPERACAO.md`, "Aceite único dos quatro sites".
+- No blog, com a variável ligada: o Pixel da Meta não carrega (anúncios), o GA4 direto ganha `consent default` com anúncios negados, e a política mostra a seção 8 (só na página React; o prerender fica igual, para não conflitar com o #109). `TerminalOffer` passa a perguntar "já respondeu?" pela mesma função do banner.
+- **Testes:** `src/utils/consentimentoUnico.test.js` (formato, mesmos casos dos outros repositórios) e `src/utils/analytics.consentUnico.test.jsx` (desligado = igual; ligado: sem cookie, aceitar, recusar, cookie de outro site, revogar, chave antiga, notrack, banner).
+
 ## 25/12/2026 · inscrição no topo da home do blog
 
 - Item T8 da fila de conversão (P-20261225-11). O único formulário da home ficava a cerca de 5.550 px, numa página de 6.470 px, e o botão "Assinar a newsletter" do topo só rolava até lá.

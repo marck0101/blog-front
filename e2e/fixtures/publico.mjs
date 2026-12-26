@@ -75,6 +75,7 @@ export const test = base.extend({
             return json(route, { id: "cm1", name: LEITOR.name, picture: "", body: chamada.corpo?.body, status: "pending", parent: null, createdAt: new Date().toISOString() }, 201);
           }
           if (caminho === "/subscribers") return json(route, { ok: true }, 201);
+          if (caminho === "/leads/pre-diagnostico") return json(route, { ok: true, message: "Pedido recebido." }, 201);
         }
         api.semMock.push(`${metodo} ${caminho}`);
         return json(route, { error: "sem mock no e2e" }, 404);
