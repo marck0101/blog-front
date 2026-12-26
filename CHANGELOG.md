@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro.
 
+## 25/12/2026 · T1 · prerender devolve 503 quando a API não responde
+
+- Item T1 da fila de conversão de 23/12. Quando a API não respondia em 6 s (ela leva ~11 s para acordar depois de parada), o `catch` do `api/prerender.js` devolvia o `index.html` cru com **200**: título "Marcos Henrique Corrêa | Blog de marketing, tráfego e dev" e a descrição da home em qualquer post. Em 23/12 a primeira leitura de 4 posts veio assim; o Google veria vários posts iguais.
+- **Nova tentativa:** a busca principal de cada rota (post, tema, season, `/seasons`, `/blog`) tenta de novo em timeout, erro de rede ou 5xx: 1ª tentativa com 6 s, 2ª com 14 s (a 1ª já acordou a API). As buscas complementares (menu, vitrine, FAQ, relacionados) continuam com 6 s e sem nova tentativa. 404 da API continua 404 na hora, sem nova tentativa.
+- **Prazo da função:** `maxDuration: 40` no `vercel.json` (pior caso ~26 s: 6 + 14 + 6 s das complementares do post; o Hobby aceita até 60 s).
+- **Falha nas duas:** **503** com `Retry-After: 60` e `Cache-Control: no-store` (a CDN não guarda), com o HTML do app no corpo: o leitor vê a página normal e o React busca o post no navegador. O erro do shell (`index.html`) também ganhou `Retry-After`.
+- **Log:** `[prerender] nova tentativa motivo=… rota=…` e `[prerender] api_indisponivel motivo=timeout|rede|http_5xx|erro rota=/blog/<slug> status=503`, para contar nos logs da Vercel. Só o caminho, sem parâmetros do visitante.
+- **Testes:** `api/prerender.test.js` ("API lenta ou fora do ar"): timeout → nova tentativa → 200 com o título do post; timeout nas duas, erro de rede e 5xx → 503 com `Retry-After`, `no-store` e o `#root` e os scripts do app; 404 sem mudança; tema, season, `/seasons` e `/blog`; nenhuma URL de post sai com 200 e o título da home; as tentativas cabem no `maxDuration`.
+
 ## 23/12/2026 · season com título próprio quando o nome é longo
 
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
