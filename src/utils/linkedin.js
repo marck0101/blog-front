@@ -12,12 +12,13 @@ export const DEFAULT_COMMENT = `Artigo completo no blog: ${LINK_TOKEN}`;
 // (o servidor devolve o do slug salvo em `linkedinArticleUrl`; ver articleUrlFor).
 // Mesma conta de app/utils/slug.js do backend, conferida por contrato (DUP-05).
 // O canonical do artigo é sem UTM, então não cria URL duplicada no Google.
+// Padrão de UTM 1.2: utm_content=comentario-fixado e campaign com até 100 caracteres.
 export function linkedinArticleUrl(slug) {
   const u = new URL(`${SITE_URL}/blog/${slug}`);
   u.searchParams.set("utm_source", "linkedin");
   u.searchParams.set("utm_medium", "social");
-  u.searchParams.set("utm_campaign", `post-${slug}`.slice(0, 80));
-  u.searchParams.set("utm_content", "comentario");
+  u.searchParams.set("utm_campaign", `post-${slug}`.slice(0, 100));
+  u.searchParams.set("utm_content", "comentario-fixado");
   return u.toString();
 }
 

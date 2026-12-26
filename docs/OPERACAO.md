@@ -62,6 +62,11 @@ do trem>`. Nenhum PR muda dado nem a API.
   posts, `/seasons`, cada season). Página pública nova precisa entrar no
   prerender e no `vercel.json`; senão robôs sem JavaScript veem uma página
   vazia.
+- API fora do ar ou lenta: o prerender tenta a busca principal duas vezes
+  (6 s e 14 s; `maxDuration` de 40 s no `vercel.json`) e, se falhar, responde
+  **503** com `Retry-After: 60`, `no-store` e o HTML do app (o leitor não nota).
+  Nunca 200 com o título da home. Contar nos logs da Vercel:
+  `[prerender] api_indisponivel`.
 - Schema FAQPage: só com o mesmo conteúdo que aparece **visível** na página
   (regra do Google). Hoje: home, `/seasons`, cada season e cada post, todos
   montados em `src/seo/site.js`.

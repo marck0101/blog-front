@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/prerender.js": { "includeFiles": "dist/index.html" }
+    "api/prerender.js": { "includeFiles": "dist/index.html", "maxDuration": 40 }
   },
   "headers": [
     {
