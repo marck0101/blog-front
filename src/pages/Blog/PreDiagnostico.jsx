@@ -24,13 +24,19 @@ import {
 } from "../../seo/preDiagnostico";
 import { trackPreDiagnosticoCta } from "../../utils/preDiagnostico";
 import { originNote, originPath } from "../../utils/preOrigin";
+import PreDiagnosticoForm from "../../components/PreDiagnosticoForm";
 
 const H2 = "text-2xl font-bold text-gray-900 dark:text-gray-100";
 
-function CtaButtons({ location, origin }) {
-  // R4 + P-32: a origem vira a última linha da mensagem, em texto simples; nada disso aparece na tela
+// R4 + P-32: a origem vira a última linha da mensagem, em texto simples; nada disso aparece na tela
+function whatsappUrl(origin) {
   const line = originNote(origin);
-  const whatsapp = `https://wa.me/${PRE_WHATSAPP_NUMBER}?text=${encodeURIComponent(line ? `${PRE_MESSAGE}\n${line}` : PRE_MESSAGE)}`;
+  return `https://wa.me/${PRE_WHATSAPP_NUMBER}?text=${encodeURIComponent(line ? `${PRE_MESSAGE}\n${line}` : PRE_MESSAGE)}`;
+}
+
+function CtaButtons({ location, origin }) {
+  const line = originNote(origin);
+  const whatsapp = whatsappUrl(origin);
   const email = `mailto:${PRE_EMAIL}?subject=${encodeURIComponent("Pré-diagnóstico gratuito")}&body=${encodeURIComponent(line ? `${PRE_EMAIL_BODY}\n${line}` : PRE_EMAIL_BODY)}`;
   return (
     <div className="flex flex-col sm:flex-row gap-3">
@@ -80,6 +86,13 @@ export default function PreDiagnostico() {
           <div className="mt-6">
             <CtaButtons location="hero" origin={origin} />
           </div>
+          <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+            Prefere não abrir o WhatsApp?{" "}
+            <a href="#formulario" className="underline">
+              Deixe os dados no formulário
+            </a>
+            .
+          </p>
         </header>
 
         <section className="mt-14" aria-labelledby="pre-check">
@@ -138,6 +151,12 @@ export default function PreDiagnostico() {
             Me mande o endereço do site e a cidade onde você atende. O texto já vem pronto no WhatsApp.
           </p>
           <CtaButtons location="bottom" origin={origin} />
+          <PreDiagnosticoForm
+            origin={origin}
+            refParam={params.get("ref")}
+            whatsappHref={whatsappUrl(origin)}
+            onWhatsapp={() => trackPreDiagnosticoCta("whatsapp", "form_erro", origin)}
+          />
         </section>
 
         <PostFaq items={PRE_FAQ} className="mt-14" />
