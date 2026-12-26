@@ -11,6 +11,14 @@ Formato livre, mais recente primeiro.
 - **Log:** `[prerender] nova tentativa motivo=… rota=…` e `[prerender] api_indisponivel motivo=timeout|rede|http_5xx|erro rota=/blog/<slug> status=503`, para contar nos logs da Vercel. Só o caminho, sem parâmetros do visitante.
 - **Testes:** `api/prerender.test.js` ("API lenta ou fora do ar"): timeout → nova tentativa → 200 com o título do post; timeout nas duas, erro de rede e 5xx → 503 com `Retry-After`, `no-store` e o `#root` e os scripts do app; 404 sem mudança; tema, season, `/seasons` e `/blog`; nenhuma URL de post sai com 200 e o título da home; as tentativas cabem no `maxDuration`.
 
+## 25/12/2026 · link do LinkedIn no Padrão de UTM 1.2 (T5)
+
+- Acompanha o PR do blog-backend de mesmo nome de branch (`fix/utm-padrao-1-2`), que muda as UTMs da newsletter e do LinkedIn.
+- `src/utils/linkedin.js` (`linkedinArticleUrl`, usado na prévia do comentário antes de salvar o slug): `utm_content=comentario` → `comentario-fixado` e `utm_campaign=post-<slug>` corta em 100 caracteres (antes 80), como no backend e no `Padrão de UTM.md`.
+- `src/utils/contracts/slug-cases.json` copiado do backend (caso novo de slug longo) e hash atualizado.
+- Painel de Métricas: nada muda. A lista "Campanhas" mostra o `utmCampaign` como chegou; nenhum filtro usa os nomes antigos.
+- **Testes:** `src/utils/contracts/contratos.test.js`.
+
 ## 23/12/2026 · season com título próprio quando o nome é longo
 
 - Achado da conferência de indexabilidade de 23/12 (`C:\dev\saidas\seo\indexabilidade-2026-12-23.md`). /temas/seguranca-na-diretoria e /seasons/seguranca-e-pauta-de-diretoria tinham o mesmo título, "Segurança é pauta de diretoria | Marcos Henrique Corrêa", porque o "| Season |" não cabia em 60 caracteres e sumia.
