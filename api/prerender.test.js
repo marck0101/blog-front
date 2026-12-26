@@ -550,3 +550,118 @@ describe("preload da capa candidata a LCP", () => {
     expect(head).not.toContain('rel="preload" as="image"');
   });
 });
+
+// T1 (23/12/2026): API lenta ou fora não pode sair como 200 com o título da home
+describe("prerender: API lenta ou fora do ar", () => {
+  const HOME_SHELL_TITLE = "<title data-prerender>Marcos Henrique Corrêa | Blog de marketing, tráfego e dev</title>";
+  const post = { _id: "b".repeat(24), slug: "post-lento", title: "Post que demora", category: "tecnologia", publishedAt: "2026-12-01T12:00:00Z", content: "<p>Oi</p>" };
+  const timeoutError = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+
+  // main: lista de respostas da busca principal, uma por tentativa ("timeout", "rede", um número de status ou o corpo)
+  const run = async (query, mainPath, main) => {
+    const { vi } = await import("vitest");
+    process.env.PRERENDER_SHELL_FILE = "index.html";
+    const { default: handler } = await import("./prerender");
+    const calls = [];
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes(mainPath)) {
+        const step = main[Math.min(calls.length, main.length - 1)];
+        calls.push(u);
+        if (step === "timeout") throw timeoutError();
+        if (step === "rede") throw new TypeError("fetch failed");
+        if (typeof step === "number") return json({ message: "erro" }, step);
+        return json(step);
+      }
+      if (u.includes("/posts/published")) return json({ posts: [], total: 0 });
+      return json([]);
+    }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const headers = {};
+    let status = 0;
+    let body = "";
+    const res = { setHeader(k, v) { headers[k] = v; }, status(s) { status = s; return res; }, send(b) { body = b; return res; }, end() { return res; } };
+    await handler({ query }, res);
+    const warns = warn.mock.calls.map((c) => c.join(" "));
+    warn.mockRestore();
+    error.mockRestore();
+    vi.unstubAllGlobals();
+    delete process.env.PRERENDER_SHELL_FILE;
+    return { status, headers, body, calls, warns };
+  };
+
+  const expectFalha503 = (r, rota, motivo) => {
+    expect(r.status).toBe(503);
+    expect(r.status).not.toBe(200);
+    expect(r.headers["Retry-After"]).toBe("60");
+    expect(r.headers["Cache-Control"]).toBe("no-store");
+    expect(r.headers["Cache-Control"]).not.toContain("s-maxage");
+    // HTML do app no corpo: o React abre e busca a página no navegador
+    expect(r.body).toContain('<div id="root"></div>');
+    expect(r.body).toMatch(/<script type="module" src="[^"]+"><\/script>/);
+    expect(r.warns.some((w) => w.includes("[prerender] api_indisponivel") && w.includes(`motivo=${motivo}`) && w.includes(`rota=${rota}`))).toBe(true);
+  };
+
+  it("post: timeout na 1ª, sucesso na 2ª → 200 com o título do post", async () => {
+    const r = await run({ slug: "post-lento" }, "/posts/slug/", ["timeout", post]);
+    expect(r.calls).toHaveLength(2);
+    expect(r.status).toBe(200);
+    expect(r.body).toContain("<title data-prerender>Post que demora");
+    expect(r.body).not.toContain(HOME_SHELL_TITLE);
+    expect(r.warns.some((w) => w.includes("[prerender] nova tentativa motivo=timeout rota=/blog/post-lento"))).toBe(true);
+  });
+
+  it("post: timeout nas duas tentativas → 503", async () => {
+    const r = await run({ slug: "post-lento" }, "/posts/slug/", ["timeout", "timeout"]);
+    expect(r.calls).toHaveLength(2);
+    expectFalha503(r, "/blog/post-lento", "timeout");
+  });
+
+  it("post: API fora do ar (erro de rede) → 503", async () => {
+    const r = await run({ slug: "post-lento" }, "/posts/slug/", ["rede"]);
+    expect(r.calls).toHaveLength(2);
+    expectFalha503(r, "/blog/post-lento", "rede");
+  });
+
+  it("post: 5xx nas duas tentativas → 503", async () => {
+    const r = await run({ slug: "post-lento" }, "/posts/slug/", [502]);
+    expectFalha503(r, "/blog/post-lento", "http_5xx");
+  });
+
+  it("post: 404 real da API continua 404 (noindex, sem nova tentativa)", async () => {
+    const r = await run({ slug: "nao-existe" }, "/posts/slug/", [404]);
+    expect(r.calls).toHaveLength(1);
+    expect(r.status).toBe(404);
+    expect(r.body).toContain('name="robots" content="noindex"');
+    expect(r.body).toContain("Post não encontrado");
+    expect(r.headers["Cache-Control"]).toBe("public, max-age=0, s-maxage=60");
+  });
+
+  it("tema, season, /seasons e /blog com a API fora → 503", async () => {
+    expectFalha503(await run({ cluster: "dashboards-e-bi" }, "/clusters/", ["rede"]), "/temas/dashboards-e-bi", "rede");
+    expectFalha503(await run({ season: "s1" }, "/seasons/s1", ["timeout"]), "/seasons/s1", "timeout");
+    expectFalha503(await run({ page: "seasons" }, "/api/seasons", ["rede"]), "/seasons", "rede");
+    expectFalha503(await run({}, "/posts/published", ["timeout"]), "/blog", "timeout");
+  });
+
+  it("nenhuma URL de post sai com 200 e o título da home", async () => {
+    const cenarios = [[post], ["timeout", post], ["timeout", "timeout"], ["rede"], [503], [404]];
+    for (const main of cenarios) {
+      const r = await run({ slug: "post-lento" }, "/posts/slug/", main);
+      expect(r.status === 200 && r.body.includes(HOME_SHELL_TITLE)).toBe(false);
+    }
+  });
+
+  it("as tentativas cabem no maxDuration da função, com folga", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { API_ATTEMPTS_MS, API_OPTIONAL_TIMEOUT_MS } = await import("./prerender");
+    const maxDuration = JSON.parse(readFileSync("vercel.json", "utf8")).functions["api/prerender.js"].maxDuration;
+    expect(maxDuration).toBeLessThanOrEqual(60); // teto do plano Hobby
+    const pior = API_ATTEMPTS_MS.reduce((a, b) => a + b, 0) + API_OPTIONAL_TIMEOUT_MS;
+    expect(pior + 10_000).toBeLessThanOrEqual(maxDuration * 1000);
+    // A 2ª tentativa cobre o cold start de ~11 s da API
+    expect(API_ATTEMPTS_MS[1]).toBeGreaterThan(11_000);
+  });
+});
