@@ -99,7 +99,7 @@ const FEATURES = [
     icon: Mail,
     title: "Inscrição no meio do post",
     subtitle: "Depois da Resposta direta",
-    on: "Caixa curta de inscrição logo depois da Resposta direta, com a promessa e a isca escritas abaixo. A do fim do post continua.",
+    on: "No meio do texto: nos posts de Marketing, Negócios e Tráfego, a oferta do Kit clientes inativos (o pedido é no catálogo); nos outros, a caixa curta de inscrição, com a promessa e a isca escritas abaixo. A do fim do post continua.",
     off: "Só a caixa de inscrição do fim do post.",
   },
   {

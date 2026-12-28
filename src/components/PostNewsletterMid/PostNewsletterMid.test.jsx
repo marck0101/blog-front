@@ -22,12 +22,12 @@ afterEach(() => {
 const paragraphs = (n) => Array.from({ length: n }, (_, i) => `<p>Parágrafo ${i + 1}</p>`).join("");
 
 // Mesmo arranjo do Post: um div com o HTML do post e o componente ao lado
-function Harness({ html, enabled = true }) {
+function Harness({ html, enabled = true, categoria = "tecnologia" }) {
   const ref = useRef(null);
   return (
     <>
       <div ref={ref} data-testid="texto" dangerouslySetInnerHTML={{ __html: html }} />
-      <PostNewsletterMid contentRef={ref} html={html} enabled={enabled} postSlug="meu-post" postCategory="trafego" box={{ promessa: "1 e-mail por semana." }} />
+      <PostNewsletterMid contentRef={ref} html={html} enabled={enabled} postSlug="meu-post" postCategory={categoria} box={{ promessa: "1 e-mail por semana." }} />
     </>
   );
 }
@@ -95,10 +95,60 @@ describe("PostNewsletterMid", () => {
     fireEvent.focus(screen.getByLabelText("Seu email"));
     expect(trackEvent).toHaveBeenCalledWith("newsletter_form_start", {
       form_location: "post_meio",
-      post_category: "trafego",
+      post_category: "tecnologia",
       post_slug: "meu-post",
       posicao: "meio",
     });
+  });
+});
+
+describe("PostNewsletterMid: kit clientes inativos (D4)", () => {
+  it("em post de marketing, negócios ou tráfego, oferece o kit no lugar da newsletter", () => {
+    for (const categoria of ["marketing", "negocios", "trafego"]) {
+      mount({ html: paragraphs(10), categoria });
+      const texto = screen.getByTestId("texto");
+      const kids = [...texto.children];
+      const slot = kids.findIndex((el) => el.hasAttribute("data-newsletter-slot"));
+      expect(slot).toBe(5);
+      expect(kids[slot].getAttribute("data-newsletter-slot")).toBe("meio-kit");
+      expect(texto.querySelectorAll(":scope > p")).toHaveLength(10);
+      expect(screen.getByRole("heading", { name: "Kit clientes inativos" })).toBeTruthy();
+      const link = screen.getByRole("link", { name: /Ver o kit e baixar/ });
+      expect(link.getAttribute("href")).toBe("https://servicos.marck0101.com.br/produtos/planilha-inativos");
+      // Link entre sites próprios: sem UTM e sem noreferrer (o catálogo grava a origem)
+      expect(link.getAttribute("href")).not.toMatch(/utm_/);
+      expect(link.getAttribute("rel")).not.toMatch(/noreferrer/);
+      expect(screen.queryByLabelText("Seu email")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("o clique no kit dispara kit_cta_click com o post", () => {
+    mount({ html: paragraphs(10), categoria: "marketing" });
+    fireEvent.click(screen.getByRole("link", { name: /Ver o kit e baixar/ }));
+    expect(trackEvent).toHaveBeenCalledWith("kit_cta_click", {
+      link_location: "post_meio",
+      item_id: "kit-clientes-inativos",
+      post_slug: "meu-post",
+      post_category: "marketing",
+    });
+  });
+
+  it("quem já assina também vê o kit; em post de tecnologia, não vê nada", () => {
+    localStorage.setItem(CHAVE_ASSINANTE, "2026-12-22");
+    mount({ html: paragraphs(10), categoria: "trafego" });
+    expect(screen.getByTestId("kit-meio")).toBeTruthy();
+    cleanup();
+    mount({ html: paragraphs(10), categoria: "tecnologia" });
+    expect(document.querySelector("[data-newsletter-slot]")).toBeNull();
+  });
+
+  it("com o recurso desligado ou em post curto, o kit não aparece", () => {
+    mount({ html: paragraphs(12), categoria: "marketing", enabled: false });
+    expect(screen.queryByTestId("kit-meio")).toBeNull();
+    cleanup();
+    mount({ html: paragraphs(4), categoria: "marketing" });
+    expect(screen.queryByTestId("kit-meio")).toBeNull();
   });
 });
 
