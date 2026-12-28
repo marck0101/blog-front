@@ -25,6 +25,7 @@ const LOCATION_LABELS = {
   home: "Página inicial (fim)",
   home_topo: "Página inicial (topo)",
   post: "Fim de um post",
+  post_topo: "Topo de um post",
   post_meio: "Meio de um post",
   tema: "Página de tema",
   season: "Página de season",

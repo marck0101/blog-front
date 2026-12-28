@@ -50,13 +50,14 @@ test.describe("comentário", () => {
 test.describe("newsletter", () => {
   test("formulário compacto do post: assina com todos os temas e mostra a confirmação", async ({ page, api }) => {
     await page.goto(`/blog/${POST.slug}`);
-    const email = page.getByLabel("Seu email");
+    const fim = page.getByTestId("newsletter-fim");
+    const email = fim.getByLabel("Seu email");
     await email.scrollIntoViewIfNeeded();
     await email.fill("leitora@exemplo.test");
-    await expect(page.getByRole("button", { name: "Assinar" })).toBeEnabled();
-    await page.getByRole("button", { name: "Assinar" }).click();
+    await expect(fim.getByRole("button", { name: "Assinar" })).toBeEnabled();
+    await fim.getByRole("button", { name: "Assinar" }).click();
 
-    await expect(page.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+    await expect(fim.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
 
     const envios = api.doMetodo("POST", "/subscribers");
     expect(envios).toHaveLength(1);
@@ -66,6 +67,39 @@ test.describe("newsletter", () => {
       source: { location: "post", path: `/blog/${POST.slug}`, post: POST.slug },
     });
     expect(envios[0].corpo.name).toBeUndefined();
+  });
+
+  test("post: caixa logo depois da resposta direta, com a promessa, vai com location post_topo", async ({ page, api }) => {
+    await page.goto(`/blog/${POST.slug}`);
+    const topo = page.getByTestId("newsletter-topo");
+    await expect(topo.getByRole("heading", { name: "Receba o próximo artigo por e-mail" })).toBeVisible();
+    await expect(topo.getByText("1 e-mail por semana", { exact: false })).toBeVisible();
+    // Fica antes do texto do post (a primeira caixa não pode depender de rolar até o meio)
+    const yTopo = (await topo.boundingBox()).y;
+    const yTexto = (await page.locator(".post-content").boundingBox()).y;
+    expect(yTopo).toBeLessThan(yTexto);
+
+    await topo.getByLabel("Seu email").fill("leitora@exemplo.test");
+    await topo.getByRole("button", { name: "Assinar" }).click();
+    await expect(topo.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+    const [envio] = api.doMetodo("POST", "/subscribers");
+    expect(envio.corpo).toMatchObject({ email: "leitora@exemplo.test", source: { location: "post_topo", path: `/blog/${POST.slug}`, post: POST.slug } });
+  });
+
+  test("post: quem já assina não ganha a caixa do topo", async ({ page, context }) => {
+    await context.addInitScript(() => localStorage.setItem("mk_newsletter_assinante", "2026-12-20"));
+    await page.goto(`/blog/${POST.slug}`);
+    await expect(page.locator(".post-content")).toBeVisible();
+    await expect(page.getByTestId("newsletter-topo")).toHaveCount(0);
+  });
+
+  test("e-mail com erro de digitação avisa o que conferir e não envia", async ({ page, api }) => {
+    await page.goto(`/blog/${POST.slug}`);
+    const topo = page.getByTestId("newsletter-topo");
+    await topo.getByLabel("Seu email").fill("leitora@exemplo");
+    await topo.getByRole("button", { name: "Assinar" }).click();
+    await expect(topo.getByRole("alert")).toContainText("Confira o e-mail");
+    expect(api.doMetodo("POST", "/subscribers")).toHaveLength(0);
   });
 
   test("formulário completo (tema): nome opcional e temas desmarcados", async ({ page, api }) => {

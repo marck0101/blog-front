@@ -5,11 +5,14 @@ import { getAttribution } from "../../utils/attribution";
 import { jaAssina, marcarAssinante } from "../../utils/newsletterAssinante";
 import { Loading, Skeleton } from "../Skeleton";
 
-// location: onde o formulário está ("home" | "home_topo" | "post" | "post_meio" | "tema" | "season" | "seasons"),
+// Só o formato básico (algo@algo.algo); a regra completa é a do backend (isEmail)
+const EMAIL_FORMATO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// location: onde o formulário está ("home" | "home_topo" | "post" | "post_topo" | "post_meio" | "tema" | "season" | "seasons"),
 // para comparar conversão por página. Toda página nova passa o seu: o padrão "home" mistura as origens
 // postSlug: post em que a pessoa assinou (métrica "posts que mais geram assinantes")
 // compact: uma linha (email + botão, todos os temas); "Escolher temas" abre o completo
-// posicao: onde no post ("meio" | "fim"); vai no evento newsletter_subscribe
+// posicao: onde no post ("topo" | "meio" | "fim"); vai no evento newsletter_subscribe
 // title/promessa/isca/iscaUrl: texto da caixa do meio do post (Recursos, no painel)
 // anchorId: id da seção (a do fim é "assinar", o link do topo leva até ela)
 export default function SubscribeForm({
@@ -69,6 +72,12 @@ export default function SubscribeForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (selected.length === 0) return;
+    // Formato conferido aqui também: e-mail com erro de digitação ganha o aviso certo na hora,
+    // sem gastar uma das 5 tentativas por IP do backend
+    if (!EMAIL_FORMATO.test(email.trim())) {
+      setStatus("invalid");
+      return;
+    }
 
     setLoading(true);
     setStatus(null);
@@ -112,6 +121,10 @@ export default function SubscribeForm({
       if (err?.response?.status === 409) {
         marcarAssinante();
         setStatus("duplicate");
+      } else if (err?.response?.status === 400 || err?.response?.status === 422) {
+        setStatus("invalid");
+      } else if (err?.response?.status === 429) {
+        setStatus("rate");
       } else {
         setStatus("error");
       }
@@ -158,9 +171,19 @@ export default function SubscribeForm({
           Você já está inscrito com este email.
         </p>
       )}
+      {status === "invalid" && (
+        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+          Confira o e-mail: parece que falta algo (exemplo: nome@gmail.com).
+        </p>
+      )}
+      {status === "rate" && (
+        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+          Muitas tentativas seguidas desta conexão. Tente de novo em alguns minutos.
+        </p>
+      )}
       {status === "error" && (
-        <p className="text-sm text-red-600 dark:text-red-400">
-          Ocorreu um erro. Tente novamente mais tarde.
+        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+          Não deu para concluir a inscrição agora. Tente de novo em instantes.
         </p>
       )}
     </>

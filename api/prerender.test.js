@@ -93,6 +93,19 @@ describe("post no prerender", () => {
   });
 });
 
+describe("espaço da inscrição do topo do post no prerender", () => {
+  it("reserva a altura da caixa entre a resposta direta e o texto (sem pulo ao montar)", () => {
+    const { root } = postPage({ _id: "b".repeat(24), slug: "p", title: "P", directAnswer: "Resposta.", content: "<p>Texto</p>" });
+    const resposta = root.indexOf("Resposta.");
+    const espaco = root.indexOf('class="pr-newsletter-topo mt-8"');
+    const texto = root.indexOf('class="post-content');
+    expect(resposta).toBeGreaterThan(-1);
+    expect(espaco).toBeGreaterThan(resposta);
+    expect(texto).toBeGreaterThan(espaco);
+    expect(root).toMatch(/\.pr-newsletter-topo\{min-height:\d+px\}/);
+  });
+});
+
 describe("política de privacidade no prerender", () => {
   const { head, body } = privacyPage();
 

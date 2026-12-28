@@ -10,6 +10,7 @@ import PostsService from "../../services/posts.service";
 import PreDiagnosticoCard from "../../components/PreDiagnosticoCard";
 import SubscribeForm from "../../components/SubscribeForm";
 import PostNewsletterMid from "../../components/PostNewsletterMid";
+import { jaAssina } from "../../utils/newsletterAssinante";
 import { contactMethod, setPageContext, trackEvent } from "../../utils/analytics";
 import SeasonNav from "../../components/SeasonNav";
 import SubscriberService from "../../services/subscriber.service";
@@ -118,6 +119,10 @@ export default function Post() {
   // no meio da leitura empurrando o texto (CLS no PageSpeed).
   const [midPostBox] = useState(() => features.newsletterMidPost === true);
   const newsletterBox = useNewsletterBox();
+  // Caixa logo depois da resposta direta (28/12/2026): antes a primeira caixa do post ficava a
+  // ~7.000 px no celular e, nos posts com o kit no meio, só no fim. Quem já assina não ganha
+  // essa caixa (nem o espaço dela); vale o estado de quando a página abriu.
+  const [assinanteNaAbertura] = useState(jaAssina);
   // Texto com âncoras nos intertítulos (h2/h3) e a lista deles para o sumário
   const body = useMemo(() => withHeadingIds(safeHtml(post?.content)), [post?.content]);
   // Nomes para exibir: "Negócios" em vez do slug, título da season no breadcrumb
@@ -454,6 +459,21 @@ export default function Post() {
 
         <DirectAnswer text={post.directAnswer} />
 
+        {!assinanteNaAbertura && (
+          <div className="mt-8" data-testid="newsletter-topo" data-nosnippet="">
+            <SubscribeForm
+              location="post_topo"
+              postCategory={post.category}
+              postSlug={post.slug}
+              compact
+              posicao="topo"
+              anchorId="assinar-post-topo"
+              title="Receba o próximo artigo por e-mail"
+              promessa={newsletterBox.promessa}
+            />
+          </div>
+        )}
+
         {features.toc && <PostToc key={`toc-${post._id}`} headings={body.headings} postSlug={post.slug} />}
 
         <div
@@ -476,7 +496,7 @@ export default function Post() {
 
         {/* Fim do texto: logo depois do FAQ, antes de compartilhar e dos cards de navegação */}
         <div className="mt-12" data-testid="newsletter-fim">
-          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact posicao="fim" />
+          <SubscribeForm location="post" postCategory={post.category} postSlug={post.slug} compact posicao="fim" promessa={newsletterBox.promessa} />
         </div>
 
         <SeasonNav post={post} />
