@@ -141,6 +141,16 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Botão do kit no meio do post (PostNewsletterMid): fica dentro do .post-content, então as regras
+   de link do texto (cor do tema, inclusive as com !important no escuro e no Relatório) pintariam
+   o texto da cor do fundo. Especificidade (0,4,3) ganha de html.relatorio.dark:not(.raiz) .post-content a. */
+html body .post-content [data-newsletter-slot] a.kit-cta.kit-cta,
+html body .post-content [data-newsletter-slot] a.kit-cta.kit-cta:hover {
+  color: rgb(255 255 255) !important;
+  text-decoration: none;
+  overflow-wrap: normal;
+}
+
 /* Tabela e código largos rolam dentro do próprio bloco */
 .post-content table,
 .post-content pre {

@@ -2,6 +2,17 @@
 
 Formato livre, mais recente primeiro.
 
+## 28/12/2026 · D4 · Kit clientes inativos no meio do post
+
+- Decisão D4 do Marcos (28/12): o kit vira a oferta do meio do post. Nos posts de **Marketing, Negócios e Tráfego** (o público do kit: dono de negócio), a caixa do meio mostra o "Kit clientes inativos" no lugar da newsletter. Nos de Tecnologia, Carreira, Design e Growth fica a caixa da newsletter, como antes. Lista em `src/config/kitInativos.js`.
+- O cartão leva para `servicos.marck0101.com.br/produtos/planilha-inativos`, onde está o pedido com e-mail obrigatório e newsletter opcional (D1). O blog não pede e-mail no cartão. O link vai sem UTM (link entre sites próprios, Padrão de UTM) e sem `noreferrer`, porque o catálogo grava `blog.marck0101.com.br` como origem do pedido.
+- O texto descreve só o que a página do catálogo entrega (3, 6 e 12 meses, mensagem por grupo, acompanhamento), sem prometer resultado.
+- Quem já assina a newsletter também vê o kit, porque o kit é outra coisa. A caixa da newsletter continua escondida para quem assina.
+- Evento novo: `kit_cta_click` {`link_location: post_meio`, `item_id: kit-clientes-inativos`, `post_slug`, `post_category`}. O `generate_lead` (`lead_source: planilha-inativos`) segue no catálogo, depois do 2xx.
+- CSS: `a.kit-cta` dentro de `[data-newsletter-slot]` fica branco também no tema escuro e no Relatório. As regras de link do `.post-content` pintavam o texto do botão da cor do fundo. Conferido com print em 390 e 1280 px, nos temas claro e escuro.
+- Recursos (painel): a descrição de "Inscrição no meio do post" explica o kit. O recurso já estava ligado em produção em 28/12, então o kit aparece assim que este PR entrar.
+- **Testes:** `PostNewsletterMid.test.jsx` (kit nas três categorias, link sem UTM e sem noreferrer, evento, quem já assina, recurso desligado e post curto). Os testes antigos da newsletter passam a usar um post de Tecnologia.
+
 ## 26/12/2026 · rodapé sem prometer resultado
 
 - Pedido do Marcos (26/12), na mesma linha do topo da home (D6, opção A): o texto de apresentação do rodapé deixa de dizer "Estratégias práticas para quem quer resultados reais".
