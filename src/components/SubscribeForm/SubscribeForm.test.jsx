@@ -84,7 +84,7 @@ describe("SubscribeForm (quem já assina)", () => {
   it("não marca quando dá erro", async () => {
     SubscriberService.subscribeWithStatus.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 500 } }));
     await assinar({ posicao: "fim" });
-    await screen.findByText("Ocorreu um erro. Tente novamente mais tarde.");
+    await screen.findByText("Não deu para concluir a inscrição agora. Tente de novo em instantes.");
     expect(localStorage.getItem(CHAVE_ASSINANTE)).toBeNull();
   });
 
@@ -96,5 +96,31 @@ describe("SubscribeForm (quem já assina)", () => {
     expect(screen.queryByRole("button", { name: "Assinar" })).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(SubscriberService.getCategories).not.toHaveBeenCalled();
+  });
+});
+
+describe("SubscribeForm (mensagens de erro)", () => {
+  it("e-mail sem formato não chega ao backend e diz o que conferir", async () => {
+    SubscriberService.getCategories.mockResolvedValue(cats);
+    render(<SubscribeForm compact location="post_topo" postSlug="meu-post" posicao="topo" />);
+    const button = screen.getByRole("button", { name: "Assinar" });
+    await waitFor(() => expect(button.disabled).toBe(false));
+    fireEvent.change(screen.getByLabelText("Seu email"), { target: { value: "nome@gmail" } });
+    fireEvent.click(button);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Confira o e-mail/);
+    expect(SubscriberService.subscribeWithStatus).not.toHaveBeenCalled();
+  });
+
+  it("422 do backend vira o aviso de conferir o e-mail", async () => {
+    SubscriberService.subscribeWithStatus.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 422 } }));
+    await assinar({ posicao: "topo" });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Confira o e-mail/);
+    expect(localStorage.getItem(CHAVE_ASSINANTE)).toBeNull();
+  });
+
+  it("429 do backend pede para esperar alguns minutos", async () => {
+    SubscriberService.subscribeWithStatus.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 429 } }));
+    await assinar({ posicao: "topo" });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/alguns minutos/);
   });
 });

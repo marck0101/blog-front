@@ -53,8 +53,9 @@ import { POST_SERVICES_INTRO, POST_SERVICES_TITLE, SERVICES_INTRO, SERVICES_TITL
 // (< 640px, breakpoint sm do Tailwind) os botões de compartilhar quebram em 3 linhas.
 // Medidas no Chrome em 390px e 1280px; mudou o header ou o ShareButtons, medir de novo.
 const PLACEHOLDER_CSS = `<style>
-      .pr-header{min-height:68px}.pr-actions{min-height:128px}
-      @media (min-width:640px){.pr-header{min-height:66px}.pr-actions{min-height:40px}}
+      .pr-header{min-height:68px}.pr-actions{min-height:128px}.pr-newsletter-topo{min-height:280px}
+      @media (min-width:640px){.pr-header{min-height:66px}.pr-actions{min-height:40px}.pr-newsletter-topo{min-height:188px}}
+      @media (min-width:768px){.pr-newsletter-topo{min-height:168px}}
     </style>`;
 
 const API_URL = process.env.PRERENDER_API_URL || "https://api.blog.marck0101.com.br/api";
@@ -418,6 +419,7 @@ function postArticleHtml(post, { related, episodes, categoryLabel, seasonTitle, 
               <p class="mt-1 text-lg leading-relaxed text-gray-900 dark:text-gray-100 whitespace-pre-line">${esc(post.directAnswer.trim())}</p>
             </aside>`
               : ""}
+            <div class="pr-newsletter-topo mt-8" aria-hidden="true"></div>
             ${toc.length
               ? `<nav aria-label="Sumário do post" class="skin-toc mt-8 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40">
               <details open>
