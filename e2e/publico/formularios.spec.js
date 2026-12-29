@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures/publico.mjs";
-import { CATEGORIAS, LEITOR, POST } from "../fixtures/dados.mjs";
+import { CATEGORIAS, LEITOR, POST, SEASON } from "../fixtures/dados.mjs";
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem("cookiesAccepted", "essential"));
@@ -102,16 +102,83 @@ test.describe("newsletter", () => {
     expect(api.doMetodo("POST", "/subscribers")).toHaveLength(0);
   });
 
-  test("formulário completo (tema): nome opcional e temas desmarcados", async ({ page, api }) => {
+  // Achado 5 (decisão do Marcos, 29/12/2026): no fim da home, dos temas e das seasons, a caixa
+  // é a compacta, só com e-mail e com a promessa; "Escolher temas" ainda abre a escolha
+  for (const [pagina, url, location] of [
+    ["home", "/blog", "home"],
+    ["tema", "/temas/medicao", "tema"],
+    ["season", `/seasons/${SEASON.slug}`, "season"],
+    ["hub de seasons", "/seasons", "seasons"],
+  ]) {
+    test(`fim da página (${pagina}): caixa compacta só com e-mail, assina com todos os temas`, async ({ page, api }) => {
+      await page.goto(url);
+      const caixa = page.locator("section#assinar");
+      await caixa.scrollIntoViewIfNeeded();
+      await expect(caixa.getByRole("heading", { name: "Receba os próximos artigos por e-mail" })).toBeVisible();
+      await expect(caixa.getByText("1 e-mail por semana", { exact: false })).toBeVisible();
+      await expect(caixa.getByPlaceholder("Seu nome (opcional)")).toHaveCount(0);
+      await expect(caixa.locator("input[type=checkbox]")).toHaveCount(0);
+      await expect(caixa.locator("input:not([type=checkbox])")).toHaveCount(1);
+
+      await caixa.getByLabel("Seu email").fill("leitora@exemplo.test");
+      await caixa.getByRole("button", { name: "Assinar" }).click();
+      await expect(caixa.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
+      const [envio] = api.doMetodo("POST", "/subscribers");
+      expect(envio.corpo).toMatchObject({ email: "leitora@exemplo.test", categories: CATEGORIAS.map((c) => c.slug), source: { location, path: url } });
+      expect(envio.corpo.name).toBeUndefined();
+    });
+  }
+
+  test("fim do tema: quem já assina vê só a linha de agradecimento, sem caixa", async ({ page, context }) => {
+    await context.addInitScript(() => localStorage.setItem("mk_newsletter_assinante", "2026-12-20"));
     await page.goto("/temas/medicao");
+    await expect(page.getByTestId("newsletter-ja-assina")).toBeVisible();
+    await expect(page.locator("section#assinar").getByLabel("Seu email")).toHaveCount(0);
+  });
+
+  test("fim do tema: \"Escolher temas\" abre a escolha e envia só os marcados", async ({ page, api }) => {
+    await page.goto("/temas/medicao");
+    const caixa = page.locator("section#assinar");
+    await caixa.getByRole("button", { name: "Escolher temas" }).click();
     await page.getByPlaceholder("Seu nome (opcional)").fill("Leitora");
     await page.getByPlaceholder("seu@email.com").fill("leitora@exemplo.test");
     await page.locator("#assinar").getByText("Tecnologia", { exact: true }).click(); // desmarca
-    await page.getByRole("button", { name: "Assinar" }).click();
+    await page.locator("#assinar").getByRole("button", { name: "Assinar" }).click();
     await expect(page.getByText("Inscrição realizada! Obrigado por assinar.")).toBeVisible();
 
     const [envio] = api.doMetodo("POST", "/subscribers");
     expect(envio.corpo).toMatchObject({ name: "Leitora", email: "leitora@exemplo.test", categories: ["negocios"], source: { location: "tema", path: "/temas/medicao" } });
+  });
+
+  // Achado 6: no post, o "Assinar" do cabeçalho leva à caixa do topo, não à do fim
+  test("post: o Assinar do cabeçalho leva à caixa do topo (#assinar-post-topo)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/blog/${POST.slug}`);
+    const link = page.locator("header a", { hasText: /^Assinar$/ });
+    await expect(link).toHaveAttribute("href", "#assinar-post-topo");
+    await link.click();
+    await expect(page).toHaveURL(/#assinar-post-topo$/);
+    await expect(page.locator("section#assinar-post-topo").getByLabel("Seu email")).toBeInViewport();
+  });
+
+  test("post, celular: o Assinar newsletter do menu também leva à caixa do topo", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/blog/${POST.slug}`);
+    await page.getByRole("button", { name: /menu/i }).first().click();
+    await expect(page.getByRole("link", { name: "Assinar newsletter" }).first()).toHaveAttribute("href", "#assinar-post-topo");
+  });
+
+  test("post, quem já assina: o Assinar do cabeçalho vai para #assinar (não há caixa do topo)", async ({ page, context }) => {
+    await context.addInitScript(() => localStorage.setItem("mk_newsletter_assinante", "2026-12-20"));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/blog/${POST.slug}`);
+    await expect(page.locator("header a", { hasText: /^Assinar$/ })).toHaveAttribute("href", "#assinar");
+  });
+
+  test("fora do post (tema): o Assinar do cabeçalho segue para #assinar", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/temas/medicao");
+    await expect(page.locator("header a", { hasText: /^Assinar$/ })).toHaveAttribute("href", "#assinar");
   });
 
   for (const largura of [390, 1280]) {

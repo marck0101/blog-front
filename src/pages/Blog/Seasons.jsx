@@ -4,7 +4,7 @@ import { Layers } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
 import EmptyState from "../../components/EmptyState";
-import SubscribeForm from "../../components/SubscribeForm";
+import InscricaoFimLista from "../../components/SubscribeForm/InscricaoFimLista";
 import SeasonsService from "../../services/seasons.service";
 import SeasonCard from "../../components/SeasonCard";
 import { setPageContext } from "../../utils/analytics";
@@ -95,7 +95,7 @@ export default function Seasons() {
         <PostFaq items={siteFaq.seasons} className="mt-16 max-w-3xl" />
 
         <div className="mt-16 max-w-3xl">
-          <SubscribeForm location="seasons" />
+          <InscricaoFimLista location="seasons" />
         </div>
       </main>
     </BlogLayout>
