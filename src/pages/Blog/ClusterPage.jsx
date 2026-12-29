@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { BookOpen, Compass } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
-import SubscribeForm from "../../components/SubscribeForm";
+import InscricaoFimLista from "../../components/SubscribeForm/InscricaoFimLista";
 import ClustersService from "../../services/clusters.service";
 import { normalizeImageUrl } from "../../utils/imageUrl";
 import GeneratedCover from "../../components/GeneratedCover";
@@ -202,7 +202,7 @@ export default function ClusterPage() {
         <ClusterServices clusterSlug={cluster.slug} />
 
         <div className="mt-12">
-          <SubscribeForm location="tema" />
+          <InscricaoFimLista location="tema" />
         </div>
       </main>
     </BlogLayout>

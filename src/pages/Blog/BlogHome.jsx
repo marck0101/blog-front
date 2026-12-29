@@ -22,6 +22,7 @@ import useViewMode from "../../hooks/useViewMode";
 import usePageSize from "../../hooks/usePageSize";
 import PreDiagnosticoCard from "../../components/PreDiagnosticoCard";
 import SubscribeForm from "../../components/SubscribeForm";
+import InscricaoFimLista from "../../components/SubscribeForm/InscricaoFimLista";
 import SeasonCard from "../../components/SeasonCard";
 import ResumeShelf from "../../components/ResumeShelf";
 import SuggestTopicCard from "../../components/SuggestTopicCard";
@@ -508,7 +509,7 @@ export default function BlogHome() {
         <PostFaq items={siteFaq.blog} className="mt-16 max-w-3xl" />
 
         <div className="mt-12">
-          <SubscribeForm location="home" />
+          <InscricaoFimLista location="home" />
         </div>
       </main>
     </BlogLayout>

@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { CheckCircle2, Layers } from "lucide-react";
 import BlogLayout from "../../layouts/BlogLayout";
 import SEO from "../../components/SEO";
-import SubscribeForm from "../../components/SubscribeForm";
+import InscricaoFimLista from "../../components/SubscribeForm/InscricaoFimLista";
 import SeasonsService from "../../services/seasons.service";
 import { normalizeImageUrl } from "../../utils/imageUrl";
 import { formatMinutes } from "../../utils/readingTime";
@@ -196,7 +196,7 @@ export default function SeasonPage() {
         <PostFaq post={season} />
 
         <div className="mt-12">
-          <SubscribeForm location="season" />
+          <InscricaoFimLista location="season" />
         </div>
       </main>
     </BlogLayout>
