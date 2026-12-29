@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { API_URL, BLOG_FAQ, DEFAULT_IMAGE, SEASONS_FAQ, blogHomeSchema, postImage, postSchema, resolveSiteFaq, seasonsIndexSchema } from "./site";
+import { API_URL, BLOG_FAQ, DEFAULT_IMAGE, SEASONS_FAQ, blogHomeSchema, postImage, postSchema, resolveSiteFaq, seasonRobots, seasonsIndexSchema, ROBOTS_INDEX } from "./site";
 
 describe("imagem de compartilhamento do post (capa automática)", () => {
   const base = { slug: "meu-post", title: "Meu post", publishedAt: "2026-11-13T12:00:00Z", updatedAt: "2026-11-20T12:00:00Z" };
@@ -139,5 +139,14 @@ describe("FAQ do blog: reserva igual à fonte da API", () => {
     expect(json).toContain("Nova?");
     expect(json).not.toContain(BLOG_FAQ[0].question);
     expect(JSON.stringify(seasonsIndexSchema([], faq))).toContain("Nova?");
+  });
+});
+
+describe("robots da season (mesmo limite do sitemap no blog-backend)", () => {
+  it("menos de 3 posts publicados: noindex, follow; 3 ou mais: indexável", () => {
+    expect(seasonRobots([])).toBe("noindex, follow");
+    expect(seasonRobots(undefined)).toBe("noindex, follow");
+    expect(seasonRobots([{}, {}])).toBe("noindex, follow");
+    expect(seasonRobots([{}, {}, {}])).toBe(ROBOTS_INDEX);
   });
 });

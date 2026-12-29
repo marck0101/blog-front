@@ -487,6 +487,17 @@ describe("navegação do blog no HTML que os bots leem", () => {
     expect(root).not.toContain("utm_");
   });
 
+  it("season com menos de 3 posts: noindex, follow e continua com os links; com 3, indexável", () => {
+    const season = { slug: "midia-paga-na-pratica", title: "Mídia paga na prática" };
+    const robots = (head) => head.match(/name="robots" content="([^"]+)"/)?.[1];
+    const rasa = seasonPage({ season, posts: [{ slug: "p1", title: "P1" }, { slug: "p2", title: "P2" }] });
+    expect(robots(rasa.head)).toBe("noindex, follow");
+    expect(rasa.root).toContain('href="/blog/p1"');
+    expect(rasa.root).toContain('href="/blog/p2"');
+    const cheia = seasonPage({ season, posts: [{ slug: "p1", title: "P1" }, { slug: "p2", title: "P2" }, { slug: "p3", title: "P3" }] });
+    expect(robots(cheia.head)).toMatch(/^index, follow/);
+  });
+
   it("home, seasons, season, tema, sobre e pré-diagnóstico: texto e navegação visíveis no #root, fora do <noscript>", () => {
     const paginas = [
       homePage({ posts: [], pinned: [] }, false, { blog: [] }),

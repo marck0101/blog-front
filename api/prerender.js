@@ -35,6 +35,7 @@ import {
   clusterSchema,
   cleanFaq,
   ROBOTS_INDEX,
+  seasonRobots,
   resolveSiteFaq,
   SEASONS_DESCRIPTION,
 } from "../src/seo/site.js";
@@ -594,7 +595,7 @@ export function seasonPage({ season, posts }) {
     url: seasonUrl(season),
     image: posts[0]?.coverImage || DEFAULT_IMAGE,
     type: "website",
-    robots: ROBOTS_INDEX,
+    robots: seasonRobots(posts),
     schema: seasonSchema(season, posts),
   });
 

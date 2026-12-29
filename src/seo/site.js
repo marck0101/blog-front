@@ -48,6 +48,14 @@ export const HOME_DESCRIPTION =
 // por domínio (public/robots.txt).
 export const ROBOTS_INDEX = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
+// Season com poucos episódios publicados é página rasa: noindex, follow (os links para os posts
+// continuam valendo) e fora do sitemap. O MESMO número está no blog-backend
+// (app/config/seasonIndex.js, MIN_POSTS_TO_INDEX_SEASON). Decisão do Marcos em 29/12/2026.
+export const MIN_POSTS_TO_INDEX_SEASON = 3;
+export const ROBOTS_NOINDEX_FOLLOW = "noindex, follow";
+export const seasonRobots = (posts) =>
+  (posts?.length || 0) >= MIN_POSTS_TO_INDEX_SEASON ? ROBOTS_INDEX : ROBOTS_NOINDEX_FOLLOW;
+
 // FAQ da home (/blog#faq) e de /seasons. A FONTE ÚNICA é a API (GET /api/site/faq, vinda de
 // app/config/siteFaq.js no backend, o mesmo texto do llms-full.txt). BLOG_FAQ e SEASONS_FAQ
 // abaixo são só a RESERVA: valem quando a API cai ou responde fora do formato, para a página
