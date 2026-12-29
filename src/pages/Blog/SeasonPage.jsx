@@ -11,7 +11,7 @@ import { seasonStatus, useSeasonProgress } from "../../utils/seasonProgress";
 import GeneratedCover from "../../components/GeneratedCover";
 import { SeasonProgressBar } from "../../components/SeasonCard";
 import { setPageContext } from "../../utils/analytics";
-import { seasonDescription, seasonTitle } from "../../seo/site";
+import { seasonDescription, seasonRobots, seasonTitle } from "../../seo/site";
 import PostFaq from "../../components/PostFaq";
 import PageIntro from "../../components/PageIntro";
 import { seasonIntro } from "../../seo/intros";
@@ -100,6 +100,7 @@ export default function SeasonPage() {
         description={seasonDescription(season, posts)}
         image={first?.coverImage}
         url={`/seasons/${season.slug}`}
+        robots={seasonRobots(posts)}
       />
       <SeasonSchema season={season} posts={posts} />
 
