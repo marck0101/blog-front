@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist', 'test-results', 'playwright-report']),
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx}', 'scripts/**/*.mjs'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -32,7 +32,7 @@ export default defineConfig([
   },
   {
     // Vercel Serverless Functions
-    files: ['api/**/*.js'],
+    files: ['api/**/*.js', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
   {

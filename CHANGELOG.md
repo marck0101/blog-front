@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro.
 
+## 02/01/2027 · trava contra soft 404 e URL quebrada no sitemap
+
+- Conferência no ar em 02/01: as 38 URLs do sitemap respondem 200, e post, tema, season e caminho inventados respondem 404 com `noindex`. Não havia soft 404, então nada mudou no site.
+- `api/sitemap-404.test.js`: cada formato de URL do sitemap e quatro endereços inventados passam pelas reescritas do `vercel.json` e pelo prerender, com a API simulada. Roda no `npm test`, e portanto na CI.
+- `npm run conferir:sitemap`: a mesma conferência contra o site publicado, com o sitemap de verdade. Fica fora da CI, para uma queda do site não barrar PR.
+
 ## 28/12/2026 · D4 · Kit clientes inativos no meio do post
 
 - Decisão D4 do Marcos (28/12): o kit vira a oferta do meio do post. Nos posts de **Marketing, Negócios e Tráfego** (o público do kit: dono de negócio), a caixa do meio mostra o "Kit clientes inativos" no lugar da newsletter. Nos de Tecnologia, Carreira, Design e Growth fica a caixa da newsletter, como antes. Lista em `src/config/kitInativos.js`.
